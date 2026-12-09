@@ -12,12 +12,15 @@ import android.content.Intent
 import android.util.Log
 import dev.local.focuslauncher.data.db.AppCooldown
 import dev.local.focuslauncher.data.db.AppDatabase
+import dev.local.focuslauncher.data.settings.SettingsRepository
 import dev.local.focuslauncher.receiver.LimitAlarmReceiver
 import dev.local.focuslauncher.service.FocusAccessibilityService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 object LimitController {
 
@@ -68,6 +71,13 @@ object LimitController {
         val prev = lastForeground
         lastForeground = newPkg
 
+        // SPEC §6: an app in cooldown must not stay open, whichever way it was started
+        // (notification, Recents, shortcut). Tab 1 apps and our own app are never limited.
+        if (newPkg != context.packageName && deadlines[newPkg] == null &&
+            newPkg !in Blocker.allowedDockApps) {
+            enforceCooldown(context, newPkg)
+        }
+
         val prevDeadline = deadlines[prev]
         if (prev != null && prevDeadline != null) {
             // Left the limited app: cooldown starts NOW for the FULL chosen time (even if early)
@@ -85,8 +95,30 @@ object LimitController {
     /** The deadline alarm fired: if the app is (still) open, close it and start the cooldown. */
     fun onDeadlineFired(context: Context, pkg: String) {
         val deadline = deadlines[pkg] ?: return
+        if (lastForeground != pkg) {
+            // The app was never opened (or is not in front): don't close whatever else is open
+            deadlines.remove(pkg); armedMinutes.remove(pkg); cancelAlarm(context, pkg)
+            return
+        }
         if (System.currentTimeMillis() >= deadline) {
             closeAndCooldown(context, pkg)
+        }
+    }
+
+    private fun enforceCooldown(context: Context, pkg: String) {
+        val app = context.applicationContext
+        scope.launch {
+            val left = cooldownLeftMillis(app, pkg)
+            if (left <= 0) return@launch
+            if (!SettingsRepository(app).settings.first().limitEnabled) return@launch
+            withContext(Dispatchers.Main) {
+                if (lastForeground != pkg) return@withContext
+                FocusAccessibilityService.instance?.performGlobalAction(
+                    android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
+                )
+                val min = ((left + 59_999) / 60_000).toInt()
+                android.widget.Toast.makeText(app, "Blocked for $min more minutes", android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

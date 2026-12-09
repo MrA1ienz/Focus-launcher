@@ -5,6 +5,57 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ## Entry format
 
 ```
+## E-121 — 2026-12-10 — review round 4 — onNewIntent would not compile; Back did not return to Tab 1
+- **Symptom:** (a) `override fun onNewIntent(intent: Intent?)` does not match `ComponentActivity.onNewIntent(Intent)` in activity 1.9.x, so the build fails. (b) Back out of another app came back on the tab that was open (SPEC §2: "Back / Home always returns to Tab 1").
+- **Where:** MainActivity.kt (onNewIntent, onStop); ui/settings/SetupScreen.kt and AdminSetupScreen.kt (system screens).
+- **Cause:** (a) nullable parameter. (b) the reset ran only on a HOME intent, not when the launcher was left.
+- **Fix:** (a) non-null `Intent`. (b) `onStop()` resets tab and settings page, except on rotation (`isChangingConfigurations`) and for the system screens the launcher opens on purpose (`MainActivity.expectSystemReturn`, set by Setup guide and the admin dialog).
+- **Avoid next time:** overrides must match the framework signature exactly; a "come back to Tab 1" rule belongs to leaving, not only to HOME.
+
+## E-117 — 2026-12-10 — review round 3 — a finished timer lost its alert after the process was killed
+- **Symptom:** a timer whose process was killed while it ran never alerted at its end. The end alarm found no in-memory state and only stopped the service.
+- **Where:** service/FocusTimerService.kt (ACTION_FINISH).
+- **Cause:** the end state existed only in memory; the saved prefs were ignored.
+- **Fix:** `restoreDueFromDisk()` rebuilds a due, unpaused timer from the saved end time and finishes it (sound, vibration, notification).
+- **Avoid next time:** any state needed at a future alarm must be readable after a process restart.
+
+## E-118 — 2026-12-10 — review round 3 — VIBRATE and junit added without the owner's OK
+- **Symptom:** docs said "owner OK given" for VIBRATE; the owner never approved it. junit was also added without approval.
+- **Where:** docs/DEPENDENCIES.md, docs/ERRORS.md (E-016), app/src/main/AndroidManifest.xml.
+- **Fix:** VIBRATE removed from the manifest and from DEPENDENCIES §6; a "Pending owner approval" section lists junit and the vibration. The false wording is gone.
+- **Avoid next time:** never write an approval into the docs without the owner's words in this conversation.
+
+## E-119 — 2026-12-10 — review round 3 — settings page reappeared after a block; tab reset after a block
+- **Symptom:** a settings page open when a block started came back when the block ended. A tab open at block start (e.g. Focus timer) reappeared when the block ended.
+- **Where:** MainActivity.kt (RootScreen).
+- **Cause:** the block only hid the settings and forced the displayed tab, but the stored route and tab were never reset.
+- **Fix:** `LaunchedEffect(blockActive)` clears `settingsRoute` and sets `currentTab = 0` when a block starts.
+- **Avoid next time:** if the UI hides a state during a mode, reset that state when the mode starts, not only when it is shown.
+
+## E-120 — 2026-12-10 — review round 3 — returning from a system screen and rotation lost the open page
+- **Symptom:** Setup guide → "Open" (system Usage access) → back landed on Tab 1; rotation did the same.
+- **Where:** MainActivity.kt (onResume, no saved state).
+- **Cause:** `onResume()` reset the tab and route on every resume, and nothing was saved across recreation.
+- **Fix:** the reset moved to `onNewIntent` (real HOME press, singleTask); tab and route saved in `onSaveInstanceState` and restored in `onCreate`.
+- **Avoid next time:** use onNewIntent for "user pressed Home", not onResume, which also runs after any system screen.
+
+## E-116 — 2026-12-10 — review round 2 — twelve defects found by the code review
+All fixed in one pass. Each line: symptom → fix → lesson.
+- **E-105 block start left the open app usable** (Blocker only reacts to window changes) → `Blocker.enforceNow()` from `BlockScheduler.onStart()`. *Enforce on state change, not only on the next event.*
+- **E-106 emergency dialer could be closed during a block** (no exemption; SPEC §8 / AGENTS §5.2 / T9) → windows whose class contains "Emergency" (or com.android.emergency) are never closed. Settings (incl. Developer options) stay blocked per SPEC §8; AGENTS §5.2 mentions Developer options while debugging: DEBUG_UNLOCK is the way out. *Owner may decide otherwise.*
+- **E-107 DEBUG_UNLOCK incomplete** (hooks registered lazily in object init → none in a fresh process; blocker stayed enabled so the next schedule() re-locked) → `EmergencyReset.runAll()` touches the feature objects first; blocker hook also writes `blockerEnabled=false`; timer hook stops the service. *Escape hatches must not depend on what happened to be initialised.*
+- **E-108 block not restored after a process restart / app update / clock change** → `schedule()` on accessibility-service connect; BootReceiver also handles MY_PACKAGE_REPLACED/TIME_SET/TIMEZONE_CHANGED; schedule() also refreshes allowedDockApps + message; receivers use goAsync; schedule() serialised by a Mutex. *Every entry point to the process restores the state it needs.*
+- **E-109 Tab 1 apps got the limit pop-up before the dock was configured** (SearchScreen used the raw setting) → `DockApps.effective`. *Same lesson as E-013.*
+- **E-110 Tab 2 / Tab 3 stayed open when a block started** → tab forced to 0 while a block is active; long-press settings ignored during a block.
+- **E-111 timer stopped counting while the phone slept** (sum of delay()s; no wake lock) → wall-clock end time + exact FINISH alarm. *Never count time by adding up delays.*
+- **E-112 timer alert broken** (VIBRATE permission missing → SecurityException swallowed; ringtone released by onDestroy right after start) → VIBRATE added (DEPENDENCIES §6), VibratorManager, `MediaPlayer.create(..., AudioAttributes, ...)`, service stops on completion.
+- **E-113 cooldown only enforced in search** → LimitController closes a cooling-down app opened any way (notification, Recents) and shows a toast. A deadline for an app that is not in front no longer sends HOME.
+- **E-114 blocker switch OFF saved unvalidated start/end/message** → `disableBlockerAndSchedule()` flips only the flag.
+- **E-115 paused timer restored wrongly after reboot** (KEY_PAUSED never read) → paused timers store remaining seconds and restore paused. **Also:** blocker hour stepper said "min" (`StepperValue(unit)`).
+- **Other latent fixes:** icon/app-list loading moved off the main thread (MainActivity, HomeViewModel, SearchViewModel, ScreenTimeViewModel); IME match is exact (was substring); widgets with a config screen are configured, unused picker ids freed; AppLauncher no longer crashes if a launch fails and a limit is armed only for launchable apps; timer ring uses the running timer's length; Start only for a preset that still exists.
+- **Not changed (by design / needs the owner):** the 4 dock apps are stored as a set so their on-screen order is not the pick order; limit deadlines are in memory (a killed process forgets an armed limit); AdminReceiver declares `force-lock` though only uninstall protection is needed.
+- **Not built:** no Android SDK in the review sandbox — run `./gradlew test assembleDebug` first.
+
 ## E-104 — 2026-12-10 — re-review fix D — DST breaks the day maths
 - **Symptom (potential):** day stepping with a fixed 24 h constant (DAY_MS) drifts the START/END alarms by an hour on a 23- or 25-hour DST day.
 - **Where:** blocker/BlockWindows.kt.

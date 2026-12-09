@@ -44,6 +44,7 @@ fun TimerScreen(
     val colors = launcherColors()
     val context = LocalContext.current
     val remaining by FocusTimer.remainingSec.collectAsState()
+    val total by FocusTimer.totalSec.collectAsState()
     val running by FocusTimer.isRunning.collectAsState()
     val paused by FocusTimer.isPaused.collectAsState()
     val presets by viewModel.presets.collectAsState()
@@ -69,8 +70,8 @@ fun TimerScreen(
                     color = colors.hairline, style = Stroke(stroke), center = center,
                     radius = size.minDimension / 2 - inset,
                 )
-                if (remaining != null && viewModel.totalSec > 0) {
-                    val progress = remaining!! / viewModel.totalSec.toFloat()
+                if (remaining != null && total > 0) {
+                    val progress = (remaining!! / total.toFloat()).coerceIn(0f, 1f)
                     drawArc(
                         color = colors.textMain,
                         startAngle = -90f,
@@ -113,7 +114,7 @@ fun TimerScreen(
             Spacer(Modifier.height(24.dp))
             PrimaryButton(
                 label = "Start",
-                enabled = selected > 0,
+                enabled = selected > 0 && selected in presets,
                 colors = colors,
             ) {
                 viewModel.startSelected(context)

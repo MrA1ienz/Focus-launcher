@@ -13,31 +13,31 @@ object EventFilter {
 
     const val SYSTEM_UI = "com.android.systemui"
 
-    // enabledInputMethodList is not cheap; cache it briefly (accessibility events are frequent)
+    // enabledInputMethodList / Secure settings are not cheap; cache both briefly
+    // (accessibility events are frequent, trap T8)
     @Volatile private var cachedImePkgs: Set<String> = emptySet()
+    @Volatile private var cachedDefaultImePkg: String? = null
     @Volatile private var cachedAt: Long = 0
 
-    private fun enabledImePackages(context: Context): Set<String> {
+    private fun refresh(context: Context) {
         val now = System.currentTimeMillis()
-        val cached = cachedImePkgs
-        if (cached.isNotEmpty() && now - cachedAt < 10_000) return cached
-        return try {
+        if (cachedAt != 0L && now - cachedAt < 10_000) return
+        try {
             val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            val pkgs = imm.enabledInputMethodList.map { it.packageName }.toSet()
-            cachedImePkgs = pkgs
+            cachedImePkgs = imm.enabledInputMethodList.map { it.packageName }.toSet()
+            cachedDefaultImePkg = Settings.Secure
+                .getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+                ?.substringBefore('/')
             cachedAt = now
-            pkgs
         } catch (e: Exception) {
-            cached
+            // keep the old cache
         }
     }
 
-    /** True if pkg is the current keyboard or ANY enabled input method. */
+    /** True if pkg is the current keyboard or ANY enabled input method (exact match). */
     fun isKeyboard(context: Context, pkg: String): Boolean {
-        if (pkg in enabledImePackages(context)) return true
-        // Defensive fallback: the default IME from Secure settings
-        val ime = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-        return ime != null && ime.substringBefore('/').contains(pkg)
+        refresh(context)
+        return pkg in cachedImePkgs || pkg == cachedDefaultImePkg
     }
 
     /**

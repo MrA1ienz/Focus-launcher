@@ -41,8 +41,11 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun applyDock(dockPkgs: List<String>) {
         // Effective dock = shared DockApps.effective (also used for Blocker.allowedDockApps)
-        val pkgs = dev.local.focuslauncher.data.apps.DockApps.effective(getApplication(), dockPkgs)
-        val apps = AppRepository.loadLaunchableApps(getApplication())
-        _dockApps.value = pkgs.mapNotNull { p -> apps.firstOrNull { it.packageName == p } }
+        // app list + icons are heavy: load off the main thread
+        _dockApps.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val pkgs = dev.local.focuslauncher.data.apps.DockApps.effective(getApplication(), dockPkgs)
+            val apps = AppRepository.loadLaunchableApps(getApplication())
+            pkgs.mapNotNull { p -> apps.firstOrNull { it.packageName == p } }
+        }
     }
 }

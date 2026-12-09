@@ -6,18 +6,27 @@ import android.content.Context
 import android.content.Intent
 
 object AppLauncher {
+    fun isLaunchable(context: Context, packageName: String): Boolean =
+        context.packageManager.getLaunchIntentForPackage(packageName) != null
+
     fun open(context: Context, packageName: String) {
         val pm = context.packageManager
-        val intent = pm.getLaunchIntentForPackage(packageName)
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        val intent = pm.getLaunchIntentForPackage(packageName) ?: return
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        try {
             context.startActivity(intent)
+        } catch (e: Exception) {
+            android.util.Log.w("FocusLauncher", "Could not open $packageName: ${e.message}")
         }
     }
 
     fun openCamera(context: Context) {
         val intent = Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        context.startActivity(intent)
+        try {
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            android.util.Log.w("FocusLauncher", "No camera app: ${e.message}")
+        }
     }
 }

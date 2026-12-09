@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -60,9 +61,23 @@ class MainActivity : ComponentActivity() {
     private var settingsRoute by mutableStateOf<String?>(null)
 
     private val themeIndex = MutableStateFlow(0)
+    private var pendingWidgetId = 0
+
+    companion object {
+        private const val STATE_TAB = "state_tab"
+        private const val STATE_ROUTE = "state_route"
+
+        /** Set just before the launcher opens a system screen it returns from (Setup guide, admin). */
+        @Volatile var expectSystemReturn = false
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Keep the tab and the open settings page across rotation / process recreation
+        savedInstanceState?.let {
+            currentTab = it.getInt(STATE_TAB, 0)
+            settingsRoute = it.getString(STATE_ROUTE)
+        }
         // Phase 5: timer notification permission (Android 13 runtime permission, trap T4)
         if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
             != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -72,8 +87,11 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             SettingsRepository(applicationContext).settings.collect {
                 themeIndex.value = it.themeIndex
+                // icon loading for the app list is heavy: keep it off the main thread
                 dev.local.focuslauncher.blocker.Blocker.allowedDockApps =
-                    dev.local.focuslauncher.data.apps.DockApps.effective(applicationContext, it.dockApps).toSet()
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        dev.local.focuslauncher.data.apps.DockApps.effective(applicationContext, it.dockApps).toSet()
+                    }
                 dev.local.focuslauncher.blocker.BlockState.message.value = it.blockerMessage
             }
         }
@@ -87,11 +105,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Coming back to the launcher (Home press) always lands on Tab 1 and closes settings. */
-    override fun onResume() {
-        super.onResume()
-        currentTab = 0
-        settingsRoute = null
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_TAB, currentTab)
+        outState.putString(STATE_ROUTE, settingsRoute)
+    }
+
+    /**
+     * A real HOME press (the launcher is already running, singleTask) lands on Tab 1 and closes
+     * settings. Returning from a system screen (onResume only) keeps the page the user was on.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Intent.ACTION_MAIN) {
+            currentTab = 0
+            settingsRoute = null
+        }
     }
 
     // Phase 12: keep hosted widgets updated while we are visible
@@ -103,14 +132,45 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         runCatching { dev.local.focuslauncher.widget.WidgetHostManager.stopListening(this) }
         super.onStop()
+        // Rotation also stops the activity: keep the state then, it is saved and restored
+        if (isChangingConfigurations) return
+        if (expectSystemReturn) {
+            // the launcher opened a system screen on purpose: keep the page for the return
+            expectSystemReturn = false
+        } else {
+            // SPEC §2: leaving the launcher (Back / Home / another app) and coming back lands on Tab 1
+            currentTab = 0
+            settingsRoute = null
+        }
     }
 
     // Phase 12: result of the system widget picker
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 5001) {
-            val id = data?.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0) ?: 0
-            if (id != 0) dev.local.focuslauncher.widget.WidgetHostManager.saveChosen(this, id)
+        val widgets = dev.local.focuslauncher.widget.WidgetHostManager
+        when (requestCode) {
+            5001 -> {
+                val id = data?.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0) ?: 0
+                if (id == 0) return
+                if (resultCode != RESULT_OK) { widgets.discardId(this, id); return }
+                val info = android.appwidget.AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
+                if (info?.configure != null) {
+                    // widgets with a setup screen must be configured before they show anything
+                    pendingWidgetId = id
+                    val started = runCatching {
+                        widgets.host(this).startAppWidgetConfigureActivityForResult(this, id, 0, 5002, null)
+                    }.isSuccess
+                    if (!started) widgets.saveChosen(this, id)
+                } else {
+                    widgets.saveChosen(this, id)
+                }
+            }
+            5002 -> {
+                val id = pendingWidgetId
+                pendingWidgetId = 0
+                if (id == 0) return
+                if (resultCode == RESULT_OK) widgets.saveChosen(this, id) else widgets.discardId(this, id)
+            }
         }
     }
 
@@ -127,6 +187,14 @@ class MainActivity : ComponentActivity() {
         // Phase 9.7: launcher settings are locked during a block; tabs 2/3 locked too
         val blockActive by BlockState.isActive.collectAsState()
         fun canOpenTab(): Boolean = !blockActive
+        // SPEC §8: when a block starts, the user is put back on Tab 1 with no settings page open,
+        // so nothing they left open reappears when the block ends
+        LaunchedEffect(blockActive) {
+            if (blockActive) {
+                currentTab = 0
+                settingsRoute = null
+            }
+        }
 
         val route = if (BlockState.isActive.value) null else settingsRoute
         if (route != null) {
@@ -149,7 +217,8 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        Crossfade(targetState = currentTab, label = "tabs") { tab ->
+        // SPEC §8: Tab 2 / Tab 3 are locked during a block, even if one was open when it began
+        Crossfade(targetState = if (blockActive) 0 else currentTab, label = "tabs") { tab ->
             when (tab) {
                 1 -> {
                     val searchViewModel: SearchViewModel = viewModel()
@@ -159,7 +228,9 @@ class MainActivity : ComponentActivity() {
                         viewModel = searchViewModel,
                         settings = stSettings,
                         onOpenApp = { pkg -> AppLauncher.open(context, pkg) },
-                        onArmLimit = { pkg, minutes -> LimitController.arm(context, pkg, minutes) },
+                        onArmLimit = { pkg, minutes ->
+                            if (AppLauncher.isLaunchable(context, pkg)) LimitController.arm(context, pkg, minutes)
+                        },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -175,7 +246,7 @@ class MainActivity : ComponentActivity() {
                     HomeScreen(
                         viewModel = homeViewModel,
                         onOpenApp = { pkg -> AppLauncher.open(context, pkg) },
-                        onOpenSettings = { settingsRoute = "root" },
+                        onOpenSettings = { if (!BlockState.isActive.value) settingsRoute = "root" },
                         screenTime = stViewModel,
                         modifier = Modifier
                             .fillMaxSize()

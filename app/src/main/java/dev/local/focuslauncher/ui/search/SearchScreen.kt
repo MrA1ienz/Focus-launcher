@@ -52,6 +52,7 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = launcherColors()
+    val context = LocalContext.current
     val query by viewModel.query.collectAsState()
     val results by viewModel.results.collectAsState()
     val focusRequester = remember { FocusRequester() }
@@ -63,7 +64,10 @@ fun SearchScreen(
     // Open flow: dock apps and apps with the limit off open directly; others get the
     // "how much time?" pop-up, or the cooldown message if still blocked.
     val openApp: (AppInfo) -> Unit = { app ->
-        if (settings.dockApps.contains(app.packageName) || !settings.limitEnabled) {
+        // Tab 1 apps = the EFFECTIVE dock (also when none were chosen yet), never limited
+        val isDock = dev.local.focuslauncher.data.apps.DockApps
+            .effective(context, settings.dockApps).contains(app.packageName)
+        if (isDock || !settings.limitEnabled) {
             onOpenApp(app.packageName)
         } else {
             viewModel.cooldownLeft(app.packageName) { minutes ->

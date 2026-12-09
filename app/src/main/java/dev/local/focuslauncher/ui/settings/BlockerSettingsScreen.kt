@@ -64,8 +64,10 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     enabled = !blockActive && (!enabled || valid),
                     onCheckedChange = {
                         enabled = it
-                        // review fix 4: save first, then schedule (no race with DataStore)
-                        vm.saveBlockerAndSchedule(it, start, end, message)
+                        // review fix 4: save first, then schedule (no race with DataStore).
+                        // OFF only flips the switch; ON saves the (validated) on-screen window.
+                        if (it) vm.saveBlockerAndSchedule(true, start, end, message)
+                        else vm.disableBlockerAndSchedule()
                     },
                     colors = SwitchDefaults.colors(
                         checkedTrackColor = colors.buttonFill,
@@ -154,6 +156,7 @@ private fun TimeRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
         Text(label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
         StepperValue(
             value = h,
+            unit = "h",
             onMinus = { onChange(((minutes - 60) + 24 * 60) % (24 * 60)) },
             onPlus = { onChange((minutes + 60) % (24 * 60)) },
         )

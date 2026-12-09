@@ -4,6 +4,21 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Review round 4: two findings fixed (owner request)
+- **Did:** onNewIntent signature made non-null (E-121a); onStop resets to Tab 1 when leaving the launcher, except for rotation and the Setup guide / admin system screens (E-121b).
+- **Not done here:** NOT compiled or run (no Android SDK). Run `./gradlew assembleDebug`.
+
+## 2026-12-10 — Review round 3: four findings fixed (owner request)
+- **Asked:** fix the four findings of the latest review and any other bugs found.
+- **Did:** timer end alarm finishes a timer from saved state after a process kill (E-117); removed the unapproved VIBRATE permission and corrected the false approval wording; junit now listed as pending owner approval (E-118); settings page and tab reset when a block starts (E-119); HOME press via onNewIntent, tab and route saved across rotation (E-120).
+- **Not done here:** NOT compiled or run (no Android SDK). Run `./gradlew test assembleDebug`.
+- **Needs the owner:** approve or remove junit (test-only) and decide on the vibration permission.
+
+## 2026-12-10 — Review round 2: 12 reported defects + latent bugs (owner request)
+- **Asked:** fix every finding of the code review and any other bugs found.
+- **Did:** see ERRORS E-105..E-116. Files: Blocker, BlockScheduler, BlockState, EmergencyReset, EventFilter, LimitController, FocusAccessibilityService, BlockAlarmReceiver, BootReceiver, FocusTimer, FocusTimerService (rewritten), MainActivity, SearchScreen, SearchViewModel, HomeViewModel, ScreenTimeViewModel, TimerScreen, BlockerSettingsScreen, SettingsViewModel, SettingsUi, AppLauncher, WidgetHostManager, AndroidManifest (VIBRATE + 3 receiver actions), DEPENDENCIES §6 (VIBRATE, owner OK = this request).
+- **Not done here:** NOT compiled or run (no Android SDK in this sandbox). Run `./gradlew test assembleDebug`, then the checklist: block start closes open app, timer with screen off, timer sound/vibration, cooldown app opened from Recents.
+
 ## 2026-12-10 — Merge: review fixes 1-8 + re-review fixes A-D (owner request)
 - **Asked:** one unified project with all bug fixes from both copies.
 - **Did:** took the git-history copy (fixes 1-8 + housekeeping) as the base and re-applied A-D from the other copy: A `BlockWindows.plan(zone, nowMillis, startMin, endMin)` + one-END scheduling; B switch gated on validity (OFF always allowed, "Fix the window first"); C JUnit 4.13.2 (test-only) + BlockWindowsTest (last test now plans each case in its own zone and checks alarms are in the future); D LocalDate/DST maths. Kept from the base: SubScreens split, no ui-test-manifest, `saveBlockerAndSchedule`, on-screen-only steppers.

@@ -111,6 +111,7 @@ private fun StepCard(
 }
 
 private fun open(context: Context, action: String) {
+    dev.local.focuslauncher.MainActivity.expectSystemReturn = true
     runCatching {
         context.startActivity(
             Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

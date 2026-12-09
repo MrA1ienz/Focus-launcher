@@ -12,6 +12,7 @@ object EmergencyReset {
     private val hooks = mutableMapOf<String, (Context) -> Unit>()
 
     /** Register a reset hook once per feature (idempotent). */
+    @Synchronized
     fun register(id: String, hook: (Context) -> Unit) {
         hooks[id] = hook
     }
@@ -19,7 +20,11 @@ object EmergencyReset {
     /** Run every hook: ends all blocks, cooldowns, alarms and timers. */
     fun runAll(context: Context) {
         Log.i("FocusLauncher", "DEBUG_UNLOCK: emergency reset running")
-        for ((id, hook) in hooks) {
+        // Hooks register in each object's init, so a freshly started process (the broadcast
+        // itself may have created it) has none yet. Touch every feature object first.
+        listOf<Any>(BlockState, BlockScheduler, LimitController)
+        val snapshot = synchronized(this) { hooks.toList() }
+        for ((id, hook) in snapshot) {
             try {
                 hook(context)
             } catch (e: Exception) {

@@ -43,6 +43,11 @@ object WidgetHostManager {
         }
     }
 
+    /** Free an id that was allocated for the picker but not used (picker/config cancelled). */
+    fun discardId(context: Context, appWidgetId: Int) {
+        if (appWidgetId != 0) host(context).deleteAppWidgetId(appWidgetId)
+    }
+
     fun removeCurrent(context: Context, appWidgetId: Int) {
         if (appWidgetId != 0) host(context).deleteAppWidgetId(appWidgetId)
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {

@@ -34,12 +34,16 @@ class ScreenTimeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refresh() {
         val app = getApplication<Application>()
-        hasPermission.value = UsageRepository.hasUsageAccess(app)
-        if (!hasPermission.value) return
-        usage.value = UsageRepository.todayUsage(app)
-        labels.value = AppRepository.loadLaunchableApps(app)
-            .associate { it.packageName to it.label } +
-            mapOf("dev.local.focuslauncher" to "FocusLauncher")
+        // usage query + app list are heavy: keep them off the main thread
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+            val has = UsageRepository.hasUsageAccess(app)
+            hasPermission.value = has
+            if (!has) return@launch
+            usage.value = UsageRepository.todayUsage(app)
+            labels.value = AppRepository.loadLaunchableApps(app)
+                .associate { it.packageName to it.label } +
+                mapOf("dev.local.focuslauncher" to "FocusLauncher")
+        }
     }
 
     /** Top apps sorted by use, descending. */

@@ -26,12 +26,33 @@ object Blocker {
         "com.samsung.android.app.smartswitch",
     )
 
+    /** Last real app seen in the foreground (not our own, not system UI, not a keyboard). */
+    @Volatile private var lastApp: String? = null
+
+    /**
+     * Block just started: close the app that is already open (SPEC §8 "closed immediately").
+     * Window events only fire on a change, so without this it would stay usable.
+     */
+    fun enforceNow(context: Context) {
+        if (!BlockState.isActive.value) return
+        val pkg = lastApp ?: return
+        onForeground(context, pkg, null)
+    }
+
     /** Called on every foreground-app change by the AccessibilityService. */
     fun onForeground(context: Context, packageName: String, className: String?) {
+        if (packageName != context.packageName && packageName != EventFilter.SYSTEM_UI &&
+            !EventFilter.isKeyboard(context, packageName)) {
+            lastApp = packageName
+        }
         if (!BlockState.isActive.value) return
 
         // Always allowed (trap T9): our own app
         if (packageName == context.packageName) return
+
+        // Lock-screen emergency calls always remain possible (SPEC §8, AGENTS §5.2, trap T9)
+        if (packageName == "com.android.emergency" ||
+            className?.contains("Emergency", ignoreCase = true) == true) return
 
         // System UI: allow lock screen, but close the pull-down instantly (SPEC §8)
         if (packageName == "com.android.systemui") {

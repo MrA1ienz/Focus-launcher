@@ -28,6 +28,8 @@ class FocusAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // The process may have been restarted without MainActivity: restore block state now
+        dev.local.focuslauncher.blocker.BlockScheduler.schedule(applicationContext)
         Log.i("FocusLauncher", "Accessibility service connected")
     }
 

@@ -39,7 +39,7 @@ The AI must add **only** what is listed here. Anything new needs the owner's OK 
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | Timers, background work | 1 |
 | `androidx.room:room-runtime`, `room-ktx`, `room-compiler` (via KSP) | Usage-limit cooldown records | 8 |
 | Debug only: `androidx.compose.ui:ui-tooling` | Previews / inspection | 0 |
-| `junit:junit` 4.13.2 (**test-only**, `testImplementation`) | JVM unit tests for the block-window maths (re-review fix C); never in the APK | re-review |
+| `junit:junit` 4.13.2 (**test-only**, `testImplementation`) | JVM unit tests for the block-window maths. **NOT YET APPROVED by the owner** (see "Pending owner approval" below) | re-review |
 
 ## 4. Not libraries, but bundled files
 | Item | Where | Note |
@@ -57,7 +57,7 @@ Greyscale icons (`ColorMatrix` saturation 0) · app list (`PackageManager`/`Laun
 | `PACKAGE_USAGE_STATS` | Screen time (user grants "Usage access") | 6 |
 | `POST_NOTIFICATIONS` | Timer notification | 5 |
 | `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_SPECIAL_USE` | Timer / limit countdown | 5 |
-| `USE_EXACT_ALARM` | Block start/end on time | 9 |
+| `USE_EXACT_ALARM` | Block start/end on time; focus-timer end alarm | 9 |
 | `RECEIVE_BOOT_COMPLETED` | Restore after restart | 10 |
 | `BIND_ACCESSIBILITY_SERVICE` (on the service) | Blocking | 7 |
 | `BIND_DEVICE_ADMIN` (on the receiver) | Uninstall protection | 11 |
@@ -65,6 +65,12 @@ Greyscale icons (`ColorMatrix` saturation 0) · app list (`PackageManager`/`Laun
 
 ## 7. Explicitly NOT used
 Hilt/Koin (dependency injection), Retrofit/OkHttp (internet), Firebase/analytics, Coil/Glide (image loading: icons come straight from Android), XML layouts (Compose only), `material-icons-extended`.
+
+## Pending owner approval (added without an OK; must be decided by the owner)
+| Item | Where it is used | Status |
+|---|---|---|
+| `junit:junit` 4.13.2 (test-only) | `app/build.gradle.kts`, `gradle/libs.versions.toml`, `BlockWindowsTest.kt` | Added in review round 1 without the owner's OK. Owner decides: approve or remove. |
+| Focus-timer end vibration | `FocusTimerService.kt` (`VibratorManager`) | Needs `VIBRATE`, which was **removed** from the manifest (no approval). The call is guarded, so without the permission there is no vibration, only the sound and notification. Owner decides: approve `VIBRATE` (one line in the manifest) or keep it silent. |
 
 ## Chosen versions (filled in by the AI in Phase 0)
 | Item | Version |

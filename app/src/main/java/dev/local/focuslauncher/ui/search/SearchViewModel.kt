@@ -29,8 +29,10 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
             dev.local.focuslauncher.data.settings.SettingsRepository(getApplication())
                 .settings.collect { s ->
                     _hidden.value = s.hiddenApps
-                    _allApps.value = AppRepository.loadLaunchableApps(getApplication())
-                        .filter { it.packageName !in s.hiddenApps }
+                    _allApps.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        AppRepository.loadLaunchableApps(getApplication())
+                            .filter { it.packageName !in s.hiddenApps }
+                    }
                 }
         }
         // Live filtering on every keystroke

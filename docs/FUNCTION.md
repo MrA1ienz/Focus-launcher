@@ -34,6 +34,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## Kotlin source — root
 
 ### MainActivity.kt
+**Round 4:** `onNewIntent(Intent)` non-null; `onStop()` returns to Tab 1 when leaving the launcher (not on rotation, and not for system screens flagged by `expectSystemReturn`). **Round 3:** HOME press handled in onNewIntent (not onResume); tab and settings page saved across rotation; block start resets tab and settings page. **Re-review 2:** tabs forced to Tab 1 during a block; long-press settings ignored during a block; limit armed only for launchable apps; dock allowlist computed off the main thread; widget picker → configure step (5002) when the widget needs it.
 - **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures decided in `onDragEnd` from the accumulated drag (80 dp threshold or fast fling; up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12). Sets `Blocker.allowedDockApps` from the shared `DockApps.effective` (review fix 3).
 - **Watch out:** `onResume` resets to Tab 1 and closes settings; during a block the settings route and tabs 2/3 are locked (reads `BlockState.isActive`).
 - **Last changed:** Phase 12
@@ -52,11 +53,11 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 - **Watch out:** long-press anywhere opens Settings; dock icons open via `onOpenApp` without limits.
 - **Last changed:** Phase 12.1
 
-### HomeViewModel.kt
+### HomeViewModel.kt Dock loading runs on Dispatchers.Default.
 - **Does:** ticks `now` every second; loads the 4 dock apps via the shared `DockApps.effective` (settings first, Phone/Messages/Browser/Camera fallback).
 - **Last changed:** review fix 3
 
-### ScreenTimeViewModel.kt
+### ScreenTimeViewModel.kt `refresh()` runs on Dispatchers.Default.
 - **Does:** today's total + per-app use, refreshed every minute; opens system Usage access settings.
 - **Last changed:** Phase 6.2
 
@@ -66,11 +67,11 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## ui/search/
 
-### SearchScreen.kt
+### SearchScreen.kt Dock check uses `DockApps.effective` (Tab 1 apps never get the pop-up, also before the dock is configured).
 - **Does:** Tab 2: auto-focus search box, live filtering, 4-per-row tile grid, first result highlighted (Enter opens it); pop-up flow for the usage limit (TimeLimitPopup / CooldownPopup).
 - **Last changed:** Phase 8.2
 
-### SearchViewModel.kt
+### SearchViewModel.kt App loading runs on Dispatchers.Default.
 - **Does:** app list (hidden apps removed), query filtering, `cooldownLeft()` check off the main thread.
 - **Last changed:** Phase 8.5
 
@@ -80,7 +81,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## ui/timer/
 
-### TimerScreen.kt
+### TimerScreen.kt Ring uses `FocusTimer.totalSec`; Start only for a preset that still exists.
 - **Does:** Tab 3: 3dp ring (track hairline, progress textMain), 64sp tnum digits, presets → Start; running → Pause/Resume + Close.
 - **Last changed:** Phase 5.2
 
@@ -92,21 +93,21 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ### SettingsScreen.kt — settings home (theme, dock, hidden, limit, presets, blocker, setup, admin).
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel shared scaffolding.
-### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel / StepperValue shared scaffolding (StepperValue moved here when SubScreens.kt was split).
+### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel / StepperValue shared scaffolding (StepperValue moved here when SubScreens.kt was split). `StepperValue(unit = "min")` parameter (blocker hour stepper shows "h").
 ### ThemeScreen.kt — Theme picker (4.3): AMOLED / Dark / Light.
 ### DockAppsScreen.kt — Dock picker (4.4): pick exactly 4 Tab 1 apps (AppSelectRow rows).
 ### HiddenAppsScreen.kt — Hidden apps (4.5): per-app toggle.
 ### LimitScreen.kt — Usage limit (8.6): on/off + 3 pop-up time choices (MinutesRow).
 ### PresetsScreen.kt — Timer presets (5.4): add / edit (StepperValue) / remove.
-### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule). Switch is disabled while a block runs OR while the on-screen window is invalid (turning OFF stays allowed; "Fix the window first" note).
-### SettingsViewModel.kt — DataStore-backed StateFlow + setters; `saveBlockerAndSchedule(...)` writes blocker settings and only then calls BlockScheduler.schedule (review fix 4).
+### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule). Switch is disabled while a block runs OR while the on-screen window is invalid (turning OFF stays allowed; "Fix the window first" note). Switch OFF calls `disableBlockerAndSchedule()` (does not save unvalidated fields); hour stepper unit "h".
+### SettingsViewModel.kt — DataStore-backed StateFlow + setters; `saveBlockerAndSchedule(...)` writes blocker settings and only then calls BlockScheduler.schedule (review fix 4). `disableBlockerAndSchedule()` flips only the enabled flag, then schedules.
 ### SetupScreen.kt — Phase 7.3 one-time permission guide with system-screen links.
 ### AdminSetupScreen.kt — Phase 11 activation screen; opens the system admin dialog only when the owner taps.
 - **Last changed (all):** review fixes 4-5
 
 ## ui/common/
 
-### AppLauncher.kt — `open(packageName)` (NEW_TASK|RESET_TASK) and `openCamera` (STILL_IMAGE_CAMERA intent).
+### AppLauncher.kt — `open(packageName)` (NEW_TASK|RESET_TASK) and `openCamera` (STILL_IMAGE_CAMERA intent). `isLaunchable()`; open/openCamera catch launch failures.
 ### UiCommon.kt — `GreyscaleIcon` (saturation-0 ColorMatrix), `ThinIcon`, `PlaceholderBox`.
 - **Last changed:** Phase 3
 
@@ -135,33 +136,33 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## blocker/
 
-### BlockState.kt — `isActive` StateFlow + block `message`; registers escape-hatch reset hooks.
-### EventFilter.kt — shared window-event filter (review fix 7): `isKeyboard()` (any enabled IME via InputMethodManager + default-IME fallback) and `isIgnored()` (keyboard + com.android.systemui). Used by Blocker and LimitController; our own launcher is NOT ignored so Home still counts as leaving.
-### Blocker.kt — Phase 9 enforcement: dock-only allowlist, closes other apps (HOME), dismisses the shade, blocks Settings/installer screens, keeps IME alive (via EventFilter).
+### BlockState.kt — `isActive` StateFlow + block `message`; registers escape-hatch reset hooks. Timer hook also stops the service and clears its saved state.
+### EventFilter.kt — shared window-event filter (review fix 7): `isKeyboard()` (any enabled IME via InputMethodManager + default-IME fallback) and `isIgnored()` (keyboard + com.android.systemui). Used by Blocker and LimitController; our own launcher is NOT ignored so Home still counts as leaving. Default IME is cached with the IME list and matched exactly (no substring match).
+### Blocker.kt — Phase 9 enforcement: dock-only allowlist, closes other apps (HOME), dismisses the shade, blocks Settings/installer screens, keeps IME alive (via EventFilter). Tracks `lastApp`; `enforceNow()` closes the open app when a block starts; emergency-dialer windows (class contains "Emergency" / com.android.emergency) are never closed (SPEC §8, AGENTS §5.2).
 ### BlockWindows.kt — pure block-window maths (no Android APIs; JUnit-tested in app/src/test/.../blocker/BlockWindowsTest.kt): `plan(zone, nowMillis, startMin, endMin)` returns active-now + the START/END instants; handles midnight-crossing windows (yesterday's window checked) and DST days via per-day LocalDates (never +/- 24 h).
-### BlockScheduler.kt — daily window alarms via BlockWindows.plan: when active exactly one END (this window's end) + next START; otherwise next START + its END; re-schedules itself; escape-hatch hook cancels everything.
-### LimitController.kt — Phase 8 rules: arm → deadline alarm → close (HOME) → cooldown for the full chosen time, starting when the user leaves (even early); keyboard/shade events are ignored (EventFilter, review fix 7); per-app PendingIntents (review fix 8); Room-backed; escape-hatch hook clears all.
-### EmergencyReset.kt — registry run by the debug DEBUG_UNLOCK receiver; every feature registers a hook.
+### BlockScheduler.kt — daily window alarms via BlockWindows.plan: when active exactly one END (this window's end) + next START; otherwise next START + its END; re-schedules itself; escape-hatch hook cancels everything. schedule() is serialised by a Mutex, refreshes allowedDockApps + message (so a restarted process enforces correctly), takes an `onDone` callback (receivers use goAsync); onStart() calls Blocker.enforceNow(); the DEBUG_UNLOCK hook also switches the blocker OFF in settings.
+### LimitController.kt — Phase 8 rules: arm → deadline alarm → close (HOME) → cooldown for the full chosen time, starting when the user leaves (even early); keyboard/shade events are ignored (EventFilter, review fix 7); per-app PendingIntents (review fix 8); Room-backed; escape-hatch hook clears all. Enforces cooldowns in the AccessibilityService (closes a cooling-down app opened any way + toast); a deadline for an app that is not in front only clears itself (no stray HOME).
+### EmergencyReset.kt — registry run by the debug DEBUG_UNLOCK receiver; every feature registers a hook. `runAll()` first touches BlockState/BlockScheduler/LimitController so their hooks exist even in a freshly started process.
 - **Last changed:** Phase 9
 
 ## service/
 
-### FocusTimerService.kt — foreground countdown (specialUse FGS), silent notification, alarm sound + vibration + done notification at the end; persists end time for boot restore. Channels are created in `onCreate()` (not `init` — no Context there).
-### FocusAccessibilityService.kt — TYPE_WINDOW_STATE_CHANGED only; logs foreground app (tag `FocusLauncher`), calls Blocker + LimitController; exposes `instance` for global actions.
-### FocusTimer.kt — shared timer state (remainingSec / isRunning / isPaused).
+### FocusTimerService.kt — foreground countdown (specialUse FGS), silent notification, alarm sound + vibration + done notification at the end; persists end time for boot restore. Channels are created in `onCreate()` (not `init` — no Context there). **Re-review 2:** counts against a wall-clock end time (ticks 2×/s) + exact FINISH alarm so it survives phone sleep; alarm sound plays to the end (service stops on completion); vibration via VibratorManager (VIBRATE permission); paused timers restore as paused after a reboot. **Round 3:** ACTION_FINISH restores a due timer from saved state after a process kill (`restoreDueFromDisk`); vibration needs VIBRATE, which is pending owner approval and not in the manifest.
+### FocusAccessibilityService.kt — TYPE_WINDOW_STATE_CHANGED only; logs foreground app (tag `FocusLauncher`), calls Blocker + LimitController; exposes `instance` for global actions. `onServiceConnected` calls BlockScheduler.schedule() to restore block state.
+### FocusTimer.kt — shared timer state (remainingSec / isRunning / isPaused). `totalSec` added.
 - **Last changed:** Phase 10.1
 
 ## receiver/
 
-### BlockAlarmReceiver.kt — start/end block alarms → BlockScheduler.
+### BlockAlarmReceiver.kt — start/end block alarms → BlockScheduler. Uses goAsync until re-scheduling is done.
 ### LimitAlarmReceiver.kt — limit deadline alarm → LimitController.
-### BootReceiver.kt — BOOT_COMPLETED: re-schedules block alarms + restores the running timer (trap T6).
+### BootReceiver.kt — BOOT_COMPLETED: re-schedules block alarms + restores the running timer (trap T6). Also re-schedules on MY_PACKAGE_REPLACED, TIME_SET, TIMEZONE_CHANGED (timer restore only after boot).
 ### AdminReceiver.kt — DeviceAdminReceiver, uninstall protection; never self-activates.
 - **Last changed:** Phase 11
 
 ## widget/
 
-### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView, allocate id, save/remove choice.
+### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView, allocate id, save/remove choice. `discardId()` frees unused picker ids.
 ### WidgetHostState.kt — `rememberWidgetId()` Compose state from DataStore.
 - **Last changed:** Phase 12
 

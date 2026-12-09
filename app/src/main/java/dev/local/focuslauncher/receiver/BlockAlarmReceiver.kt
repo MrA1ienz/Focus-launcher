@@ -10,9 +10,13 @@ import dev.local.focuslauncher.blocker.BlockScheduler
 class BlockAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val ctx = context.applicationContext
+        // goAsync keeps the process alive until the (asynchronous) re-scheduling is done
+        val pending = goAsync()
+        val done = { pending.finish() }
         when (intent.action) {
-            ACTION_START_BLOCK -> BlockScheduler.onStart(ctx)
-            ACTION_END_BLOCK -> BlockScheduler.onEnd(ctx)
+            ACTION_START_BLOCK -> BlockScheduler.onStart(ctx, done)
+            ACTION_END_BLOCK -> BlockScheduler.onEnd(ctx, done)
+            else -> done()
         }
     }
 

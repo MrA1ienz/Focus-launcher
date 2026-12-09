@@ -98,7 +98,7 @@ fun SectionLabel(text: String) {
 
 /** Compact - / value / + stepper in monochrome (moved here from SubScreens.kt; used by LimitScreen, PresetsScreen, BlockerSettingsScreen). */
 @Composable
-fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
+fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: String = "min") {
     val colors = launcherColors()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
@@ -117,6 +117,6 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
                 .clickable(onClick = onPlus)
                 .padding(12.dp),
         ) { Text("+", style = AppType.body, color = colors.textMain) }
-        Text(" min", style = AppType.body, color = colors.textSecondary)
+        Text(" $unit", style = AppType.body, color = colors.textSecondary)
     }
 }

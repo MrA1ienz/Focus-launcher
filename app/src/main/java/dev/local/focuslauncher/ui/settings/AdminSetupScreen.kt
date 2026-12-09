@@ -65,6 +65,7 @@ fun AdminSetupScreen(onBack: () -> Unit) {
                                 .fillMaxWidth()
                                 .background(colors.buttonFill, RoundedCornerShape(14.dp))
                                 .clickable {
+                                    dev.local.focuslauncher.MainActivity.expectSystemReturn = true
                                     (context as? Activity)?.startActivityForResult(
                                         Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                                             .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)

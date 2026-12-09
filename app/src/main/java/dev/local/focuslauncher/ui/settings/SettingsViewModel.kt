@@ -37,6 +37,12 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
      * block alarms. Calling BlockScheduler.schedule() straight after an async
      * write read the OLD settings (race) and scheduled the wrong times.
      */
+    /** Switch the blocker OFF without touching (possibly invalid, unsaved) start/end/message. */
+    fun disableBlockerAndSchedule() = viewModelScope.launch {
+        repo.setBlockerEnabled(false)
+        dev.local.focuslauncher.blocker.BlockScheduler.schedule(getApplication())
+    }
+
     fun saveBlockerAndSchedule(enabled: Boolean, startMin: Int, endMin: Int, message: String) =
         viewModelScope.launch {
             repo.setBlocker(enabled, startMin, endMin, message)
