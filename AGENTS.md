@@ -48,6 +48,7 @@ app/src/main/java/dev/local/focuslauncher/
   blocker/                 rules: "is this app allowed right now?"
   service/                 AccessibilityService, foreground timer service
   receiver/                boot, alarms, device admin
+  widget/                  AppWidgetHost for the Tab 1 widget
 app/src/debug/             debug-only code (the ESCAPE HATCH lives here)
 ```
 - One screen or one job per file. **Keep files under ~300 lines**. Split them when they grow.

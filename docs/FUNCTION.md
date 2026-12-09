@@ -15,13 +15,17 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 - **Last changed:** Phase 4 (KSP)
 
 ### gradle/libs.versions.toml
-- **Does:** version catalog: AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.12.00, KSP 2.3.15, Room 2.8.5, DataStore 1.1.7, lifecycle 2.8.7, coroutines 1.10.2, navigation 2.8.9.
-- **Last changed:** Phase 4
+- **Does:** version catalog: AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.12.00, KSP 2.3.15, Room 2.8.5, DataStore 1.1.7, lifecycle 2.8.7, coroutines 1.10.2, navigation 2.8.9. `compose-ui-test-manifest` entry removed (review housekeeping — nothing used it).
+- **Last changed:** Review housekeeping
 
 ### app/build.gradle.kts
-- **Does:** app module: namespace `dev.local.focuslauncher`, minSdk 33, `compileSdk = 37 + compileSdkMinor = 2`, targetSdk 37; deps incl. DataStore, Room (ksp).
+- **Does:** app module: namespace `dev.local.focuslauncher`, minSdk 33, `compileSdk = 37 + compileSdkMinor = 2`, targetSdk 37; deps incl. DataStore, Room (ksp). Debug `ui-test-manifest` dependency removed (review housekeeping).
 - **Watch out:** Compose BOM needs compileSdk 37.2 — keep `compileSdkMinor = 2`.
-- **Last changed:** Phase 4
+- **Last changed:** Review housekeeping
+
+### local.properties
+- **Does:** machine-specific SDK path only, not code. On this sandbox it points at `/home/z/android-sdk`; on the owner's laptop restore their own path (e.g. `/home/pc/Android/Sdk`). Also see E-011.
+- **Last changed:** Review housekeeping
 
 ### gradle.properties
 - **Does:** heap caps (-Xmx1536m Gradle / 1024m Kotlin daemon) for small build machines. `org.gradle.java.home` is set only for this sandbox — delete it on a machine with a real JDK.
@@ -88,7 +92,12 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ### SettingsScreen.kt — settings home (theme, dock, hidden, limit, presets, blocker, setup, admin).
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel shared scaffolding.
-### SubScreens.kt — ThemeScreen (4.3), DockAppsScreen (4.4), HiddenAppsScreen (4.5), LimitScreen (8.6), PresetsScreen (5.4).
+### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel / StepperValue shared scaffolding (StepperValue moved here when SubScreens.kt was split).
+### ThemeScreen.kt — Theme picker (4.3): AMOLED / Dark / Light.
+### DockAppsScreen.kt — Dock picker (4.4): pick exactly 4 Tab 1 apps (AppSelectRow rows).
+### HiddenAppsScreen.kt — Hidden apps (4.5): per-app toggle.
+### LimitScreen.kt — Usage limit (8.6): on/off + 3 pop-up time choices (MinutesRow).
+### PresetsScreen.kt — Timer presets (5.4): add / edit (StepperValue) / remove.
 ### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule).
 ### SettingsViewModel.kt — DataStore-backed StateFlow + setters; `saveBlockerAndSchedule(...)` writes blocker settings and only then calls BlockScheduler.schedule (review fix 4).
 ### SetupScreen.kt — Phase 7.3 one-time permission guide with system-screen links.
