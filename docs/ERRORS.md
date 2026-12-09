@@ -36,6 +36,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-014 — 2026-12-09 — review fix 4 — turning the blocker on scheduled the OLD times
+- **Symptom:** switching the blocker on (or saving) started the block at the previously saved window, not the one on screen.
+- **Where:** BlockerSettingsScreen.kt + SettingsViewModel.kt.
+- **Cause:** `vm.setBlocker(...)` is an async DataStore write; `BlockScheduler.schedule()` was called immediately and read the OLD settings (classic write/read race).
+- **Fix:** new `SettingsViewModel.saveBlockerAndSchedule(...)` — the only path for blocker changes: `repo.setBlocker(...)` (suspend, waits for the write), then `BlockScheduler.schedule(...)`. Used by the on/off switch and the Save button.
+- **Avoid next time:** never schedule from settings that were just written asynchronously; suspend-write first, then schedule, in one function.
+
 ## E-013 — 2026-12-09 — review fix 3 — a block closed the 4 home apps when none were chosen
 - **Symptom:** with the dock never configured, a running block closed even the 4 apps shown in the dock.
 - **Where:** MainActivity.kt (Blocker.allowedDockApps) vs HomeViewModel.kt (dock display).

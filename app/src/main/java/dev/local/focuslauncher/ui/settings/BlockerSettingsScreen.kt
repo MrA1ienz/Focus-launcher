@@ -63,8 +63,8 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     enabled = !blockActive,
                     onCheckedChange = {
                         enabled = it
-                        vm.setBlocker(it, start, end, message)
-                        BlockScheduler.schedule(context)
+                        // review fix 4: save first, then schedule (no race with DataStore)
+                        vm.saveBlockerAndSchedule(it, start, end, message)
                     },
                     colors = SwitchDefaults.colors(
                         checkedTrackColor = colors.buttonFill,
@@ -117,8 +117,8 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     .background(if (valid) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
                     .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
                     .clickable(enabled = valid) {
-                        vm.setBlocker(enabled, start, end, message)
-                        BlockScheduler.schedule(context)
+                        // review fix 4: save first, then schedule (no race with DataStore)
+                        vm.saveBlockerAndSchedule(enabled, start, end, message)
                     }
                     .padding(16.dp),
                 contentAlignment = Alignment.Center,

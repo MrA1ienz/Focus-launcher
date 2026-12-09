@@ -89,11 +89,11 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### SettingsScreen.kt — settings home (theme, dock, hidden, limit, presets, blocker, setup, admin).
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel shared scaffolding.
 ### SubScreens.kt — ThemeScreen (4.3), DockAppsScreen (4.4), HiddenAppsScreen (4.5), LimitScreen (8.6), PresetsScreen (5.4).
-### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; saves + re-schedules alarms.
+### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule).
+### SettingsViewModel.kt — DataStore-backed StateFlow + setters; `saveBlockerAndSchedule(...)` writes blocker settings and only then calls BlockScheduler.schedule (review fix 4).
 ### SetupScreen.kt — Phase 7.3 one-time permission guide with system-screen links.
 ### AdminSetupScreen.kt — Phase 11 activation screen; opens the system admin dialog only when the owner taps.
-### SettingsViewModel.kt — DataStore-backed StateFlow + setters.
-- **Last changed (all):** Phase 11
+- **Last changed (all):** review fixes 4-5
 
 ## ui/common/
 

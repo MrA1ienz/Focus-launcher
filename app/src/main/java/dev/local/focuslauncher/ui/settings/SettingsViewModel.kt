@@ -30,4 +30,16 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun setTimerPresets(m: List<Int>) = viewModelScope.launch { repo.setTimerPresets(m) }
     fun setBlocker(enabled: Boolean, startMin: Int, endMin: Int, message: String) =
         viewModelScope.launch { repo.setBlocker(enabled, startMin, endMin, message) }
+
+    /**
+     * The ONLY way blocker settings are saved (review fix 4): write to DataStore
+     * (suspend — waits for the write to finish), and only then re-schedule the
+     * block alarms. Calling BlockScheduler.schedule() straight after an async
+     * write read the OLD settings (race) and scheduled the wrong times.
+     */
+    fun saveBlockerAndSchedule(enabled: Boolean, startMin: Int, endMin: Int, message: String) =
+        viewModelScope.launch {
+            repo.setBlocker(enabled, startMin, endMin, message)
+            dev.local.focuslauncher.blocker.BlockScheduler.schedule(getApplication())
+        }
 }
