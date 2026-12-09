@@ -36,6 +36,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-017 — 2026-12-09 — review fix 7 — keyboard or notification shade cancelled a time limit
+- **Symptom:** typing in the limited app, or pulling down the notification shade, started the cooldown as if the user had left the app.
+- **Where:** blocker/LimitController.kt (onForeground), shared rule with Blocker.kt.
+- **Cause:** LimitController treated ANY window-state change as "left the app"; keyboard and systemui windows are window changes too.
+- **Fix:** new shared `blocker/EventFilter.kt`: `isKeyboard()` = any package in `InputMethodManager.enabledInputMethodList` (cached 10 s) plus the Secure-settings default IME fallback; `isIgnored()` = systemui + isKeyboard. LimitController returns early on ignored packages WITHOUT updating `lastForeground`, so the app is still "current" when the keyboard closes. Our own launcher package is deliberately NOT ignored, so going Home still counts as leaving. Blocker now uses the same `isKeyboard` rule (replacing its DEFAULT_INPUT_METHOD-only check).
+- **Avoid next time:** window-state events are noisy; one shared filter decides what counts as an app switch.
+
 ## E-016 — 2026-12-09 — review fix 6 — a block crossing midnight was lost after a restart
 - **Symptom:** a block like 22:00-06:00 was not active after a reboot that happened between 00:00 and 06:00.
 - **Where:** blocker/BlockScheduler.kt.

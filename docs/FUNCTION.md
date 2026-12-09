@@ -127,10 +127,11 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## blocker/
 
 ### BlockState.kt — `isActive` StateFlow + block `message`; registers escape-hatch reset hooks.
-### Blocker.kt — Phase 9 enforcement: dock-only allowlist, closes other apps (HOME), dismisses the shade, blocks Settings/installer screens, keeps IME alive.
+### EventFilter.kt — shared window-event filter (review fix 7): `isKeyboard()` (any enabled IME via InputMethodManager + default-IME fallback) and `isIgnored()` (keyboard + com.android.systemui). Used by Blocker and LimitController; our own launcher is NOT ignored so Home still counts as leaving.
+### Blocker.kt — Phase 9 enforcement: dock-only allowlist, closes other apps (HOME), dismisses the shade, blocks Settings/installer screens, keeps IME alive (via EventFilter).
 ### BlockWindows.kt — PURE daily-window logic (review fix 6): `plan()` decides active-now (checks yesterday's AND today's window), the end alarm, and the next start alarm; `selfTest()` asserts the 6 required midnight-crossing cases on the JVM.
 ### BlockScheduler.kt — daily window via BlockWindows.plan: exact start/end alarms, re-schedules itself; escape-hatch hook cancels everything.
-### LimitController.kt — Phase 8 rules: arm → deadline alarm → close (HOME) → cooldown for the full chosen time, starting when the user leaves (even early); Room-backed; escape-hatch hook clears all.
+### LimitController.kt — Phase 8 rules: arm → deadline alarm → close (HOME) → cooldown for the full chosen time, starting when the user leaves (even early); keyboard/shade events are ignored (EventFilter, review fix 7); per-app PendingIntents (review fix 8); Room-backed; escape-hatch hook clears all.
 ### EmergencyReset.kt — registry run by the debug DEBUG_UNLOCK receiver; every feature registers a hook.
 - **Last changed:** Phase 9
 

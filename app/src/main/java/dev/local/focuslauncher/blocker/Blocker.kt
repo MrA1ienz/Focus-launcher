@@ -6,7 +6,6 @@ package dev.local.focuslauncher.blocker
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
-import android.provider.Settings
 import android.util.Log
 
 object Blocker {
@@ -44,9 +43,9 @@ object Blocker {
             return
         }
 
-        // The current keyboard stays open (trap T9)
-        val ime = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-        if (ime != null && ime.substringBefore('/').contains(packageName)) return
+        // The current keyboard / any enabled IME stays open (trap T9, review fix 7 —
+        // same rule as LimitController via EventFilter)
+        if (EventFilter.isKeyboard(context, packageName)) return
 
         // Settings / uninstall screens: send the user back to Tab 1
         if (packageName in blockedScreens) {

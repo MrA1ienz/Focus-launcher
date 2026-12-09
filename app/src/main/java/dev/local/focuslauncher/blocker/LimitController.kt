@@ -60,6 +60,10 @@ object LimitController {
 
     /** Called by the AccessibilityService on every foreground change. */
     fun onForeground(context: Context, newPkg: String) {
+        // Review fix 7: keyboard (any enabled IME) and system UI do NOT count as
+        // "left the app" — typing or pulling the shade must not start the cooldown.
+        // Our own launcher is NOT ignored, so going Home still ends the limit.
+        if (EventFilter.isIgnored(context, newPkg)) return
         val prev = lastForeground
         lastForeground = newPkg
 
