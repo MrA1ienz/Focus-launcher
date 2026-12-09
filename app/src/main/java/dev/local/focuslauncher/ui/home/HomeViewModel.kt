@@ -40,19 +40,9 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun applyDock(dockPkgs: List<String>) {
+        // Effective dock = shared DockApps.effective (also used for Blocker.allowedDockApps)
+        val pkgs = dev.local.focuslauncher.data.apps.DockApps.effective(getApplication(), dockPkgs)
         val apps = AppRepository.loadLaunchableApps(getApplication())
-        val preferred = if (dockPkgs.size == 4) dockPkgs else listOf(
-            "com.samsung.android.dialer",       // Phone
-            "com.samsung.android.messaging",    // Messages
-            "com.android.chrome",               // Browser
-            "com.samsung.android.app.camera",   // Camera
-        )
-        val chosen = preferred.mapNotNull { p -> apps.firstOrNull { it.packageName == p } }
-            .toMutableList()
-        for (a in apps) {
-            if (chosen.size >= 4) break
-            if (chosen.none { it.packageName == a.packageName }) chosen.add(a)
-        }
-        _dockApps.value = chosen.take(4)
+        _dockApps.value = pkgs.mapNotNull { p -> apps.firstOrNull { it.packageName == p } }
     }
 }

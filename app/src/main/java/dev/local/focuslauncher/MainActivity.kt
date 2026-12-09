@@ -72,7 +72,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             SettingsRepository(applicationContext).settings.collect {
                 themeIndex.value = it.themeIndex
-                dev.local.focuslauncher.blocker.Blocker.allowedDockApps = it.dockApps.toSet()
+                dev.local.focuslauncher.blocker.Blocker.allowedDockApps =
+                    dev.local.focuslauncher.data.apps.DockApps.effective(applicationContext, it.dockApps).toSet()
                 dev.local.focuslauncher.blocker.BlockState.message.value = it.blockerMessage
             }
         }

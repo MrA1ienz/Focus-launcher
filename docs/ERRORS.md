@@ -36,6 +36,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-013 — 2026-12-09 — review fix 3 — a block closed the 4 home apps when none were chosen
+- **Symptom:** with the dock never configured, a running block closed even the 4 apps shown in the dock.
+- **Where:** MainActivity.kt (Blocker.allowedDockApps) vs HomeViewModel.kt (dock display).
+- **Cause:** HomeViewModel showed a fallback dock when `settings.dockApps.size != 4`, but MainActivity fed the raw (empty) setting to the Blocker allowlist — two different "effective dock" definitions.
+- **Fix:** new shared `data/apps/DockApps.effective(context, dockPkgs)` (settings choice if 4 are set, else the Phone/Messages/Browser/Camera fallback, always filled up to 4 with installed apps). HomeViewModel and MainActivity (Blocker.allowedDockApps) both use it.
+- **Avoid next time:** one rule, one function — never duplicate "effective value" logic between display and enforcement.
+
 ## E-012 — 2026-12-09 — review fix 2 — swipes on Tab 1 almost never fire
 - **Symptom:** swipe up / left / right from Tab 1 usually did nothing; only very long drags worked.
 - **Where:** MainActivity.kt (Tab 1 gesture handling).

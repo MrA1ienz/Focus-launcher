@@ -30,7 +30,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## Kotlin source — root
 
 ### MainActivity.kt
-- **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures decided in `onDragEnd` from the accumulated drag (80 dp threshold or fast fling; up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12).
+- **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures decided in `onDragEnd` from the accumulated drag (80 dp threshold or fast fling; up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12). Sets `Blocker.allowedDockApps` from the shared `DockApps.effective` (review fix 3).
 - **Watch out:** `onResume` resets to Tab 1 and closes settings; during a block the settings route and tabs 2/3 are locked (reads `BlockState.isActive`).
 - **Last changed:** Phase 12
 
@@ -49,8 +49,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 - **Last changed:** Phase 12.1
 
 ### HomeViewModel.kt
-- **Does:** ticks `now` every second; loads the 4 dock apps (settings first, Phone/Messages/Browser/Camera fallback).
-- **Last changed:** Phase 4.4
+- **Does:** ticks `now` every second; loads the 4 dock apps via the shared `DockApps.effective` (settings first, Phone/Messages/Browser/Camera fallback).
+- **Last changed:** review fix 3
 
 ### ScreenTimeViewModel.kt
 - **Does:** today's total + per-app use, refreshed every minute; opens system Usage access settings.
@@ -110,7 +110,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## data/apps/
 
 ### AppRepository.kt — launchable app list (PackageManager, `<queries>` visibility), sorted by label.
-- **Last changed:** Phase 3.1
+### DockApps.kt — `effective(context, dockPkgs)`: the EFFECTIVE 4 dock apps (settings choice if 4 set, else fallback, filled to 4 with installed apps). Single source of truth used by HomeViewModel (dock) and MainActivity (Blocker.allowedDockApps).
+- **Last changed:** Phase 3.1 + review fix 3
 
 ## data/usage/
 
