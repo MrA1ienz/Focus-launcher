@@ -28,9 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import dev.local.focuslauncher.blocker.BlockScheduler
 import dev.local.focuslauncher.blocker.BlockState
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -40,7 +38,6 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     val settings by vm.settings.collectAsState()
     val colors = launcherColors()
     val blockActive = BlockState.isActive.collectAsState().value
-    val context = LocalContext.current
 
     var enabled by remember(settings.blockerEnabled) { mutableStateOf(settings.blockerEnabled) }
     var start by remember(settings.blockerStartMin) { mutableStateOf(settings.blockerStartMin) }
@@ -48,7 +45,8 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     var message by remember(settings.blockerMessage) { mutableStateOf(settings.blockerMessage) }
 
     val duration = ((end - start) % (24 * 60)).let { if (it <= 0) it + 24 * 60 else it }
-    val valid = duration <= 12 * 60 && message.isNotBlank()
+    // review fix 5: Save is disabled while the window is over 12 h (or 0 min = 24 h wrap)
+    val valid = duration <= 12 * 60 && duration > 0 && message.isNotBlank()
 
     SettingsScaffold(title = "App blocker", onBack = onBack) {
         Column(
@@ -84,8 +82,10 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             }
 
             SettingsCard {
-                TimeRow("Start", start) { start = it; vm.setBlocker(enabled, start, end, message) }
-                TimeRow("End", end) { end = it; vm.setBlocker(enabled, start, end, message) }
+                // review fix 5: the steppers only change the on-screen values;
+                // nothing is saved or re-scheduled until the owner taps Save.
+                TimeRow("Start", start) { start = it }
+                TimeRow("End", end) { end = it }
             }
             Text(
                 "Window: ${duration / 60} h ${duration % 60} min (max 12 h)",

@@ -36,6 +36,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-015 — 2026-12-09 — review fix 5 — time steppers saved (and broke the limit/reschedule rules) on every tap
+- **Symptom:** tapping the start/end steppers saved immediately (bypassing the 12 h check) and re-scheduled alarms on every tap; a 13-hour window could be persisted.
+- **Where:** BlockerSettingsScreen.kt (start/end TimeRows).
+- **Cause:** the steppers called `vm.setBlocker(...)` on every tap — saving without validation and without going through the FIX 4 save-then-schedule path.
+- **Fix:** steppers only update the on-screen values. Saving happens only via the Save button, which is disabled while the window is over 12 h or 0 minutes (start = end wraps to 24 h), and saving uses `saveBlockerAndSchedule` (write, then schedule).
+- **Avoid next time:** one save path per settings screen; transient controls (steppers, text fields) never write to DataStore directly.
+
 ## E-014 — 2026-12-09 — review fix 4 — turning the blocker on scheduled the OLD times
 - **Symptom:** switching the blocker on (or saving) started the block at the previously saved window, not the one on screen.
 - **Where:** BlockerSettingsScreen.kt + SettingsViewModel.kt.
