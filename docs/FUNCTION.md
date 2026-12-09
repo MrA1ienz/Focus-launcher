@@ -1,0 +1,179 @@
+# FUNCTION — what every file does
+
+Purpose: the AI reads this **instead of re-reading all the code**. It must stay accurate.
+Update it in every task, for every file created, changed, renamed or deleted (AGENTS.md §6).
+
+## Build & config files
+
+### settings.gradle.kts
+- **Does:** repositories (google/mavenCentral/gradlePluginPortal) + `include(":app")`.
+- **Last changed:** Phase 0.1
+
+### build.gradle.kts (root)
+- **Does:** declares plugins AGP 9.5.3, Kotlin 2.4.21, Compose compiler, KSP (catalog alias).
+- **Watch out:** KSP must stay `alias(libs.plugins.ksp)`; a bare `id()` without version fails.
+- **Last changed:** Phase 4 (KSP)
+
+### gradle/libs.versions.toml
+- **Does:** version catalog: AGP 9.5.3, Kotlin 2.4.21, Compose BOM 2026.12.00, KSP 2.3.15, Room 2.8.5, DataStore 1.1.7, lifecycle 2.8.7, coroutines 1.10.2, navigation 2.8.9.
+- **Last changed:** Phase 4
+
+### app/build.gradle.kts
+- **Does:** app module: namespace `dev.local.focuslauncher`, minSdk 33, `compileSdk = 37 + compileSdkMinor = 2`, targetSdk 37; deps incl. DataStore, Room (ksp).
+- **Watch out:** Compose BOM needs compileSdk 37.2 — keep `compileSdkMinor = 2`.
+- **Last changed:** Phase 4
+
+### gradle.properties
+- **Does:** heap caps (-Xmx1536m Gradle / 1024m Kotlin daemon) for small build machines. `org.gradle.java.home` is set only for this sandbox — delete it on a machine with a real JDK.
+- **Last changed:** Phase 4
+
+## Kotlin source — root
+
+### MainActivity.kt
+- **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures (up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12).
+- **Watch out:** `onResume` resets to Tab 1 and closes settings; during a block the settings route and tabs 2/3 are locked (reads `BlockState.isActive`).
+- **Last changed:** Phase 12
+
+## ui/theme/
+
+### Theme.kt
+- **Does:** AMOLED/Dark/Light palettes (docs/UI.md §2), `AppType` styles (clock 96sp Light tnum, timer 64sp, body 16sp, block message 28sp…), `FocusLauncherTheme(themeIndex)` exposing `LocalLauncherColors`.
+- **Used by:** every screen via `launcherColors()` + `AppType`.
+- **Last changed:** Phase 4.3
+
+## ui/home/
+
+### HomeScreen.kt
+- **Does:** Tab 1: live clock + date, screen-time pill (tap = breakdown), widget area (block message during a block / hosted widget / tap-to-add placeholder), 4-icon dock panel.
+- **Watch out:** long-press anywhere opens Settings; dock icons open via `onOpenApp` without limits.
+- **Last changed:** Phase 12.1
+
+### HomeViewModel.kt
+- **Does:** ticks `now` every second; loads the 4 dock apps (settings first, Phone/Messages/Browser/Camera fallback).
+- **Last changed:** Phase 4.4
+
+### ScreenTimeViewModel.kt
+- **Does:** today's total + per-app use, refreshed every minute; opens system Usage access settings.
+- **Last changed:** Phase 6.2
+
+### ScreenTimeBreakdown.kt
+- **Does:** raised pop-up with per-app list, descending (docs/ui/L08); "Open Usage access settings" button when not granted.
+- **Last changed:** Phase 6.3
+
+## ui/search/
+
+### SearchScreen.kt
+- **Does:** Tab 2: auto-focus search box, live filtering, 4-per-row tile grid, first result highlighted (Enter opens it); pop-up flow for the usage limit (TimeLimitPopup / CooldownPopup).
+- **Last changed:** Phase 8.2
+
+### SearchViewModel.kt
+- **Does:** app list (hidden apps removed), query filtering, `cooldownLeft()` check off the main thread.
+- **Last changed:** Phase 8.5
+
+### TimeLimitPopup.kt
+- **Does:** L03 "How much time…?" pop-up with the 3 settings choices; L04 cooldown message ("Blocked for X more minutes").
+- **Last changed:** Phase 8.2
+
+## ui/timer/
+
+### TimerScreen.kt
+- **Does:** Tab 3: 3dp ring (track hairline, progress textMain), 64sp tnum digits, presets → Start; running → Pause/Resume + Close.
+- **Last changed:** Phase 5.2
+
+### TimerViewModel.kt
+- **Does:** presets from settings, selected preset, `startSelected` → FocusTimerService.
+- **Last changed:** Phase 5.4
+
+## ui/settings/
+
+### SettingsScreen.kt — settings home (theme, dock, hidden, limit, presets, blocker, setup, admin).
+### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel shared scaffolding.
+### SubScreens.kt — ThemeScreen (4.3), DockAppsScreen (4.4), HiddenAppsScreen (4.5), LimitScreen (8.6), PresetsScreen (5.4).
+### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; saves + re-schedules alarms.
+### SetupScreen.kt — Phase 7.3 one-time permission guide with system-screen links.
+### AdminSetupScreen.kt — Phase 11 activation screen; opens the system admin dialog only when the owner taps.
+### SettingsViewModel.kt — DataStore-backed StateFlow + setters.
+- **Last changed (all):** Phase 11
+
+## ui/common/
+
+### AppLauncher.kt — `open(packageName)` (NEW_TASK|RESET_TASK) and `openCamera` (STILL_IMAGE_CAMERA intent).
+### UiCommon.kt — `GreyscaleIcon` (saturation-0 ColorMatrix), `ThinIcon`, `PlaceholderBox`.
+- **Last changed:** Phase 3
+
+## data/settings/
+
+### SettingsRepository.kt
+- **Does:** all persisted settings (theme, dock, hidden, limit on/off + 3 times, presets, blocker + window + message, widgetId) via DataStore Preferences.
+- **Last changed:** Phase 9
+
+## data/apps/
+
+### AppRepository.kt — launchable app list (PackageManager, `<queries>` visibility), sorted by label.
+- **Last changed:** Phase 3.1
+
+## data/usage/
+
+### UsageRepository.kt — UsageStatsManager: permission check (`hasUsageAccess`), today total + per-app map, `format(ms)`.
+- **Last changed:** Phase 6
+
+## data/db/
+
+### AppDatabase.kt — Room: `AppCooldown(packageName PK, cooldownUntilMillis)`, CooldownDao, singleton DB `focuslauncher.db`.
+- **Watch out:** cooldowns survive reboot because they live in Room.
+- **Last changed:** Phase 8.1
+
+## blocker/
+
+### BlockState.kt — `isActive` StateFlow + block `message`; registers escape-hatch reset hooks.
+### Blocker.kt — Phase 9 enforcement: dock-only allowlist, closes other apps (HOME), dismisses the shade, blocks Settings/installer screens, keeps IME alive.
+### BlockScheduler.kt — daily window: computes active-now, schedules exact start/end alarms, re-schedules itself; escape-hatch hook cancels everything.
+### LimitController.kt — Phase 8 rules: arm → deadline alarm → close (HOME) → cooldown for the full chosen time, starting when the user leaves (even early); Room-backed; escape-hatch hook clears all.
+### EmergencyReset.kt — registry run by the debug DEBUG_UNLOCK receiver; every feature registers a hook.
+- **Last changed:** Phase 9
+
+## service/
+
+### FocusTimerService.kt — foreground countdown (specialUse FGS), silent notification, alarm sound + vibration + done notification at the end; persists end time for boot restore.
+### FocusAccessibilityService.kt — TYPE_WINDOW_STATE_CHANGED only; logs foreground app (tag `FocusLauncher`), calls Blocker + LimitController; exposes `instance` for global actions.
+### FocusTimer.kt — shared timer state (remainingSec / isRunning / isPaused).
+- **Last changed:** Phase 10.1
+
+## receiver/
+
+### BlockAlarmReceiver.kt — start/end block alarms → BlockScheduler.
+### LimitAlarmReceiver.kt — limit deadline alarm → LimitController.
+### BootReceiver.kt — BOOT_COMPLETED: re-schedules block alarms + restores the running timer (trap T6).
+### AdminReceiver.kt — DeviceAdminReceiver, uninstall protection; never self-activates.
+- **Last changed:** Phase 11
+
+## widget/
+
+### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView, allocate id, save/remove choice.
+### WidgetHostState.kt — `rememberWidgetId()` Compose state from DataStore.
+- **Last changed:** Phase 12
+
+## Debug-only files (app/src/debug/)
+
+### app/src/debug/java/dev/local/focuslauncher/receiver/DebugUnlockReceiver.kt
+- **Does:** ESCAPE HATCH. `adb shell am broadcast -a dev.local.focuslauncher.DEBUG_UNLOCK -p dev.local.focuslauncher` ends every block, cooldown, alarm and timer via EmergencyReset.
+- **Watch out:** must NEVER move to main source set. Verified absent from release APK.
+- **Last changed:** Phase 7.1
+
+### app/src/debug/AndroidManifest.xml
+- **Does:** registers the receiver, debug builds only (wrapped in `<application>` — overlay rule).
+- **Last changed:** Phase 7.1
+
+## Manifest / resources
+
+### AndroidManifest.xml
+- **Does:** HOME intent-filter; permissions POST_NOTIFICATIONS, FOREGROUND_SERVICE(+SPECIAL_USE), RECEIVE_BOOT_COMPLETED, USE_EXACT_ALARM, PACKAGE_USAGE_STATS, `<queries>` launcher; services FocusAccessibilityService (BIND_ACCESSIBILITY_SERVICE) + FocusTimerService (specialUse); receivers Block/Limit/Boot/Admin.
+- **Last changed:** Phase 11
+
+### res/font/inter_{thin,light,regular,medium}.ttf — bundled Inter (UI.md §3).
+### res/xml/accessibility_service_config.xml — window-state events only (trap T8).
+### res/xml/device_admin.xml — Phase 11 policy: force-lock only.
+### res/drawable/ic_lock_outline.xml — thin outline lock for the block state.
+### res/drawable/ic_launcher_{background,foreground}.xml + mipmap-anydpi-v26/*.xml — monochrome adaptive icon.
+### res/values/{strings,themes}.xml — app name, accessibility description + black launch theme.
+### docs/TEST-CHECKLIST.md — the combined owner test checklist (escape hatch first, then One UI 5.1 setup, then every phase).

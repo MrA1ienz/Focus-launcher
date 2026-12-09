@@ -1,0 +1,30 @@
+// EmergencyReset.kt - shared registry of "end everything" hooks used by the debug-only
+// DEBUG_UNLOCK escape hatch (AGENTS.md §5). Each feature registers one hook; the receiver
+// (in app/src/debug, never in release) runs them all: no block, no cooldown, no alarm.
+
+package dev.local.focuslauncher.blocker
+
+import android.content.Context
+import android.util.Log
+
+object EmergencyReset {
+
+    private val hooks = mutableMapOf<String, (Context) -> Unit>()
+
+    /** Register a reset hook once per feature (idempotent). */
+    fun register(id: String, hook: (Context) -> Unit) {
+        hooks[id] = hook
+    }
+
+    /** Run every hook: ends all blocks, cooldowns, alarms and timers. */
+    fun runAll(context: Context) {
+        Log.i("FocusLauncher", "DEBUG_UNLOCK: emergency reset running")
+        for ((id, hook) in hooks) {
+            try {
+                hook(context)
+            } catch (e: Exception) {
+                Log.w("FocusLauncher", "Reset hook $id failed: ${e.message}")
+            }
+        }
+    }
+}

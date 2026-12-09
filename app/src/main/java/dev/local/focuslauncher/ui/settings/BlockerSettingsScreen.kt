@@ -1,0 +1,155 @@
+// BlockerSettingsScreen.kt - app blocker settings: on/off, start/end time (12 h max), custom message.
+// The on/off switch is disabled while a block is running (checked via BlockState, Phase 9).
+
+package dev.local.focuslauncher.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.blocker.BlockScheduler
+import dev.local.focuslauncher.blocker.BlockState
+import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.launcherColors
+
+@Composable
+fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
+    val settings by vm.settings.collectAsState()
+    val colors = launcherColors()
+    val blockActive = BlockState.isActive.collectAsState().value
+    val context = LocalContext.current
+
+    var enabled by remember(settings.blockerEnabled) { mutableStateOf(settings.blockerEnabled) }
+    var start by remember(settings.blockerStartMin) { mutableStateOf(settings.blockerStartMin) }
+    var end by remember(settings.blockerEndMin) { mutableStateOf(settings.blockerEndMin) }
+    var message by remember(settings.blockerMessage) { mutableStateOf(settings.blockerMessage) }
+
+    val duration = ((end - start) % (24 * 60)).let { if (it <= 0) it + 24 * 60 else it }
+    val valid = duration <= 12 * 60 && message.isNotBlank()
+
+    SettingsScaffold(title = "App blocker", onBack = onBack) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Block every day", style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = enabled,
+                    // SPEC: cannot switch off while a block is running
+                    enabled = !blockActive,
+                    onCheckedChange = {
+                        enabled = it
+                        vm.setBlocker(it, start, end, message)
+                        BlockScheduler.schedule(context)
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedTrackColor = colors.buttonFill,
+                        checkedThumbColor = colors.buttonText,
+                        uncheckedTrackColor = colors.panel,
+                        uncheckedThumbColor = colors.textFaint,
+                        uncheckedBorderColor = colors.hairline,
+                    ),
+                )
+            }
+            if (blockActive) {
+                Text(
+                    "Locked while a block is running.",
+                    style = AppType.sectionLabel,
+                    color = colors.textSecondary,
+                )
+            }
+
+            SettingsCard {
+                TimeRow("Start", start) { start = it; vm.setBlocker(enabled, start, end, message) }
+                TimeRow("End", end) { end = it; vm.setBlocker(enabled, start, end, message) }
+            }
+            Text(
+                "Window: ${duration / 60} h ${duration % 60} min (max 12 h)",
+                style = AppType.sectionLabel,
+                color = if (duration <= 12 * 60) colors.textSecondary else colors.textMain,
+            )
+
+            SettingsCard {
+                Column(Modifier.padding(16.dp)) {
+                    Text("BLOCK MESSAGE", style = AppType.sectionLabel, color = colors.textSecondary)
+                    Spacer(Modifier.height(8.dp))
+                    BasicTextField(
+                        value = message,
+                        onValueChange = { message = it },
+                        textStyle = AppType.body.copy(color = colors.textMain),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(colors.background, RoundedCornerShape(8.dp))
+                            .border(1.dp, colors.hairline, RoundedCornerShape(8.dp))
+                            .padding(12.dp),
+                    )
+                }
+            }
+
+            // Save message only through the button so typing is not saved on each key
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(if (valid) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
+                    .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+                    .clickable(enabled = valid) {
+                        vm.setBlocker(enabled, start, end, message)
+                        BlockScheduler.schedule(context)
+                    }
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "Save",
+                    style = AppType.body,
+                    color = if (valid) colors.buttonText else colors.textFaint,
+                )
+            }
+        }
+    }
+}
+
+/** One start/end row with hour/minute steppers (12 h max window enforced on save). */
+@Composable
+private fun TimeRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
+    val colors = launcherColors()
+    val h = minutes / 60
+    val m = minutes % 60
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
+        StepperValue(
+            value = h,
+            onMinus = { onChange(((minutes - 60) + 24 * 60) % (24 * 60)) },
+            onPlus = { onChange((minutes + 60) % (24 * 60)) },
+        )
+        StepperValue(
+            value = m,
+            onMinus = { onChange((minutes - 5 + 24 * 60) % (24 * 60)) },
+            onPlus = { onChange((minutes + 5) % (24 * 60)) },
+        )
+    }
+}

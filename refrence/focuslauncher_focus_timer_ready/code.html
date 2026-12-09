@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLauncher — Focus Timer Ready</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F5F5F5',
+        'on-primary': '#000000',
+        'surface': '#000000',
+        'on-surface': '#F5F5F5',
+        'surface-container': '#121212',
+        'on-surface-container': '#F5F5F5',
+        'surface-container-high': '#1C1C1C',
+        'on-surface-container-high': '#F5F5F5',
+        'surface-dim': '#0D0D0D',
+        'on-surface-variant': '#9E9E9E',
+        'outline': '#262626',
+        'outline-variant': '#383838',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-clock': ['96px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '300' }],
+        'display-clock-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-timer': ['64px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-timer-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'display-total': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '100' }],
+        'display-total-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '100' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '300' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-tile': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] bg-surface text-on-surface flex flex-col justify-between items-center px-page-margin py-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top label -->
+    <header class="pt-gutter-md">
+      <span class="font-label text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">FOCUS</span>
+    </header>
+
+    <!-- Center timer circle & preset chips -->
+    <section class="flex flex-col items-center gap-gutter-xl">
+      <div class="relative w-64 h-64 flex items-center justify-center">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 240 240" aria-hidden="true">
+          <circle cx="120" cy="120" r="110" fill="none" class="text-outline" stroke="currentColor" stroke-width="3"></circle>
+        </svg>
+        <span class="absolute font-display text-display-timer text-on-surface tabular-nums" data-design-text-token="display-timer">30:00</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg tabular-nums">
+          <span data-design-text-token="label-lg">30 min</span>
+        </button>
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-surface text-on-surface border border-outline font-label text-label-lg tabular-nums">
+          <span data-design-text-token="label-lg">45 min</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom wide primary button -->
+    <div class="w-full">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary text-on-primary rounded px-gutter-lg py-gutter-md font-label text-label-lg">
+        <span data-design-text-token="label-lg">Start</span>
+      </button>
+    </div>
+  </main>
+
+
+</body></html>

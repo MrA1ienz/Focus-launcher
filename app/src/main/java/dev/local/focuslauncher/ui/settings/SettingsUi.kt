@@ -1,0 +1,97 @@
+// SettingsUi.kt - shared settings scaffolding: screen frame with title/back, menu row, section label.
+
+package dev.local.focuslauncher.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.LauncherColors
+import dev.local.focuslauncher.ui.theme.launcherColors
+
+/** Back arrow glyph (thin outline, no icon library). */
+@Composable
+fun BackGlyph(colors: LauncherColors) {
+    Text("←", style = AppType.screenTitle, color = colors.textMain)
+}
+
+/** Settings sub-screen frame: title row with back button. */
+@Composable
+fun SettingsScaffold(
+    title: String,
+    onBack: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val colors = launcherColors()
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .padding(horizontal = 24.dp),
+    ) {
+        Spacer(Modifier.height(64.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .clickable(onClick = onBack)
+                    .padding(end = 16.dp),
+            ) { BackGlyph(colors) }
+            Text(title, style = AppType.screenTitle, color = colors.textMain, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.height(24.dp))
+        content()
+    }
+}
+
+/** One tappable menu row inside a panel card. */
+@Composable
+fun MenuRow(label: String, value: String? = null, onClick: () -> Unit) {
+    val colors = launcherColors()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+    ) {
+        Text(label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
+        if (value != null) {
+            Text(value, style = AppType.body, color = colors.textSecondary)
+        }
+    }
+}
+
+/** Panel card holding grouped rows, separated by hairlines. */
+@Composable
+fun SettingsCard(content: @Composable () -> Unit) {
+    val colors = launcherColors()
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(colors.panel, RoundedCornerShape(colors.cardCorner))
+            .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner)),
+    ) { content() }
+}
+
+/** Uppercase section label. */
+@Composable
+fun SectionLabel(text: String) {
+    val colors = launcherColors()
+    Text(text.uppercase(), style = AppType.sectionLabel, color = colors.textSecondary)
+    Spacer(Modifier.height(8.dp))
+}

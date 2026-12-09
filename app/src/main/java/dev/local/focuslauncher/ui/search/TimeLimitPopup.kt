@@ -1,0 +1,105 @@
+// TimeLimitPopup.kt - "How much time do you want to use this?" pop-up with the 3 configured
+// time choices; blocked apps show the remaining cooldown instead (docs/ui/L03, L04).
+
+package dev.local.focuslauncher.ui.search
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.launcherColors
+
+/** L03: pick one of the three settings times before the app opens. */
+@Composable
+fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    val colors = launcherColors()
+    PopDim(onDismiss) {
+        Text(appName, style = AppType.screenTitle, color = colors.textMain)
+        Spacer(Modifier.height(8.dp))
+        Text("How much time do you want to use this?", style = AppType.body, color = colors.textSecondary)
+        Spacer(Modifier.height(24.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (m in choices) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
+                        .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+                        .clickable { onPick(m) }
+                        .padding(vertical = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("$m min", style = AppType.body, color = colors.textMain)
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier.fillMaxWidth().clickable(onClick = onDismiss).padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("Cancel", style = AppType.body, color = colors.textSecondary)
+        }
+    }
+}
+
+/** L04: the app is cooling down and refuses to open. */
+@Composable
+fun CooldownPopup(appName: String, minutesLeft: Int, onDismiss: () -> Unit) {
+    val colors = launcherColors()
+    PopDim(onDismiss) {
+        Text(appName, style = AppType.screenTitle, color = colors.textMain)
+        Spacer(Modifier.height(8.dp))
+        // Wording + bold, never red (docs/UI.md)
+        Text(
+            "Blocked for " + if (minutesLeft >= 1) "$minutesLeft more minutes" else "less than a minute",
+            style = AppType.body,
+            color = colors.textMain,
+        )
+        Spacer(Modifier.height(16.dp))
+        Box(
+            Modifier.fillMaxWidth().clickable(onClick = onDismiss).padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("OK", style = AppType.body, color = colors.textMain)
+        }
+    }
+}
+
+@Composable
+private fun PopDim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val colors = launcherColors()
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clickable(onClick = onDismiss)
+            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .background(colors.raised, RoundedCornerShape(24.dp))
+                .border(1.dp, colors.hairline, RoundedCornerShape(24.dp))
+                .clickable(enabled = false) {}
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) { content() }
+    }
+}

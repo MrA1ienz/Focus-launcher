@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLauncher — Search</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F5F5F5',
+        'on-primary': '#000000',
+        'surface': '#000000',
+        'on-surface': '#F5F5F5',
+        'surface-container': '#121212',
+        'on-surface-container': '#F5F5F5',
+        'surface-container-high': '#1C1C1C',
+        'on-surface-container-high': '#F5F5F5',
+        'surface-dim': '#0D0D0D',
+        'on-surface-variant': '#9E9E9E',
+        'outline': '#262626',
+        'outline-variant': '#383838',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-clock': ['96px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '300' }],
+        'display-clock-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-timer': ['64px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-timer-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'display-total': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '100' }],
+        'display-total-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '100' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '300' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-tile': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 200; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] bg-surface text-on-surface flex flex-col justify-between pt-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top search box & 4x2 tile grid -->
+    <div class="px-page-margin flex flex-col gap-gutter-lg">
+      <div class="flex items-center gap-gutter-md bg-surface-container border border-outline rounded-md px-gutter-md py-gutter-md w-full">
+        <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">search</span>
+        <div class="flex items-center flex-1">
+          <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">o</span>
+          <span class="inline-block w-px h-5 bg-primary ml-0.5" aria-hidden="true"></span>
+        </div>
+        <button type="button" aria-label="Clear search" class="text-on-surface-variant flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Search results: 4 tiles per row, 2 rows -->
+      <section aria-label="App results" class="grid grid-cols-4 gap-x-gutter-sm gap-y-gutter-md">
+        <!-- 1. Obsidian (highlighted default choice) -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs bg-surface-container border border-outline rounded-md p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#1C1C1C"></rect>
+            <polygon points="28,9 41,20 37,43 22,46 15,28" fill="#525252"></polygon>
+            <polygon points="28,9 41,20 28,31" fill="#D4D4D4"></polygon>
+            <polygon points="28,9 28,31 15,28" fill="#9E9E9E"></polygon>
+            <polygon points="28,31 37,43 22,46" fill="#F5F5F5"></polygon>
+          </svg>
+          <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">Obsidian</span>
+        </button>
+
+        <!-- 2. Opera -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#1C1C1C"></rect>
+            <ellipse cx="28" cy="28" rx="16" ry="17" fill="#F5F5F5"></ellipse>
+            <ellipse cx="30" cy="28" rx="10" ry="13" fill="#737373"></ellipse>
+            <ellipse cx="28" cy="28" rx="6" ry="10" fill="#1C1C1C"></ellipse>
+          </svg>
+          <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">Opera</span>
+        </button>
+
+        <!-- 3. Outlook -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#1C1C1C"></rect>
+            <rect x="21" y="14" width="24" height="28" rx="3" fill="#9E9E9E"></rect>
+            <path d="M21 21l12 8 12-8" stroke="#1C1C1C" stroke-width="2"></path>
+            <rect x="11" y="18" width="20" height="20" rx="4" fill="#F5F5F5"></rect>
+            <circle cx="21" cy="28" r="5" stroke="#1C1C1C" stroke-width="2.5"></circle>
+          </svg>
+        <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">Outlook</span>
+        </button>
+
+        <!-- 4. Oura -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#1C1C1C"></rect>
+            <rect x="20" y="13" width="16" height="2.5" rx="1.25" fill="#F5F5F5"></rect>
+            <circle cx="28" cy="31" r="11" stroke="#F5F5F5" stroke-width="3"></circle>
+          </svg>
+          <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">Oura</span>
+        </button>
+
+        <!-- 5. OneDrive -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#1C1C1C"></rect>
+            <path d="M21 36h19a6 6 0 0 0 1-11.9A9 9 0 0 0 24 21a7.5 7.5 0 0 0-3 15z" fill="#9E9E9E"></path>
+            <path d="M16 37h17a5 5 0 0 0 0-10 7 7 0 0 0-13.4-1.5A6 6 0 0 0 16 37z" fill="#F5F5F5"></path>
+          </svg>
+          <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">OneDrive</span>
+        </button>
+
+        <!-- 6. Omnidict -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#262626"></rect>
+            <path d="M13 17c5-2 10-1 15 2 5-3 10-4 15-2v22c-5-2-10-1-15 2-5-3-10-4-15-2V17z" fill="#F5F5F5"></path>
+            <line x1="28" y1="19" x2="28" y2="41" stroke="#525252" stroke-width="2"></line>
+            <rect x="17" y="23" width="7" height="2" rx="1" fill="#525252"></rect>
+            <rect x="32" y="23" width="7" height="2" rx="1" fill="#525252"></rect>
+          </svg>
+          <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">Omnidict</span>
+        </button>
+
+        <!-- 7. Orbot -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#1C1C1C"></rect>
+            <circle cx="28" cy="30" r="12" fill="#525252"></circle>
+            <circle cx="28" cy="30" r="8" fill="#9E9E9E"></circle>
+            <circle cx="28" cy="30" r="4" fill="#F5F5F5"></circle>
+            <path d="M28 18c0-4 3-7 6-7-1 3-3 5-6 7z" fill="#F5F5F5"></path>
+          </svg>
+          <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">Orbot</span>
+        </button>
+
+        <!-- 8. Office -->
+        <button type="button" class="flex flex-col items-center gap-gutter-xs p-gutter-sm">
+          <svg class="w-14 h-14 shrink-0" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <rect width="56" height="56" rx="14" fill="#1C1C1C"></rect>
+            <polygon points="15,19 29,12 40,16 40,40 29,44 15,37 29,39 29,19 19,23 19,35 15,37" fill="#F5F5F5"></polygon>
+            <polygon points="29,12 40,16 40,40 29,44" fill="#9E9E9E"></polygon>
+          </svg>
+          <span class="font-body text-label-tile text-on-surface truncate w-full text-center" data-design-text-token="label-tile">Office</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- Dark Android Keyboard -->
+    <section aria-label="On-screen keyboard" class="bg-surface-dim border-t border-outline px-gutter-sm pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-sm">
+      <div class="grid grid-cols-10 gap-1.5">
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">q</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">w</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">e</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">r</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">t</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">y</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">u</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">i</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">o</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">p</div>
+      </div>
+      <div class="grid grid-cols-9 gap-1.5 px-gutter-md">
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">a</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">s</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">d</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">f</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">g</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">h</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">j</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">k</div>
+        <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">l</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="h-11 w-12 rounded-sm bg-surface-container flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 flex-1">
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">z</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">x</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">c</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">v</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">b</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">n</div>
+          <div class="h-11 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">m</div>
+        </div>
+        <div class="h-11 w-12 rounded-sm bg-surface-container flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">backspace</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <div class="h-11 w-14 rounded-sm bg-surface-container flex items-center justify-center font-label text-label-md text-on-surface-variant">?123</div>
+        <div class="h-11 w-10 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">,</div>
+        <div class="h-11 flex-1 rounded-sm bg-surface-container-high flex items-center justify-center font-label text-label-md text-on-surface-variant">English</div>
+        <div class="h-11 w-10 rounded-sm bg-surface-container-high flex items-center justify-center font-body text-body-md text-on-surface">.</div>
+        <div class="h-11 w-14 rounded-sm bg-primary flex items-center justify-center text-on-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

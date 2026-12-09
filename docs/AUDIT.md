@@ -1,0 +1,57 @@
+# AUDIT — log of every change
+
+Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
+
+## Log
+
+## 2026-12-09 — Phase 0-13 full build run (owner request) + sandbox reconstruction
+- **Asked:** build every roadmap phase 1-13 in one continuous run, no phone testing in between, docs updated, escape hatch before any blocking code. Later: re-deliver as a zip.
+- **Did:** rewrote the starter-kit scaffolding (it never compiled) into the full app: theme system, home screen, gestures, search, settings+DataStore, focus timer + foreground service, screen time, accessibility, DEBUG_UNLOCK escape hatch (debug-only, verified present in debug APK and ABSENT from release APK), usage limits + Room cooldowns, scheduled blocker with accessibility enforcement, boot restore, device-admin screen (not activated), widget host, setup guide. All 48 roadmap steps built; each phase committed separately. After a sandbox recycle wiped the build tree, the project was reconstructed from the session and re-verified with `./gradlew assembleDebug` (green). 13.2 and 13.3 NOT done (waiting for owner test).
+- **Why this way:** escape hatch (7.1) was built before any blocking code existed, exactly as AGENTS.md §5 demands. Nothing blocks by default: every block depends on the owner's own settings being switched on.
+- **Test:** everything not yet tested - see docs/TEST-CHECKLIST.md (combined checklist).
+- **Commit:** `FocusLauncher: full build, pending phone test`
+
+## Completed phases (summaries)
+
+## Phase 0 — Hello phone
+- Project rebuilt from scratch: Kotlin DSL, version catalog (AGP 9.5.3 / Kotlin 2.4.21 / Compose BOM 2026.12), minSdk 33, package `dev.local.focuslauncher`. Bundled Inter fonts, monochrome adaptive icon, black launch theme. `./gradlew assembleDebug` green after every phase.
+
+## Phase 1 — Be the home screen
+- HOME + LAUNCHER + DEFAULT intent-filter; live clock (96sp Inter Light, tnum) + date; screen-time and widget placeholders; 4-icon dock panel (hard-coded preferred apps until Phase 4).
+
+## Phase 2 — Navigation
+- Custom drag detection: swipe up -> Tab 2, right-to-left -> Tab 3, left-to-right -> Camera intent; Back/Home always land on Tab 1 (onResume reset).
+
+## Phase 3 — Search
+- Full app list via PackageManager with `<queries>` visibility; live-filtered search, 4-per-row greyscale tile grid, first result highlighted, Enter opens it.
+
+## Phase 4 — Settings + saving
+- DataStore settings: theme AMOLED/Dark/Light (applied app-wide), choose the 4 dock apps, hide apps from search; long-press on Tab 1 opens settings.
+
+## Phase 5 — Focus timer
+- Ring UI, presets (30/45, editable in settings only), Pause/Resume/Close, foreground service (specialUse) with silent notification, alarm sound + vibration at the end, notification runtime permission.
+
+## Phase 6 — Screen time box
+- UsageStatsManager: pill on Tab 1 refreshed every minute, tap shows per-app breakdown; guides to Usage access when not granted.
+
+## Phase 7 — Accessibility foundation + ESCAPE HATCH
+- 7.1 FIRST: DEBUG_UNLOCK in app/src/debug only (broadcast -> EmergencyReset). Verified in debug APK, absent in release APK. AccessibilityService detect-only; in-app setup guide deep-links the system permission screens.
+
+## Phase 8 — App usage limit
+- Room cooldowns; "How much time?" pop-up (5/15/30 from settings) for search-opened apps; deadline exact alarm closes the app (GLOBAL_ACTION_HOME); cooldown = full chosen time, starts when the user leaves (even early); blocked apps show remaining minutes; dock apps and the on/off switch excluded per SPEC.
+
+## Phase 9 — App blocker
+- Daily block window (<=12 h, exact alarms, repeating): only dock apps open, other apps closed, tabs 2/3 + launcher settings locked, notification shade dismissed (incl. lock screen via window events), Settings/installer screens refused, widget area shows the custom message; on/off locked while a block runs.
+
+## Phase 10 — Boot restore
+- Boot receiver re-schedules block alarms and restores a running timer; cooldowns survive via Room. Owner must still set Samsung battery to Unrestricted (trap T2).
+
+## Phase 11 — Device admin
+- DeviceAdminReceiver (force-lock policy only) + activation screen; nothing activates admin automatically - the owner does it by hand, last. Deactivation blocked during a block via the Settings block (9.6). DEBUG_UNLOCK unaffected.
+
+## Phase 12 — Widget
+- AppWidgetHost hosting: tap the empty widget area -> system widget picker -> widget renders and updates in the Tab 1 widget area.
+
+## Phase 13 — UI comparison
+- 13.1 done: screens re-checked against docs/UI.md (docs/ui/ pictures were missing from the starter kit; the Stitch HTML in `refrence/` was used as reference only, per UI.md rule). Fixed: block-state emoji replaced by a thin outline lock vector.
+- 13.2 (week of daily use) and 13.3 (remove escape hatch + release build): **waiting for owner test**, deliberately not done.

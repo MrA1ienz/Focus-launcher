@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLauncher — Home (Focus Block)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F5F5F5',
+        'on-primary': '#000000',
+        'surface': '#000000',
+        'on-surface': '#F5F5F5',
+        'surface-container': '#121212',
+        'on-surface-container': '#F5F5F5',
+        'surface-container-high': '#1C1C1C',
+        'on-surface-container-high': '#F5F5F5',
+        'surface-dim': '#0D0D0D',
+        'on-surface-variant': '#9E9E9E',
+        'outline': '#262626',
+        'outline-variant': '#383838',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-clock': ['96px', { lineHeight: '96px', letterSpacing: '-2px', fontWeight: '300' }],
+        'display-clock-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-1px', fontWeight: '300' }],
+        'display-timer': ['64px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '300' }],
+        'display-timer-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'display-total': ['56px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '100' }],
+        'display-total-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '100' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '300' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-tile': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'wght' 200; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] bg-surface text-on-surface flex flex-col justify-between px-page-margin pt-section pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top header: Clock left, Screen time pill right -->
+    <header class="flex items-start justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-sm">
+        <time class="font-display text-display-clock text-on-surface tabular-nums tracking-tight" data-design-text-token="display-clock">09:41</time>
+        <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Wednesday, 9 December</p>
+      </div>
+      <div class="bg-surface-container border border-outline rounded-full px-gutter-md py-gutter-xs mt-gutter-sm shrink-0">
+        <span class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">2h 14m</span>
+      </div>
+    </header>
+
+    <!-- Middle widget area showing Focus block message -->
+    <section aria-label="Focus block" class="flex-1 flex flex-col items-start justify-center gap-gutter-md my-section">
+      <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">lock</span>
+      <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+        Read a book. You&#39;ll thank yourself.
+      </h1>
+      <p class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">
+        Focus block until 21:00
+      </p>
+    </section>
+
+    <!-- Bottom dock: 4 real greyscale app icons, no labels -->
+    <nav aria-label="Home dock" class="bg-surface-container border border-outline rounded-lg px-gutter-lg py-gutter-md">
+      <div class="grid grid-cols-4 items-center justify-items-center gap-gutter-md">
+        <button type="button" aria-label="Phone" class="w-12 h-12 flex items-center justify-center">
+          <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="14" fill="#262626"></rect>
+            <path d="M33.2 29.8c-1.8 0-3.5-.3-5.1-.8-.5-.2-1.1 0-1.5.4l-2.3 2.3c-3.9-2-7.1-5.2-9.1-9.1l2.3-2.3c.4-.4.5-1 .4-1.5-.5-1.6-.8-3.3-.8-5.1 0-.9-.7-1.6-1.6-1.6H11c-.9 0-1.6.7-1.6 1.6C9.4 27 20.9 38.6 35.1 38.6c.9 0 1.6-.7 1.6-1.6v-5.6c0-.9-.7-1.6-1.6-1.6h-1.9z" fill="#F5F5F5"></path>
+          </svg>
+        </button>
+        <button type="button" aria-label="Messages" class="w-12 h-12 flex items-center justify-center">
+          <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="14" fill="#262626"></rect>
+            <path d="M12 15a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H20l-6 5v-5a4 4 0 0 1-2-3.5V15z" fill="#F5F5F5"></path>
+            <rect x="17" y="18" width="14" height="2" rx="1" fill="#262626"></rect>
+            <rect x="17" y="23" width="10" height="2" rx="1" fill="#525252"></rect>
+          </svg>
+        </button>
+        <button type="button" aria-label="Maps" class="w-12 h-12 flex items-center justify-center">
+          <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="14" fill="#1C1C1C"></rect>
+            <path d="M8 34L38 14" stroke="#525252" stroke-width="5"></path>
+            <path d="M14 10L34 40" stroke="#737373" stroke-width="4"></path>
+            <path d="M24 11c-4.4 0-8 3.6-8 8 0 6 8 15 8 15s8-9 8-15c0-4.4-3.6-8-8-8z" fill="#F5F5F5"></path>
+            <circle cx="24" cy="19" r="3" fill="#1C1C1C"></circle>
+          </svg>
+        </button>
+        <button type="button" aria-label="Notes" class="w-12 h-12 flex items-center justify-center">
+          <svg class="w-12 h-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="14" fill="#262626"></rect>
+            <path d="M15 11h13l6 6v20H15V11z" fill="#F5F5F5"></path>
+            <path d="M28 11v6h6l-6-6z" fill="#9E9E9E"></path>
+            <rect x="19" y="22" width="11" height="2" rx="1" fill="#262626"></rect>
+            <rect x="19" y="27" width="8" height="2" rx="1" fill="#525252"></rect>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </main>
+
+
+</body></html>

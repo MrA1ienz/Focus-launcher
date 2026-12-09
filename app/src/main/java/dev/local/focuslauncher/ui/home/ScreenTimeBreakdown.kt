@@ -1,0 +1,103 @@
+// ScreenTimeBreakdown.kt - pop-up shown when the screen-time pill is tapped:
+// today's per-app use, descending, like the iPhone breakdown (docs/ui/L08).
+
+package dev.local.focuslauncher.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.data.usage.UsageRepository
+import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.launcherColors
+
+@Composable
+fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit) {
+    val colors = launcherColors()
+    val labels by viewModel.labels.collectAsState()
+    val total by viewModel.usage.collectAsState()
+    val hasPerm by viewModel.hasPermission.collectAsState()
+
+    // 60% black dim behind the raised panel (docs/UI.md recurring parts)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clickable(onClick = onDismiss)
+            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .background(colors.raised, RoundedCornerShape(24.dp))
+                .border(1.dp, colors.hairline, RoundedCornerShape(24.dp))
+                .padding(24.dp),
+        ) {
+            Text("Screen time today", style = AppType.screenTitle, color = colors.textMain)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                UsageRepository.format(total.totalMs),
+                style = AppType.thinTotal,
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.height(16.dp))
+
+            if (!hasPerm) {
+                Text("Usage access is not granted yet.", style = AppType.body, color = colors.textMain)
+                Spacer(Modifier.height(16.dp))
+                Box(
+                    Modifier
+                        .background(colors.buttonFill, RoundedCornerShape(14.dp))
+                        .clickable { viewModel.openUsageAccessSettings() }
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
+                    Text("Open Usage access settings", style = AppType.body, color = colors.buttonText)
+                }
+            } else {
+                Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {
+                    for ((pkg, ms) in viewModel.breakdown()) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            Text(
+                                labels[pkg] ?: pkg.substringAfterLast('.'),
+                                style = AppType.body,
+                                color = colors.textMain,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                UsageRepository.format(ms),
+                                style = AppType.body,
+                                color = colors.textSecondary,
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Tap anywhere to close",
+                style = AppType.sectionLabel,
+                color = colors.textFaint,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
+    }
+}
