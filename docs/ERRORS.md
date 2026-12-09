@@ -36,6 +36,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-016 — 2026-12-09 — review fix 6 — a block crossing midnight was lost after a restart
+- **Symptom:** a block like 22:00-06:00 was not active after a reboot that happened between 00:00 and 06:00.
+- **Where:** blocker/BlockScheduler.kt.
+- **Cause:** the scheduler only checked the window that STARTED TODAY. After midnight, the active window is the one that started yesterday, so `activeNow` came out false and no end alarm was set.
+- **Fix:** new pure `blocker/BlockWindows.kt` (`plan(nowMillis, startMin, endMin, zone, today)`): checks yesterday's window AND today's; the active one gets the END alarm, the next daily START alarm is scheduled correctly. BlockScheduler uses it. `BlockWindows.selfTest()` asserts the six required cases (22:00-06:00 @ 23:00/02:00/07:00, 09:00-21:00 @ 08:00/12:00/22:00); the logic was additionally verified with a script run outside the device.
+- **Avoid next time:** daily windows crossing midnight always need a "yesterday's window" check; keep that logic in pure functions so it can be checked without a phone. Real JUnit tests need `junit` added to DEPENDENCIES.md (owner OK pending).
+
 ## E-015 — 2026-12-09 — review fix 5 — time steppers saved (and broke the limit/reschedule rules) on every tap
 - **Symptom:** tapping the start/end steppers saved immediately (bypassing the 12 h check) and re-scheduled alarms on every tap; a 13-hour window could be persisted.
 - **Where:** BlockerSettingsScreen.kt (start/end TimeRows).

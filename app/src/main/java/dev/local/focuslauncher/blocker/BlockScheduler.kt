@@ -16,8 +16,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.ZoneId
 
 object BlockScheduler {
@@ -42,31 +40,23 @@ object BlockScheduler {
                 return@launch
             }
             val zone = ZoneId.systemDefault()
-            val now = LocalDateTime.now()
-            val today = LocalDate.now()
-
-            fun at(day: LocalDate, minutesOfDay: Int) =
-                day.atTime(LocalTime.of(minutesOfDay / 60, minutesOfDay % 60)).atZone(zone).toInstant().toEpochMilli()
-
-            var start = at(today, s.blockerStartMin)
-            // window may cross midnight: block runs start -> next day's end
-            val windowMillis = ((s.blockerEndMin - s.blockerStartMin + 24 * 60) % (24 * 60)) * 60_000L
-            val end = start + windowMillis
-
-            val activeNow = now.atZone(zone).toInstant().toEpochMilli() in start until end
-            BlockState.isActive.value = activeNow
-
-            if (activeNow) {
-                // schedule the end of this block and tomorrow's start
-                setAlarm(ctx, end, BlockAlarmReceiver.ACTION_END_BLOCK)
-                setAlarm(ctx, start + 24 * 3600_000L, BlockAlarmReceiver.ACTION_START_BLOCK)
-            } else {
-                // schedule the next start (today if still ahead, else tomorrow) and its end
-                if (start <= System.currentTimeMillis()) start += 24 * 3600_000L
-                setAlarm(ctx, start, BlockAlarmReceiver.ACTION_START_BLOCK)
-                setAlarm(ctx, start + windowMillis, BlockAlarmReceiver.ACTION_END_BLOCK)
+            // Review fix 6: consider BOTH windows — the one that started yesterday and
+            // today's — so a block crossing midnight survives a restart (pure logic in
+            // BlockWindows.plan, covered by BlockWindows.selfTest).
+            val p = BlockWindows.plan(
+                nowMillis = System.currentTimeMillis(),
+                startMin = s.blockerStartMin,
+                endMin = s.blockerEndMin,
+                zone = zone,
+                today = LocalDate.now(),
+            )
+            BlockState.isActive.value = p.activeNow
+            if (p.activeNow) {
+                setAlarm(ctx, p.endOfActiveMillis, BlockAlarmReceiver.ACTION_END_BLOCK)
             }
-            Log.i("FocusLauncher", "Block scheduled; active now = $activeNow")
+            setAlarm(ctx, p.nextStartMillis, BlockAlarmReceiver.ACTION_START_BLOCK)
+            setAlarm(ctx, p.nextEndMillis, BlockAlarmReceiver.ACTION_END_BLOCK)
+            Log.i("FocusLauncher", "Block scheduled; active now = ${p.activeNow}")
         }
     }
 
