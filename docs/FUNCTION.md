@@ -134,7 +134,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## service/
 
-### FocusTimerService.kt — foreground countdown (specialUse FGS), silent notification, alarm sound + vibration + done notification at the end; persists end time for boot restore.
+### FocusTimerService.kt — foreground countdown (specialUse FGS), silent notification, alarm sound + vibration + done notification at the end; persists end time for boot restore. Channels are created in `onCreate()` (not `init` — no Context there).
 ### FocusAccessibilityService.kt — TYPE_WINDOW_STATE_CHANGED only; logs foreground app (tag `FocusLauncher`), calls Blocker + LimitController; exposes `instance` for global actions.
 ### FocusTimer.kt — shared timer state (remainingSec / isRunning / isPaused).
 - **Last changed:** Phase 10.1

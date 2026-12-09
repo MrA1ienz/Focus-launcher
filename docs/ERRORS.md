@@ -36,6 +36,20 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-010 — 2026-12-09 — review fix 1 — Focus timer crashes on Start
+- **Symptom:** tapping Start on Tab 3 crashed the app instantly.
+- **Where:** service/FocusTimerService.kt.
+- **Cause:** the two notification channels were created in an `init` block, which runs before the Service has a Context; `getSystemService` threw.
+- **Fix:** moved the channel creation into `onCreate()`. Checked the rest of the class: nothing else touches the Context before `onCreate` (onStartCommand, notification builder, persist all use `this` inside lifecycle callbacks).
+- **Avoid next time:** never use `getSystemService` in a Service/Activity constructor or `init`; use `onCreate()`.
+
+## E-011 — 2026-12-09 — review fix 0 — sandbox had no JDK / Android SDK
+- **Symptom:** `./gradlew assembleDebug` failed: "Toolchain ... does not provide the required capabilities: [JAVA_COMPILER]", then "SDK location not found".
+- **Where:** build machine (sandbox), not the project.
+- **Cause:** the system JVM is a JRE (no javac) and no Android SDK was installed; local.properties pointed at the original laptop.
+- **Fix:** installed Temurin 21.0.13 (/home/z/jdk) and Android cmdline-tools + platform android-37.2 + build-tools 37 + platform-tools (/home/z/android-sdk); set `JAVA_HOME=/home/z/jdk` for every build; local.properties now says `sdk.dir=/home/z/android-sdk` (machine-specific — on the owner's laptop restore their own path).
+- **Avoid next time:** builds need a full JDK (javac) + the SDK listed in docs/DEPENDENCIES.md; check both before blaming the code.
+
 ## E-004 — 2026-12-09 — Phase 0.1 — KSP plugin not found
 - **Symptom:** `Plugin [id: 'com.google.devtools.ksp', apply: false] was not found`.
 - **Where:** root build.gradle.kts.

@@ -32,7 +32,12 @@ class FocusTimerService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var player: MediaPlayer? = null
 
-    init {
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    // Channels are created here, not in init: init runs before the Service has a
+    // Context, so getSystemService would crash (E-010).
+    override fun onCreate() {
+        super.onCreate()
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_TIMER, "Focus timer", NotificationManager.IMPORTANCE_LOW)
@@ -41,8 +46,6 @@ class FocusTimerService : Service() {
             NotificationChannel(CHANNEL_DONE, "Focus timer done", NotificationManager.IMPORTANCE_HIGH)
         )
     }
-
-    override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
