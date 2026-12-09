@@ -70,5 +70,8 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     // Debug only
+    // Unit tests (FIX C) - JVM only, never shipped in the APK
+    testImplementation(libs.junit4)
+
     debugImplementation(libs.compose.ui.tooling)
 }
