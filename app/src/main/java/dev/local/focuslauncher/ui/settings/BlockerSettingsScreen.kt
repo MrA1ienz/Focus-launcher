@@ -57,8 +57,11 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                 Text("Block every day", style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
                 Switch(
                     checked = enabled,
-                    // SPEC: cannot switch off while a block is running
-                    enabled = !blockActive,
+                    // SPEC: cannot switch off while a block is running.
+                    // FIX B: turning OFF is always allowed (unless a block runs); turning ON
+                    // needs a valid window (<= 12 h, non-blank message), so an invalid
+                    // on-screen start/end/message is never saved by the switch.
+                    enabled = !blockActive && (!enabled || valid),
                     onCheckedChange = {
                         enabled = it
                         // review fix 4: save first, then schedule (no race with DataStore)
@@ -78,6 +81,14 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     "Locked while a block is running.",
                     style = AppType.sectionLabel,
                     color = colors.textSecondary,
+                )
+            }
+
+            if (!valid && !blockActive) {
+                Text(
+                    "Fix the window first",
+                    style = AppType.sectionLabel,
+                    color = colors.textFaint,
                 )
             }
 
