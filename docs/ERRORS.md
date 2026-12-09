@@ -5,6 +5,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ## Entry format
 
 ```
+## E-122 — 2026-12-10 — review round 5 — the blocker switch saved an invalid window (Fix B did not hold)
+- **Symptom:** blocker OFF, window made 13 h on screen ("Fix the window first", Save greyed out): the "Block every day" switch could still be turned ON, which saved and scheduled the 13 h window (or a blank message). With the blocker ON and an invalid on-screen window, the switch could not be turned OFF.
+- **Where:** ui/settings/BlockerSettingsScreen.kt (Switch `enabled`).
+- **Cause:** the condition was inverted: `!enabled || valid` lets an OFF switch turn ON with any window and stops an ON switch from turning OFF.
+- **Fix:** `enabled = !blockActive && (enabled || valid)`, plus a guard in `onCheckedChange` that never saves when turning ON with `!valid`.
+- **Avoid next time:** read a switch condition for both states (OFF→ON and ON→OFF) and check each against the rule.
+
 ## E-121 — 2026-12-10 — review round 4 — onNewIntent would not compile; Back did not return to Tab 1
 - **Symptom:** (a) `override fun onNewIntent(intent: Intent?)` does not match `ComponentActivity.onNewIntent(Intent)` in activity 1.9.x, so the build fails. (b) Back out of another app came back on the tab that was open (SPEC §2: "Back / Home always returns to Tab 1").
 - **Where:** MainActivity.kt (onNewIntent, onStop); ui/settings/SetupScreen.kt and AdminSetupScreen.kt (system screens).

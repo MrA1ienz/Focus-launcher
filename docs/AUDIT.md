@@ -4,6 +4,11 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Review round 5: blocker switch fixed (owner request)
+- **Did:** the "Block every day" switch condition was inverted; it now turns ON only with a valid window and can always turn OFF (unless a block runs) (E-122). Committed the earlier uncommitted rounds 2-4 work first, as its own commit.
+- **Not done here:** NOT compiled or run (no Android SDK). Run `./gradlew test assembleDebug`, then: blocker OFF, make the window 13 h → the switch is greyed out; make it valid → the switch turns ON and saves; blocker ON with an invalid on-screen window → the switch still turns OFF.
+- **Still open (owner decision, E-106):** Developer options stay blocked during a block; AGENTS §5.2 says never block it while debugging.
+
 ## 2026-12-10 — Review round 4: two findings fixed (owner request)
 - **Did:** onNewIntent signature made non-null (E-121a); onStop resets to Tab 1 when leaving the launcher, except for rotation and the Setup guide / admin system screens (E-121b).
 - **Not done here:** NOT compiled or run (no Android SDK). Run `./gradlew assembleDebug`.

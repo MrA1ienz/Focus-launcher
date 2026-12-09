@@ -61,8 +61,13 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     // FIX B: turning OFF is always allowed (unless a block runs); turning ON
                     // needs a valid window (<= 12 h, non-blank message), so an invalid
                     // on-screen start/end/message is never saved by the switch.
-                    enabled = !blockActive && (!enabled || valid),
-                    onCheckedChange = {
+                    // E-122: while ON (`enabled`) the switch may always go OFF; while OFF it may
+                    // go ON only with a valid window. (It was inverted: `!enabled || valid`.)
+                    enabled = !blockActive && (enabled || valid),
+                    onCheckedChange = toggle@{
+                        // Second guard: an invalid window is never saved, even if the switch
+                        // state and `valid` are briefly out of step.
+                        if (it && !valid) return@toggle
                         enabled = it
                         // review fix 4: save first, then schedule (no race with DataStore).
                         // OFF only flips the switch; ON saves the (validated) on-screen window.
