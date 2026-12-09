@@ -15,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.ZoneId
 
 object BlockScheduler {
@@ -39,24 +38,23 @@ object BlockScheduler {
                 BlockState.isActive.value = false
                 return@launch
             }
-            val zone = ZoneId.systemDefault()
-            // Review fix 6: consider BOTH windows — the one that started yesterday and
-            // today's — so a block crossing midnight survives a restart (pure logic in
-            // BlockWindows.plan, covered by BlockWindows.selfTest).
-            val p = BlockWindows.plan(
-                nowMillis = System.currentTimeMillis(),
-                startMin = s.blockerStartMin,
-                endMin = s.blockerEndMin,
-                zone = zone,
-                today = LocalDate.now(),
+            // FIX A: all window maths lives in BlockWindows.plan (unit-tested).
+            // When a block is ACTIVE: exactly one END alarm (the end of THIS window)
+            // plus the next START. onEnd() re-schedules the following window.
+            val plan = BlockWindows.plan(
+                ZoneId.systemDefault(), System.currentTimeMillis(),
+                s.blockerStartMin, s.blockerEndMin,
             )
-            BlockState.isActive.value = p.activeNow
-            if (p.activeNow) {
-                setAlarm(ctx, p.endOfActiveMillis, BlockAlarmReceiver.ACTION_END_BLOCK)
+            BlockState.isActive.value = plan.activeNow
+
+            if (plan.activeNow) {
+                setAlarm(ctx, plan.activeEndMillis, BlockAlarmReceiver.ACTION_END_BLOCK)
+                setAlarm(ctx, plan.nextStartMillis, BlockAlarmReceiver.ACTION_START_BLOCK)
+            } else {
+                setAlarm(ctx, plan.nextStartMillis, BlockAlarmReceiver.ACTION_START_BLOCK)
+                setAlarm(ctx, plan.nextEndMillis, BlockAlarmReceiver.ACTION_END_BLOCK)
             }
-            setAlarm(ctx, p.nextStartMillis, BlockAlarmReceiver.ACTION_START_BLOCK)
-            setAlarm(ctx, p.nextEndMillis, BlockAlarmReceiver.ACTION_END_BLOCK)
-            Log.i("FocusLauncher", "Block scheduled; active now = ${p.activeNow}")
+            Log.i("FocusLauncher", "Block scheduled; active now = ${plan.activeNow}")
         }
     }
 
