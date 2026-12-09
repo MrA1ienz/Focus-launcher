@@ -30,7 +30,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## Kotlin source — root
 
 ### MainActivity.kt
-- **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures (up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12).
+- **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures decided in `onDragEnd` from the accumulated drag (80 dp threshold or fast fling; up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12).
 - **Watch out:** `onResume` resets to Tab 1 and closes settings; during a block the settings route and tabs 2/3 are locked (reads `BlockState.isActive`).
 - **Last changed:** Phase 12
 

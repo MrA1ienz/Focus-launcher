@@ -36,6 +36,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-012 — 2026-12-09 — review fix 2 — swipes on Tab 1 almost never fire
+- **Symptom:** swipe up / left / right from Tab 1 usually did nothing; only very long drags worked.
+- **Where:** MainActivity.kt (Tab 1 gesture handling).
+- **Cause:** every `dragAmount` event is only a few pixels, but the old code compared each single event with 120 px; no single event ever reached it.
+- **Fix:** accumulate the total drag in `onDragStart → onDragEnd` (reset on start and cancel), decide the direction only in `onDragEnd` with an 80 dp threshold (`LocalDensity` px) or a fast short fling (< 250 ms over ≥ 30 dp); at most one action per swipe. up = Tab 2, right-to-left = Tab 3, left-to-right = camera.
+- **Avoid next time:** threshold checks on drag gestures go in `onDragEnd` on the accumulated total, never per-event.
+
 ## E-010 — 2026-12-09 — review fix 1 — Focus timer crashes on Start
 - **Symptom:** tapping Start on Tab 3 crashed the app instantly.
 - **Where:** service/FocusTimerService.kt.

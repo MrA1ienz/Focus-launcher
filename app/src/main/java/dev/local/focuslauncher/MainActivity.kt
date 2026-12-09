@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -178,21 +179,46 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .background(colors.background)
-                            // Phase 2 gestures: swipe up -> search, R-to-L -> timer, L-to-R -> camera
+                            // Phase 2 gestures (review fix 2): the TOTAL drag is added up from
+                            // onDragStart to onDragEnd; the direction is decided only in
+                            // onDragEnd (80 dp threshold, or a fast short fling).
+                            // up = Tab 2 (search), right-to-left = Tab 3 (timer), left-to-right = camera.
                             .pointerInput(Unit) {
-                                detectDragGestures { change, dragAmount ->
-                                    if (change.isConsumed) return@detectDragGestures
-                                    val (dx, dy) = dragAmount
-                                    if (kotlin.math.abs(dy) > kotlin.math.abs(dx)) {
-                                        if (dy < -120 && canOpenTab()) { currentTab = 1; change.consume() }
-                                    } else if (kotlin.math.abs(dx) > 120) {
-                                        if (dx < 0 && canOpenTab()) { currentTab = 2; change.consume() }
-                                        else {
+                                val threshold = 80.dp.toPx()
+                                val flingMin = 30.dp.toPx()
+                                var total = androidx.compose.ui.geometry.Offset.Zero
+                                var startTime = 0L
+                                var fired = false
+                                detectDragGestures(
+                                    onDragStart = {
+                                        total = androidx.compose.ui.geometry.Offset.Zero
+                                        startTime = System.currentTimeMillis()
+                                        fired = false
+                                    },
+                                    onDragEnd = {
+                                        val (dx, dy) = total
+                                        val dist = kotlin.math.hypot(dx.toDouble(), dy.toDouble()).toFloat()
+                                        val fastFling = System.currentTimeMillis() - startTime < 250 &&
+                                            dist >= flingMin
+                                        if (fired || !(dist >= threshold || fastFling)) return@detectDragGestures
+                                        fired = true
+                                        if (kotlin.math.abs(dy) > kotlin.math.abs(dx)) {
+                                            if (dy < 0 && canOpenTab()) currentTab = 1
+                                        } else if (dx < 0) {
+                                            if (canOpenTab()) currentTab = 2
+                                        } else {
                                             currentTab = 0
                                             lifecycleScope.launch { AppLauncher.openCamera(context) }
-                                            change.consume()
                                         }
-                                    }
+                                    },
+                                    onDragCancel = {
+                                        total = androidx.compose.ui.geometry.Offset.Zero
+                                        fired = false
+                                    },
+                                ) { change, dragAmount ->
+                                    if (change.isConsumed) return@detectDragGestures
+                                    total += dragAmount
+                                    change.consume()
                                 }
                             },
                     )
