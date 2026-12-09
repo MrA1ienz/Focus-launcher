@@ -33,12 +33,13 @@ object LimitController {
     @Volatile var lastForeground: String? = null
 
     init {
-        // Escape hatch (debug DEBUG_UNLOCK): drop every limit
+        // Escape hatch (debug DEBUG_UNLOCK): drop every limit and cancel EVERY per-app alarm
         EmergencyReset.register("limit") { ctx ->
+            val armed = deadlines.keys + armedMinutes.keys
             deadlines.clear(); armedMinutes.clear()
             scope.launch {
                 AppDatabase.get(ctx).cooldownDao().clearAll()
-                cancelAlarm(ctx, "any")
+                armed.forEach { cancelAlarm(ctx, it) }
             }
         }
     }
@@ -127,10 +128,15 @@ object LimitController {
         am.cancel(pendingIntent(context, pkg))
     }
 
+    // Review fix 8: every app gets its own PendingIntent — a per-app requestCode AND a
+    // per-app data Uri (extras alone do NOT make PendingIntents differ, so all apps used
+    // to share alarm #2001 and arming a second app overwrote the first one's alarm).
     private fun pendingIntent(context: Context, pkg: String): PendingIntent =
         PendingIntent.getBroadcast(
-            context, 2001,
-            Intent(context, LimitAlarmReceiver::class.java).putExtra("pkg", pkg),
+            context, pkg.hashCode(),
+            Intent(context, LimitAlarmReceiver::class.java)
+                .setData(android.net.Uri.parse("focuslauncher://limit/$pkg"))
+                .putExtra("pkg", pkg),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 }

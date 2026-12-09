@@ -36,6 +36,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ---
 
 ## Error log
+## E-018 — 2026-12-09 — review fix 8 — all limit alarms shared one PendingIntent
+- **Symptom:** arming a time limit on a second app silently replaced the first app's close alarm, so the first app never closed at its deadline.
+- **Where:** blocker/LimitController.kt (pendingIntent).
+- **Cause:** every alarm used requestCode 2001 and extras do NOT make PendingIntents differ — one PendingIntent object shared by all apps, overwriting each other.
+- **Fix:** per-app requestCode (`pkg.hashCode()`) plus a per-app data Uri (`focuslauncher://limit/<pkg>`). The emergency reset (DEBUG_UNLOCK) now cancels every armed app's alarm individually (it walks the armed-package set before clearing it).
+- **Avoid next time:** PendingIntents are keyed by requestCode + Intent (action/data/categories/component); differentiate per target explicitly.
+
 ## E-017 — 2026-12-09 — review fix 7 — keyboard or notification shade cancelled a time limit
 - **Symptom:** typing in the limited app, or pulling down the notification shade, started the cooldown as if the user had left the app.
 - **Where:** blocker/LimitController.kt (onForeground), shared rule with Blocker.kt.
