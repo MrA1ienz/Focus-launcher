@@ -5,6 +5,34 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ## Entry format
 
 ```
+## E-104 — 2026-12-10 — re-review fix D — DST breaks the day maths
+- **Symptom (potential):** day stepping with a fixed 24 h constant (DAY_MS) drifts the START/END alarms by an hour on a 23- or 25-hour DST day.
+- **Where:** blocker/BlockWindows.kt.
+- **Cause:** fixed 24 h arithmetic ignores clock changes.
+- **Fix:** `BlockWindows.plan(zone, nowMillis, startMin, endMin)` builds candidate windows per LocalDate (yesterday, today, tomorrow) and converts each with `atZone(zone)`; no DAY_MS. Tests for Europe/London 2026-03-29 (clocks forward). Known edge: a window that STARTS inside the skipped hour (01:00-02:00 that day) is mapped forward by the zone.
+- **Avoid next time:** never step days with a fixed 24 h constant; use LocalDate arithmetic + per-day zone conversion.
+
+## E-103 — 2026-12-10 — re-review fix C — no real tests for the block times
+- **Symptom:** window maths was only "tested" by `selfTest()` (no real test runner) and one expectation was wrong: for 22:00-06:00 at 23:00 the next START is TOMORROW 22:00, not today.
+- **Where:** blocker/BlockWindows.kt (selfTest, now removed) / app/src/test/.../blocker/BlockWindowsTest.kt.
+- **Fix:** `junit:junit 4.13.2` as `testImplementation` only (catalog + app/build.gradle.kts + DEPENDENCIES.md). BlockWindowsTest covers 22:00-06:00 @ 23:00/02:00/07:00, 09:00-21:00 @ 08:00/12:00/22:00, an exact 12 h window, DST, and "exactly one START + one END, all in the future" per case (each case planned in the same zone as its timestamp). selfTest() removed.
+- **Avoid next time:** rules maths gets JVM unit tests with real assertions.
+
+## E-102 — 2026-12-10 — re-review fix B — blocker switch bypassed the validity check
+- **Symptom:** the "Block every day" switch could save an invalid window (> 12 h) or a blank message.
+- **Where:** ui/settings/BlockerSettingsScreen.kt.
+- **Fix:** switch is enabled only when `!blockActive && (!enabled || valid)`: turning OFF is always allowed (unless a block runs), turning ON needs a valid window. Grey "Fix the window first" note. The switch still uses `saveBlockerAndSchedule` (no DataStore race).
+- **Avoid next time:** every save path passes the same validity gate as the Save button.
+
+## E-101 — 2026-12-10 — re-review fix A — a block never ended on its own
+- **Symptom:** during an active block the END alarm never fired.
+- **Where:** blocker/BlockScheduler.kt.
+- **Cause:** when active, schedule() set the END alarm twice with the same PendingIntent (code 3001 + END action); FLAG_UPDATE_CURRENT made tomorrow's END overwrite this window's END.
+- **Fix:** active → one END (this window's end) + next START; idle → next START + its END. onEnd() re-schedules the following window.
+- **Avoid next time:** two alarms with the same PendingIntent cannot coexist.
+
+---
+
 ## E-001 — YYYY-MM-DD — Phase X.Y — <short name>
 - **Symptom:** what the owner saw (exact error text, or the wrong behaviour).
 - **Where:** command / screen / file.
@@ -54,7 +82,7 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 - **Symptom:** a block like 22:00-06:00 was not active after a reboot that happened between 00:00 and 06:00.
 - **Where:** blocker/BlockScheduler.kt.
 - **Cause:** the scheduler only checked the window that STARTED TODAY. After midnight, the active window is the one that started yesterday, so `activeNow` came out false and no end alarm was set.
-- **Fix:** new pure `blocker/BlockWindows.kt` (`plan(nowMillis, startMin, endMin, zone, today)`): checks yesterday's window AND today's; the active one gets the END alarm, the next daily START alarm is scheduled correctly. BlockScheduler uses it. `BlockWindows.selfTest()` asserts the six required cases (22:00-06:00 @ 23:00/02:00/07:00, 09:00-21:00 @ 08:00/12:00/22:00); the logic was additionally verified with a script run outside the device.
+- **Fix:** new pure `blocker/BlockWindows.kt` (`plan(nowMillis, startMin, endMin, zone, today)`): checks yesterday's window AND today's; the active one gets the END alarm, the next daily START alarm is scheduled correctly. BlockScheduler uses it. (Later superseded by E-101..E-104: selfTest() replaced by real JUnit tests, signature now `plan(zone, nowMillis, startMin, endMin)`.)
 - **Avoid next time:** daily windows crossing midnight always need a "yesterday's window" check; keep that logic in pure functions so it can be checked without a phone. Real JUnit tests need `junit` added to DEPENDENCIES.md (owner OK pending).
 
 ## E-015 — 2026-12-09 — review fix 5 — time steppers saved (and broke the limit/reschedule rules) on every tap

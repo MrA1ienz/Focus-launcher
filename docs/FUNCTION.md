@@ -98,7 +98,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### HiddenAppsScreen.kt — Hidden apps (4.5): per-app toggle.
 ### LimitScreen.kt — Usage limit (8.6): on/off + 3 pop-up time choices (MinutesRow).
 ### PresetsScreen.kt — Timer presets (5.4): add / edit (StepperValue) / remove.
-### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule).
+### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule). Switch is disabled while a block runs OR while the on-screen window is invalid (turning OFF stays allowed; "Fix the window first" note).
 ### SettingsViewModel.kt — DataStore-backed StateFlow + setters; `saveBlockerAndSchedule(...)` writes blocker settings and only then calls BlockScheduler.schedule (review fix 4).
 ### SetupScreen.kt — Phase 7.3 one-time permission guide with system-screen links.
 ### AdminSetupScreen.kt — Phase 11 activation screen; opens the system admin dialog only when the owner taps.
@@ -138,8 +138,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### BlockState.kt — `isActive` StateFlow + block `message`; registers escape-hatch reset hooks.
 ### EventFilter.kt — shared window-event filter (review fix 7): `isKeyboard()` (any enabled IME via InputMethodManager + default-IME fallback) and `isIgnored()` (keyboard + com.android.systemui). Used by Blocker and LimitController; our own launcher is NOT ignored so Home still counts as leaving.
 ### Blocker.kt — Phase 9 enforcement: dock-only allowlist, closes other apps (HOME), dismisses the shade, blocks Settings/installer screens, keeps IME alive (via EventFilter).
-### BlockWindows.kt — PURE daily-window logic (review fix 6): `plan()` decides active-now (checks yesterday's AND today's window), the end alarm, and the next start alarm; `selfTest()` asserts the 6 required midnight-crossing cases on the JVM.
-### BlockScheduler.kt — daily window via BlockWindows.plan: exact start/end alarms, re-schedules itself; escape-hatch hook cancels everything.
+### BlockWindows.kt — pure block-window maths (no Android APIs; JUnit-tested in app/src/test/.../blocker/BlockWindowsTest.kt): `plan(zone, nowMillis, startMin, endMin)` returns active-now + the START/END instants; handles midnight-crossing windows (yesterday's window checked) and DST days via per-day LocalDates (never +/- 24 h).
+### BlockScheduler.kt — daily window alarms via BlockWindows.plan: when active exactly one END (this window's end) + next START; otherwise next START + its END; re-schedules itself; escape-hatch hook cancels everything.
 ### LimitController.kt — Phase 8 rules: arm → deadline alarm → close (HOME) → cooldown for the full chosen time, starting when the user leaves (even early); keyboard/shade events are ignored (EventFilter, review fix 7); per-app PendingIntents (review fix 8); Room-backed; escape-hatch hook clears all.
 ### EmergencyReset.kt — registry run by the debug DEBUG_UNLOCK receiver; every feature registers a hook.
 - **Last changed:** Phase 9

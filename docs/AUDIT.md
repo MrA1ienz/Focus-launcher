@@ -4,6 +4,12 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Merge: review fixes 1-8 + re-review fixes A-D (owner request)
+- **Asked:** one unified project with all bug fixes from both copies.
+- **Did:** took the git-history copy (fixes 1-8 + housekeeping) as the base and re-applied A-D from the other copy: A `BlockWindows.plan(zone, nowMillis, startMin, endMin)` + one-END scheduling; B switch gated on validity (OFF always allowed, "Fix the window first"); C JUnit 4.13.2 (test-only) + BlockWindowsTest (last test now plans each case in its own zone and checks alarms are in the future); D LocalDate/DST maths. Kept from the base: SubScreens split, no ui-test-manifest, `saveBlockerAndSchedule`, on-screen-only steppers.
+- **Not done here:** no Gradle in this sandbox, so NOT compiled or run; the plan logic was cross-checked with an equivalent script (London 2026-03-29 and Berlin cases pass). Run `./gradlew test assembleDebug` first.
+- **Commits:** `Fix A: ...`, `Fix B: ...`, `Fix C: ...`, `Fix D: ...` (see git log).
+
 ## 2026-12-09 — Code review fixes 1-8 + housekeeping (owner request)
 - **Asked:** fix 8 review findings one at a time (build + commit per fix), then housekeeping.
 - **Did:** 1 timer crash (channels → onCreate); 2 swipes now decided on the accumulated drag at onDragEnd (80 dp / fling); 3 shared `DockApps.effective` for dock AND `Blocker.allowedDockApps`; 4 `saveBlockerAndSchedule` (write, then schedule — no race); 5 steppers on-screen only, Save enforces ≤12 h / ≠0 min; 6 `BlockWindows.plan` checks yesterday's AND today's window (midnight blocks survive restart) with JVM-runnable `selfTest`; 7 shared `EventFilter` — keyboard/IME/shade no longer cancel limits, Home still counts; 8 per-app limit PendingIntents (requestCode + data Uri), DEBUG_UNLOCK cancels all. Housekeeping: ROADMAP unticked (nothing phone-tested), SubScreens.kt split into 5 files, ui-test-manifest removed from deps + catalog, AGENTS.md §3 gained `widget/`, sandbox build env documented in E-011.

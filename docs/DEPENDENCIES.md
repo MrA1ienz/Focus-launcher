@@ -39,6 +39,7 @@ The AI must add **only** what is listed here. Anything new needs the owner's OK 
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | Timers, background work | 1 |
 | `androidx.room:room-runtime`, `room-ktx`, `room-compiler` (via KSP) | Usage-limit cooldown records | 8 |
 | Debug only: `androidx.compose.ui:ui-tooling` | Previews / inspection | 0 |
+| `junit:junit` 4.13.2 (**test-only**, `testImplementation`) | JVM unit tests for the block-window maths (re-review fix C); never in the APK | re-review |
 
 ## 4. Not libraries, but bundled files
 | Item | Where | Note |
