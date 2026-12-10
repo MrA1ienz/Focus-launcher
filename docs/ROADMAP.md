@@ -2,7 +2,7 @@
 
 **Current phase:** 13 (built; awaiting owner phone test)
 **Next step:** owner test of every phase (see docs/TEST-CHECKLIST.md), then the 2026-12-09 review-fix re-test list
-**Last updated:** 2026-12-09 (review fixes 1-8)
+**Last updated:** 2026-12-10 (Changes 1-4: Tab 2 gear, widget change/remove, timer Stop — built, NOT compiled in the sandbox, not phone-tested; phone list = TEST-CHECKLIST §15)
 
 Rules: do one step at a time, tick it `[x]` only when its "Done when" passes on the real phone, and commit after every tick.
 

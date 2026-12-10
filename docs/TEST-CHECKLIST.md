@@ -108,3 +108,30 @@ Run it any time you are stuck. It exists in debug builds only.
 ## 14. Phase 13
 1. Compare each screen with docs/UI.md (monochrome, Inter, no colour anywhere).
 2. Use daily for a week (13.2). Only afterwards: 13.3 remove escape hatch + release build — **not part of this run**.
+
+## 15. Changes 1-3 (2026-12-10) — gear on Tab 2, widget change/remove, Stop button
+Install: `./gradlew installDebug`. Do these with the blocker OFF, then the last one with a short block.
+
+**A. Gear on Tab 2**
+1. Swipe up to Tab 2. **See:** a small grey gear at the right end of the search-field row.
+2. Tap it. **See:** the Settings list (same as the Tab 1 long-press). Back arrow → you are on Tab 2 again.
+3. Tab 1: long-press an empty part → Settings still opens.
+
+**B. Widget: place, change, cancel, remove**
+1. Tab 1 → tap "tap to add a widget" → pick a widget. **See:** it shows.
+2. Long-press a quiet part of the widget. **See (best effort):** Change / Remove / Cancel menu. If nothing happens, that is expected for some widgets — use Settings instead.
+3. Settings → WIDGET → **Change widget** → pick a different one. **See:** the new widget replaces the old.
+4. Settings → WIDGET → **Change widget** → press Back in the picker. **See:** the old widget is still there.
+5. Settings → WIDGET → **Remove widget**. **See:** the "tap to add" placeholder; the Settings card now says **Add widget** only.
+6. Restart the launcher (swipe it away from Recents, or reboot, then press Home). **See:** still no widget (placeholder).
+7. Optional: place a widget from an app you can uninstall, uninstall that app, press Home. **See:** the placeholder, not "Widget unavailable".
+
+**C. Timer Stop**
+1. Tab 3 → Start 30 → **Pause**. **See:** Resume + Stop side by side. Tap **Stop**. **See:** ring says Ready, presets 30/45 + Start. Pull down the shade: no timer notification.
+2. Start 45 again straight away (no waiting). **See:** it counts down from 45:00.
+3. Start a timer, Pause, then Stop **while paused**. **See:** back to presets; nothing left in the notification shade.
+4. Add a 1-minute preset (Settings → Presets). Start it, wait for the end. **See:** alarm sounds, ring says "Done" with a single **Stop** button. Tap Stop. **See:** sound stops, presets return, "Focus timer finished" notification is gone.
+5. Start a timer, Stop it, reboot the phone. **See:** no timer comes back.
+
+**D. Settings stay locked in a block**
+1. Blocker: set a 2-minute window starting now, Save. **See:** on Tab 1 the block message; no menu on long-press; swipe up does nothing (no Tab 2, so no gear). End the block with the window or `adb shell am broadcast -a dev.local.focuslauncher.DEBUG_UNLOCK -p dev.local.focuslauncher`.

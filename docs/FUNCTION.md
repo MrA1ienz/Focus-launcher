@@ -174,6 +174,13 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### WidgetHostState.kt — `rememberWidgetId()` Compose state from DataStore.
 - **Last changed:** Change 2
 
+## Unit tests (app/src/test/, JVM only — `./gradlew test`)
+
+### blocker/BlockWindowsTest.kt — block-window maths (see BlockWindows.kt above).
+### widget/WidgetIdsTest.kt — Change 4: id to delete after a change, dead-id clearing (never wipes a fresh pick), and a place → cancelled change → change → remove walk-through on a small fake store.
+### service/FocusTimerTest.kt — Change 4: shared timer state after Stop while running, while paused and after finish with the alert playing; Tab 3 mode table; a new timer can start right after Stop.
+- **Last changed:** Change 4
+
 ## Debug-only files (app/src/debug/)
 
 ### app/src/debug/java/dev/local/focuslauncher/receiver/DebugUnlockReceiver.kt

@@ -4,6 +4,12 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Change 4: verify Changes 1-3 (owner request)
+- **Asked:** JVM unit tests where logic can be tested (widget id clearing, timer state after Stop) and a short phone test list.
+- **Did:** `WidgetIdsTest` (replace/delete rules, dead-id compare-and-clear, place → cancelled change → change → remove walk-through) and `FocusTimerTest` (state after Stop while running / paused / alert playing, mode table, restart after Stop). Phone test list = docs/TEST-CHECKLIST.md §15 (also in the reply). Re-read all three changes for compile problems by hand.
+- **Not done here:** NOT compiled and the tests were NOT run — this sandbox cannot reach the Gradle / Android SDK download hosts, so `./gradlew assembleDebug` and `./gradlew test` have not run for ANY of the four commits. Run both on your laptop (`./gradlew test assembleDebug`); if something fails, paste the error and it goes into ERRORS.md. Compose/service code (gear layout, long-press menu, picker flow, Stop notification removal) can only be proven on the phone.
+- **Commit:** `Change 4: Tests and phone test list`
+
 ## 2026-12-10 — Change 3: Stop button in the Timer tab (owner request)
 - **Asked:** rename "Close" to "Stop", clear secondary button next to Pause/Resume; Stop must fully end the timer (end alarm, foreground notification, boot-restore state, service) and return to the presets with no confirm dialog; check it while paused and after the timer finished with the alert playing.
 - **Did:** `TimerScreen` (Stop = equal-width bordered secondary button; extra "alerting" mode with a lone Stop so the alert can be silenced), `FocusTimerService` (`ACTION_CLOSE`→`ACTION_STOP`, `stopEverything()`, alert flag), `FocusTimer` (`isAlerting`, `stop()`, `timerModeOf`). SPEC §7, ROADMAP 5.2, TEST-CHECKLIST wording updated. ERRORS E-124.
