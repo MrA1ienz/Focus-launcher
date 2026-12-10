@@ -48,7 +48,13 @@ Nothing should pull attention. Lots of empty space. Flat, with no gradients, no 
 - **Lists in Notes:** numbers/bullets in secondary colour, text in main colour.
 
 ## 6. Motion
-Minimal: 150–200ms fades and slides only. No bounce, no confetti, no attention-grabbing animation.
+Minimal and quiet. No bounce, no confetti, no attention-grabbing animation. Numbers live ONCE in the theme file (`Motion` in `ui/theme/Theme.kt` or the Notes equivalent); never hard-code a duration elsewhere.
+- **Duration:** 200 ms for everything. **Easing:** one curve, `CubicBezierEasing(0.2, 0, 0, 1)`.
+- **Tab / screen changes:** short slide (1/8 of the screen) + fade. Home <-> Search moves vertically, the other changes sideways.
+- **Pop-ups and dialogs:** dim and panel fade in while the panel rises 8 dp; on dismiss the same in reverse. Touches are ignored while one is leaving.
+- **Press feedback:** buttons, dock icons, tiles, cards, list rows and steppers shrink to 97% while pressed and return on release (`Modifier.pressable`). No ripples anywhere.
+- **Never animated:** clock digits, the dock layout, typing in the search box, text fields, anything that must react at once. No staggered or entrance animations on lists.
+- **"Remove animations" (Android, animator scale 0):** no motion at all. Tabs and pop-ups switch instantly; pressed items only dim briefly.
 
 ## 7. Saved Stitch screens (`docs/ui/`)
 Save each approved screen as a PNG with these names, so the AI can find them:

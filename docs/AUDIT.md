@@ -4,6 +4,17 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — UI polish (owner request, tag `before-ui-polish`)
+- **Asked:** small polish only; the look stays. Shared motion tokens, tab transition, pop-up fade/rise, one press effect, spacing fixes, nothing animated that must react at once, no motion when "Remove animations" is on.
+- **Audit (read from the code; no emulator was running, so no screenshots):**
+  - Tab change was a plain Crossfade; all pop-ups appeared and vanished instantly.
+  - Press feedback was inconsistent: default Material ripple on most things, none on others; the whole Tab 1 background also rippled on long-press.
+  - Touch targets under 48 dp: Settings back arrow (about 30 dp), stepper - / + (about 34 dp wide), pop-up "Cancel"/"OK" (40 dp high), Setup "Open" button (44 dp high).
+- **Did:** `Theme.kt` (Motion tokens, LocalReduceMotion, motionSpec), new `ui/common/TabTransition.kt` and `AnimatedPopup.kt`, `Modifier.pressable` / `plainClickable` in `UiCommon.kt` (every click site now uses one of them), spacing fixes in `SettingsUi.kt`, `TimeLimitPopup.kt`, `SetupScreen.kt`. Commits: shared motion tokens, transitions, dialogs, press feedback, spacing fixes.
+- **Not touched:** colours, fonts, icons, layout, features, behaviour, the clock, dock layout, search typing, tab swipe gestures, settings screen switching, widget host.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass. Not seen on a device (no emulator); phone test list in the final reply.
+- **Undo:** `git reset --hard before-ui-polish`
+
 ## 2026-12-10 — Change 4: verify Changes 1-3 (owner request)
 - **Asked:** JVM unit tests where logic can be tested (widget id clearing, timer state after Stop) and a short phone test list.
 - **Did:** `WidgetIdsTest` (replace/delete rules, dead-id compare-and-clear, place → cancelled change → change → remove walk-through) and `FocusTimerTest` (state after Stop while running / paused / alert playing, mode table, restart after Stop). Phone test list = docs/TEST-CHECKLIST.md §15 (also in the reply). Re-read all three changes for compile problems by hand.

@@ -37,6 +37,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 **Change 2:** `startWidgetPicker()` / `removeWidget()` (both refuse during a block) are passed to HomeScreen and SettingsScreen; picker results go to `WidgetPickFlow` (its pending ids are saved across recreation); `onStart` calls `WidgetHostManager.dropIfDead` (widget whose app was uninstalled is cleared); `expectSystemReturn` is set before the picker so Settings stays open on return and cleared in `onActivityResult`.
 **Change 1:** Tab 2 gets `onOpenSettings = { if (!BlockState.isActive.value) settingsRoute = "root" }` — the same Settings as the Tab 1 long-press, refused during a block (and the tab/route are also reset when a block starts, so it cannot stay open).
 **Round 4:** `onNewIntent(Intent)` non-null; `onStop()` returns to Tab 1 when leaving the launcher (not on rotation, and not for system screens flagged by `expectSystemReturn`). **Round 3:** HOME press handled in onNewIntent (not onResume); tab and settings page saved across rotation; block start resets tab and settings page. **Re-review 2:** tabs forced to Tab 1 during a block; long-press settings ignored during a block; limit armed only for launchable apps; dock allowlist computed off the main thread; widget picker → configure step (5002) when the widget needs it.
+- **UI polish:** tab switch is an `AnimatedContent` using `tabTransition` (was a Crossfade).
 - **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures decided in `onDragEnd` from the accumulated drag (80 dp threshold or fast fling; up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12). Sets `Blocker.allowedDockApps` from the shared `DockApps.effective` (review fix 3).
 - **Watch out:** `onResume` resets to Tab 1 and closes settings; during a block the settings route and tabs 2/3 are locked (reads `BlockState.isActive`).
 - **Last changed:** Phase 12
@@ -46,7 +47,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### Theme.kt
 - **Does:** AMOLED/Dark/Light palettes (docs/UI.md §2), `AppType` styles (clock 96sp Light tnum, timer 64sp, body 16sp, block message 28sp…), `FocusLauncherTheme(themeIndex)` exposing `LocalLauncherColors`.
 - **Used by:** every screen via `launcherColors()` + `AppType`.
-- **Last changed:** Phase 4.3
+- **UI polish:** also holds the motion tokens (`Motion`: 200 ms, one easing, press scale 0.97, 8 dp rise), `LocalReduceMotion` (true when Android's "Remove animations" is on; updates live) and `motionSpec()`.
+- **Last changed:** UI polish
 
 ## ui/home/
 
@@ -114,7 +116,9 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/common/
 
 ### AppLauncher.kt — `open(packageName)` (NEW_TASK|RESET_TASK) and `openCamera` (STILL_IMAGE_CAMERA intent). `isLaunchable()`; open/openCamera catch launch failures.
-### UiCommon.kt — `GreyscaleIcon` (saturation-0 ColorMatrix), `ThinIcon`, `PlaceholderBox`.
+### UiCommon.kt — `GreyscaleIcon` (saturation-0 ColorMatrix), `ThinIcon`, `PlaceholderBox`; UI polish: `Modifier.pressable(enabled, onClick)` (the one press effect: scale 0.97, no ripple; put FIRST in the modifier chain) and `Modifier.plainClickable` (no feedback, used for dim backdrops).
+### TabTransition.kt — `tabTransition(from, to, reduceMotion)`: short slide (1/8 of the screen) + fade for tab changes; used by MainActivity's `AnimatedContent`.
+### AnimatedPopup.kt — `AnimatedPopup(visible) { rise -> ... }`: dim + panel fade, panel rises 8 dp; swallows touches while leaving; used by ScreenTimeBreakdown, WidgetMenu, TimeLimitPopup, CooldownPopup.
 - **Last changed:** Phase 3
 
 ## data/settings/
