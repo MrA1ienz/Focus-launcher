@@ -1,5 +1,6 @@
 // TimerScreen.kt - Tab 3 focus timer: thin 3dp ring, presets (30/45 by default), Start;
-// while running: Pause / Close. Never locks anything (docs/ui/L05, L06).
+// while running: Pause/Resume + Stop side by side; while the end alert plays: only Stop.
+// Never locks anything (docs/ui/L05, L06).
 
 package dev.local.focuslauncher.ui.timer
 
@@ -32,6 +33,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.service.FocusTimer
 import dev.local.focuslauncher.service.FocusTimerService
+import dev.local.focuslauncher.service.TimerMode
+import dev.local.focuslauncher.service.timerModeOf
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -47,6 +50,8 @@ fun TimerScreen(
     val total by FocusTimer.totalSec.collectAsState()
     val running by FocusTimer.isRunning.collectAsState()
     val paused by FocusTimer.isPaused.collectAsState()
+    val alerting by FocusTimer.isAlerting.collectAsState()
+    val mode = timerModeOf(running, alerting)
     val presets by viewModel.presets.collectAsState()
     val selected by viewModel.selected.collectAsState()
 
@@ -84,7 +89,8 @@ fun TimerScreen(
                 }
             }
             Text(
-                text = remaining?.let { FocusTimerService.format(it) } ?: "Ready",
+                text = remaining?.let { FocusTimerService.format(it) }
+                    ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
                 style = AppType.timer.copy(fontFeatureSettings = "tnum"),
                 color = colors.textMain,
             )
@@ -92,7 +98,7 @@ fun TimerScreen(
 
         Spacer(Modifier.height(48.dp))
 
-        if (!running) {
+        if (mode == TimerMode.IDLE) {
             // Idle: preset chips + Start (docs/ui/L05)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (m in presets) {
@@ -120,24 +126,25 @@ fun TimerScreen(
                 viewModel.startSelected(context)
             }
         } else {
-            // Running: Pause / Close replace presets and Start (docs/ui/L06)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                PrimaryButton(
-                    label = if (paused) "Resume" else "Pause",
-                    enabled = true,
+            // Running: Pause/Resume + Stop replace presets and Start (docs/ui/L06). Stop is a clear
+            // secondary button; it ends the timer completely (also while paused, and while the end
+            // alert is playing, when it is the only button). No confirm dialog.
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
+                if (mode == TimerMode.RUNNING) {
+                    PrimaryButton(
+                        label = if (paused) "Resume" else "Pause",
+                        enabled = true,
+                        colors = colors,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        if (paused) FocusTimerService.resume(context) else FocusTimerService.pause(context)
+                    }
+                }
+                SecondaryButton(
+                    label = "Stop",
                     colors = colors,
-                ) {
-                    if (paused) FocusTimerService.resume(context) else FocusTimerService.pause(context)
-                }
-                Box(
-                    Modifier
-                        .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
-                        .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
-                        .clickable { FocusTimerService.close(context) }
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
-                ) {
-                    Text("Close", style = AppType.body, color = colors.textMain)
-                }
+                    modifier = Modifier.weight(1f),
+                ) { FocusTimerService.stop(context) }
             }
         }
         Spacer(Modifier.height(48.dp))
@@ -145,10 +152,15 @@ fun TimerScreen(
 }
 
 @Composable
-private fun PrimaryButton(label: String, enabled: Boolean, colors: LauncherColors, onClick: () -> Unit) {
+private fun PrimaryButton(
+    label: String,
+    enabled: Boolean,
+    colors: LauncherColors,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    onClick: () -> Unit,
+) {
     Box(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .background(if (enabled) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
             .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
             .clickable(enabled = enabled, onClick = onClick)
@@ -156,5 +168,20 @@ private fun PrimaryButton(label: String, enabled: Boolean, colors: LauncherColor
         contentAlignment = Alignment.Center,
     ) {
         Text(label, style = AppType.body, color = if (enabled) colors.buttonText else colors.textFaint)
+    }
+}
+
+/** Panel-coloured button with a hairline border and main-colour text (Stop). Same height as PrimaryButton. */
+@Composable
+private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
+            .border(1.dp, colors.textSecondary, RoundedCornerShape(colors.buttonCorner))
+            .clickable(onClick = onClick)
+            .padding(vertical = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, style = AppType.body, color = colors.textMain)
     }
 }

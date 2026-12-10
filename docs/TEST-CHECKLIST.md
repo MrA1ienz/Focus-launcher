@@ -62,7 +62,7 @@ Run it any time you are stuck. It exists in debug builds only.
 1. Swipe right-to-left → Timer: ring + "30 / 45" presets + Start.
 2. Settings → Focus timer → Presets → **add a 1-minute preset**, back to Tab 3, tap "1", Start.
 3. Lock/turn off the screen, wait 1 minute. **See:** alarm sound + vibration at the end, "Focus timer finished" notification; nothing gets locked (timer never blocks).
-4. Repeat with Pause/Resume mid-count, then Close → timer resets.
+4. Repeat with Pause/Resume mid-count, then Stop → timer resets to the 30/45 presets (also try Stop while paused, and Stop while the end alert is playing).
 
 ## 8. Phase 6 — Screen time
 1. Tap the screen-time pill. **See:** per-app list for today, biggest use first, total at the top.

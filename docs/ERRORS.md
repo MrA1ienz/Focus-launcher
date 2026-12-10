@@ -5,6 +5,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ## Entry format
 
 ```
+## E-124 — 2026-12-10 — Change 3 — no way to stop a timer's end alert; Close could be squeezed out; Stop must cover every state
+- **Symptom:** (a) when a timer finished, the screen jumped back to the presets, so there was no button to silence the alert (it played to the end of the ringtone); (b) the running screen put a full-width Pause button and the Close button in one Row, so Close was probably pushed out of the row (found by reading, not by running); (c) Close did not stop the alert/vibration or remove the "done" notification explicitly.
+- **Where:** ui/timer/TimerScreen.kt, service/FocusTimerService.kt, service/FocusTimer.kt.
+- **Cause:** the UI only had "idle" and "running" modes; Close only reset state and relied on `onDestroy` to silence the sound; `PrimaryButton` always used `fillMaxWidth()`.
+- **Fix:** "Close" renamed "Stop" (`ACTION_STOP`); `stopEverything()` ends alarm, sound, vibration, state, boot-restore data, both notifications and the service (running, paused, or alert playing); new `FocusTimer.isAlerting` + `TimerMode` keep a lone Stop button visible while the alert plays; Pause/Resume and Stop are equal-width (`weight(1f)`).
+- **Avoid next time:** a Stop/Cancel action must be written for EVERY state the thing can be in (running, paused, finished-but-still-alerting), and a UI mode needs a state flag, not just a guess from "is it running". Never put two `fillMaxWidth()` siblings in one Row.
+
 ## E-123 — 2026-12-10 — Change 2 — a placed widget could never be changed or removed; a dead widget stayed forever
 - **Symptom:** once a widget was placed, the picker was only reachable from the empty placeholder, so the widget stayed until the app data was cleared. If the widget's app was uninstalled the area said "Widget unavailable" forever.
 - **Where:** ui/home/HomeScreen.kt, widget/WidgetHostManager.kt (`removeCurrent` existed but nothing called it), data/settings/SettingsRepository.kt.

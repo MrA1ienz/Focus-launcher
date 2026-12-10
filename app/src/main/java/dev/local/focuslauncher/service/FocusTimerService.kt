@@ -85,12 +85,7 @@ class FocusTimerService : Service() {
                 persist()
                 updateNotification()
             }
-            ACTION_CLOSE -> {
-                cancelEndAlarm()
-                FocusTimer.reset()
-                clearPersisted()
-                stopSelf()
-            }
+            ACTION_STOP -> stopEverything()
             ACTION_FINISH -> {
                 // the exact end alarm: the CPU may have been asleep, so finish from here
                 if (FocusTimer.isRunning.value) {
@@ -102,6 +97,30 @@ class FocusTimerService : Service() {
             }
         }
         return START_NOT_STICKY
+    }
+
+    /**
+     * The Stop button (Change 3): works while running, while paused and after the timer has
+     * finished with the alert playing. Cancels the end alarm, silences sound + vibration, clears the
+     * state the UI shows and the boot-restore data, removes both notifications, stops the service.
+     * @Synchronized so it cannot interleave with finish() (tick thread / alarm).
+     */
+    @Synchronized
+    private fun stopEverything() {
+        tickJob?.cancel()
+        cancelEndAlarm()
+        stopAlert()
+        runCatching {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator.cancel()
+        }
+        FocusTimer.stop()
+        clearPersisted()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.cancel(NOTIF_ID)
+        nm.cancel(NOTIF_DONE_ID)
+        Log.i("FocusLauncher", "Focus timer stopped")
+        stopSelf()
     }
 
     /**
@@ -180,14 +199,20 @@ class FocusTimerService : Service() {
             )?.apply {
                 setOnCompletionListener { mp ->
                     mp.release()
-                    if (player === mp) player = null
+                    if (player === mp) {
+                        player = null
+                        FocusTimer.isAlerting.value = false
+                    }
                     if (!FocusTimer.isRunning.value) stopSelf()
                 }
+                // set BEFORE start() so a very short sound cannot finish first and leave it stuck on
+                FocusTimer.isAlerting.value = true
                 start()
             }
             playing = player != null
         } catch (e: Exception) {
             Log.w("FocusLauncher", "Timer sound failed: ${e.message}")
+            FocusTimer.isAlerting.value = false
         }
         try {
             val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -210,6 +235,7 @@ class FocusTimerService : Service() {
     private fun stopAlert() {
         player?.release()
         player = null
+        FocusTimer.isAlerting.value = false
     }
 
     private fun updateNotification() {
@@ -273,7 +299,7 @@ class FocusTimerService : Service() {
         const val ACTION_START = "dev.local.focuslauncher.timer.START"
         const val ACTION_PAUSE = "dev.local.focuslauncher.timer.PAUSE"
         const val ACTION_RESUME = "dev.local.focuslauncher.timer.RESUME"
-        const val ACTION_CLOSE = "dev.local.focuslauncher.timer.CLOSE"
+        const val ACTION_STOP = "dev.local.focuslauncher.timer.STOP"
         const val ACTION_FINISH = "dev.local.focuslauncher.timer.FINISH"
         const val EXTRA_SECONDS = "seconds"
         const val EXTRA_PAUSED = "paused"
@@ -300,8 +326,8 @@ class FocusTimerService : Service() {
             context.startService(Intent(context, FocusTimerService::class.java).setAction(ACTION_PAUSE))
         fun resume(context: Context) =
             context.startService(Intent(context, FocusTimerService::class.java).setAction(ACTION_RESUME))
-        fun close(context: Context) =
-            context.startService(Intent(context, FocusTimerService::class.java).setAction(ACTION_CLOSE))
+        fun stop(context: Context) =
+            context.startService(Intent(context, FocusTimerService::class.java).setAction(ACTION_STOP))
 
         /** Resume a timer that was running (or paused) when the phone restarted. */
         fun restoreAfterBoot(context: Context) {

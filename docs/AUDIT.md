@@ -4,6 +4,13 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Change 3: Stop button in the Timer tab (owner request)
+- **Asked:** rename "Close" to "Stop", clear secondary button next to Pause/Resume; Stop must fully end the timer (end alarm, foreground notification, boot-restore state, service) and return to the presets with no confirm dialog; check it while paused and after the timer finished with the alert playing.
+- **Did:** `TimerScreen` (Stop = equal-width bordered secondary button; extra "alerting" mode with a lone Stop so the alert can be silenced), `FocusTimerService` (`ACTION_CLOSE`→`ACTION_STOP`, `stopEverything()`, alert flag), `FocusTimer` (`isAlerting`, `stop()`, `timerModeOf`). SPEC §7, ROADMAP 5.2, TEST-CHECKLIST wording updated. ERRORS E-124.
+- **Scope note:** the lone Stop while the alert plays and the equal-width button layout are small additions needed to make "Stop after the timer finished" and "next to Pause/Resume" possible at all; nothing else was changed.
+- **Not done here:** NOT compiled or run (no Gradle/Android SDK reachable from this sandbox): run `./gradlew assembleDebug` and `./gradlew test`. JVM tests for the timer state come in Change 4.
+- **Commit:** `Change 3: Stop button in the Timer tab`
+
 ## 2026-12-10 — Change 2: widget can be changed or removed (owner request)
 - **Asked:** a Settings "Widget" row (Change / Remove, or Add when none), a best-effort long-press menu on the widget, safe Change (old widget deleted only after a successful pick), dead-widget cleanup, locked during a block.
 - **Did:** new `widget/WidgetIds.kt` (pure rules), `widget/WidgetPickFlow.kt` (picker → setup → save), `ui/home/WidgetMenu.kt`; `WidgetHostManager` (launchPicker, saveChosen replaces then deletes old, removeCurrent, removeDead, dropIfDead); `SettingsRepository` (replace / clear / clear-if-dead / current widget id); `HomeScreen` (menu, dead id → placeholder + cleanup); `SettingsScreen` (WIDGET card); `MainActivity` (wiring, block guards, `expectSystemReturn` so Settings stays open after the picker). ERRORS E-123. SPEC §2/§4 got one line each because the owner changed the design.

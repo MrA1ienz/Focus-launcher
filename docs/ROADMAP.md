@@ -45,7 +45,7 @@ Rules: do one step at a time, tick it `[x]` only when its "Done when" passes on 
 
 ## Phase 5: Focus timer (Tab 3)
 - [ ] 5.1 Timer UI: circle, presets 30/45, Start *(built, not phone-tested; Start crash fixed in review fix 1)*
-- [ ] 5.2 Running state: Pause / Close replace presets and Start *(built, not phone-tested)*
+- [ ] 5.2 Running state: Pause / Stop replace presets and Start *(built, not phone-tested; "Close" became "Stop" in Change 3)*
 - [ ] 5.3 Foreground service so it keeps counting off-screen. Alert at the end *(built, not phone-tested)*
 - [ ] 5.4 Presets add/edit/remove in settings *(built, not phone-tested)*
 **Done when:** a 1-minute test preset finishes correctly with the screen off.

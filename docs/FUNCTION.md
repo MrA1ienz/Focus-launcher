@@ -88,8 +88,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/timer/
 
 ### TimerScreen.kt Ring uses `FocusTimer.totalSec`; Start only for a preset that still exists.
-- **Does:** Tab 3: 3dp ring (track hairline, progress textMain), 64sp tnum digits, presets → Start; running → Pause/Resume + Close.
-- **Last changed:** Phase 5.2
+- **Does:** Tab 3: 3dp ring (track hairline, progress textMain), 64sp tnum digits, presets → Start; running → Pause/Resume + **Stop** (equal-width buttons, Stop = bordered secondary); while the end alert plays (`FocusTimer.isAlerting`) the ring says "Done" and only Stop is shown. Mode comes from `timerModeOf(running, alerting)`.
+- **Last changed:** Change 3 (Stop button)
 
 ### TimerViewModel.kt
 - **Does:** presets from settings, selected preset, `startSelected` → FocusTimerService.
@@ -153,10 +153,10 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## service/
 
-### FocusTimerService.kt — foreground countdown (specialUse FGS), silent notification, alarm sound + vibration + done notification at the end; persists end time for boot restore. Channels are created in `onCreate()` (not `init` — no Context there). **Re-review 2:** counts against a wall-clock end time (ticks 2×/s) + exact FINISH alarm so it survives phone sleep; alarm sound plays to the end (service stops on completion); vibration via VibratorManager (VIBRATE permission); paused timers restore as paused after a reboot. **Round 3:** ACTION_FINISH restores a due timer from saved state after a process kill (`restoreDueFromDisk`); vibration needs VIBRATE, which is pending owner approval and not in the manifest.
+### FocusTimerService.kt — **Change 3:** `ACTION_STOP` (was `ACTION_CLOSE`; companion `stop(context)` replaces `close`) runs `stopEverything()`: cancels the end alarm, silences sound + vibration, `FocusTimer.stop()`, clears the saved boot-restore state, removes the foreground and "done" notifications, stops the service; works running, paused and after finish with the alert playing; `@Synchronized` against `finish()`. The alert sets `FocusTimer.isAlerting` (before `start()`), cleared on completion/stop/destroy. Original notes: foreground countdown (specialUse FGS), silent notification, alarm sound + vibration + done notification at the end; persists end time for boot restore. Channels are created in `onCreate()` (not `init` — no Context there). **Re-review 2:** counts against a wall-clock end time (ticks 2×/s) + exact FINISH alarm so it survives phone sleep; alarm sound plays to the end (service stops on completion); vibration via VibratorManager (VIBRATE permission); paused timers restore as paused after a reboot. **Round 3:** ACTION_FINISH restores a due timer from saved state after a process kill (`restoreDueFromDisk`); vibration needs VIBRATE, which is pending owner approval and not in the manifest.
 ### FocusAccessibilityService.kt — TYPE_WINDOW_STATE_CHANGED only; logs foreground app (tag `FocusLauncher`), calls Blocker + LimitController; exposes `instance` for global actions. `onServiceConnected` calls BlockScheduler.schedule() to restore block state.
-### FocusTimer.kt — shared timer state (remainingSec / isRunning / isPaused). `totalSec` added.
-- **Last changed:** Phase 10.1
+### FocusTimer.kt — shared timer state (remainingSec / isRunning / isPaused / `isAlerting`). `totalSec` added. Pure Kotlin (JVM-testable): `stop()` clears everything incl. the alert flag, `reset()` clears only the countdown, `timerModeOf()` / `mode()` give IDLE / RUNNING / ALERTING.
+- **Last changed:** Change 3
 
 ## receiver/
 

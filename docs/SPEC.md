@@ -48,7 +48,7 @@ It has three screens ("tabs"), no full app list, a per-app time limit, a focus t
 - A plain countdown timer. **It never locks anything.**
 - Large circle showing the time left.
 - Preset buttons, by default **30 min and 45 min**. More are added **in settings only** (no plus button on Tab 3).
-- **Start** begins the countdown. Then **Pause** and **Close** replace the presets and Start.
+- **Start** begins the countdown. Then **Pause** and **Stop** replace the presets and Start (owner request, Change 3: "Close" renamed "Stop"). **Stop** ends the timer completely at any moment (running, paused, or while the end alert plays) and returns to the presets; no confirm dialog.
 - Keeps counting if the user leaves the screen or turns it off. Alerts at the end with sound/vibration.
 
 ## 8. App blocker (scheduled lock-down)
