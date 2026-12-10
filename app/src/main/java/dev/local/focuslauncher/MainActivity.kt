@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
     private var settingsRoute by mutableStateOf<String?>(null)
 
     private val themeIndex = MutableStateFlow(0)
-    private var pendingWidgetId = 0
+    private val widgetFlow = dev.local.focuslauncher.widget.WidgetPickFlow()
 
     companion object {
         private const val STATE_TAB = "state_tab"
@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
         savedInstanceState?.let {
             currentTab = it.getInt(STATE_TAB, 0)
             settingsRoute = it.getString(STATE_ROUTE)
+            widgetFlow.restoreState(it)
         }
         // Phase 5: timer notification permission (Android 13 runtime permission, trap T4)
         if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -109,6 +110,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(STATE_TAB, currentTab)
         outState.putString(STATE_ROUTE, settingsRoute)
+        widgetFlow.saveState(outState)
     }
 
     /**
@@ -127,6 +129,25 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         runCatching { dev.local.focuslauncher.widget.WidgetHostManager.startListening(this) }
+        // Change 2: a widget whose app was uninstalled is cleared instead of showing "unavailable" forever
+        dev.local.focuslauncher.widget.WidgetHostManager.dropIfDead(this)
+    }
+
+    /**
+     * Change 2: opens the system widget picker (Add / Change). Refused during a block (the widget
+     * menu and settings are locked then). `expectSystemReturn` keeps the Settings page open when the
+     * picker is launched from Settings.
+     */
+    private fun startWidgetPicker() {
+        if (BlockState.isActive.value) return
+        expectSystemReturn = true
+        if (!widgetFlow.start(this)) expectSystemReturn = false
+    }
+
+    /** Change 2: remove the placed widget (Settings row / long-press menu). Refused during a block. */
+    private fun removeWidget() {
+        if (BlockState.isActive.value) return
+        dev.local.focuslauncher.widget.WidgetHostManager.removeCurrent(this)
     }
 
     override fun onStop() {
@@ -144,33 +165,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Phase 12: result of the system widget picker
+    // Phase 12 / Change 2: result of the system widget picker and the widget's setup screen
+    // (the flow itself lives in widget/WidgetPickFlow.kt)
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        val widgets = dev.local.focuslauncher.widget.WidgetHostManager
-        when (requestCode) {
-            5001 -> {
-                val id = data?.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, 0) ?: 0
-                if (id == 0) return
-                if (resultCode != RESULT_OK) { widgets.discardId(this, id); return }
-                val info = android.appwidget.AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
-                if (info?.configure != null) {
-                    // widgets with a setup screen must be configured before they show anything
-                    pendingWidgetId = id
-                    val started = runCatching {
-                        widgets.host(this).startAppWidgetConfigureActivityForResult(this, id, 0, 5002, null)
-                    }.isSuccess
-                    if (!started) widgets.saveChosen(this, id)
-                } else {
-                    widgets.saveChosen(this, id)
-                }
-            }
-            5002 -> {
-                val id = pendingWidgetId
-                pendingWidgetId = 0
-                if (id == 0) return
-                if (resultCode == RESULT_OK) widgets.saveChosen(this, id) else widgets.discardId(this, id)
-            }
+        // a picker that did not stop this Activity must not leave a stale "keep the page" flag behind
+        expectSystemReturn = false
+        if (widgetFlow.onResult(this, requestCode, resultCode, data) && widgetFlow.waitingForConfigure()) {
+            expectSystemReturn = true   // the widget's setup screen is now open: keep the page for the return
         }
     }
 
@@ -212,6 +214,8 @@ class MainActivity : ComponentActivity() {
                     viewModel = settingsViewModel,
                     onBack = { settingsRoute = null },
                     onOpen = { settingsRoute = it },
+                    onPickWidget = { startWidgetPicker() },
+                    onRemoveWidget = { removeWidget() },
                 )
             }
             return
@@ -249,6 +253,8 @@ class MainActivity : ComponentActivity() {
                         viewModel = homeViewModel,
                         onOpenApp = { pkg -> AppLauncher.open(context, pkg) },
                         onOpenSettings = { if (!BlockState.isActive.value) settingsRoute = "root" },
+                        onPickWidget = { startWidgetPicker() },
+                        onRemoveWidget = { removeWidget() },
                         screenTime = stViewModel,
                         modifier = Modifier
                             .fillMaxSize()

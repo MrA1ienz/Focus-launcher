@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore(name = "focus_settings")
@@ -94,4 +95,33 @@ class SettingsRepository(private val context: Context) {
         context.dataStore.edit { it[K.blockerEnabled] = if (enabled) 1 else 0 }
 
     suspend fun setWidgetId(id: Int) = context.dataStore.edit { it[K.widgetId] = id }
+
+    /** Saves [newId] and returns the id that was saved before (0 = none), in one DataStore write. */
+    suspend fun replaceWidgetId(newId: Int): Int {
+        var previous = 0
+        context.dataStore.edit {
+            previous = it[K.widgetId] ?: 0
+            it[K.widgetId] = newId
+        }
+        return previous
+    }
+
+    /** Clears the saved widget id (0) and returns the id that was saved before. */
+    suspend fun clearWidgetId(): Int = replaceWidgetId(0)
+
+    /** Clears the saved widget id only if it is still [deadId]; returns the cleared id, or 0 if nothing was cleared. */
+    suspend fun clearWidgetIdIfDead(deadId: Int): Int {
+        var cleared = 0
+        context.dataStore.edit {
+            val saved = it[K.widgetId] ?: 0
+            if (dev.local.focuslauncher.widget.WidgetIds.shouldClearDead(saved, deadId)) {
+                it[K.widgetId] = 0
+                cleared = saved
+            }
+        }
+        return cleared
+    }
+
+    /** The saved widget id right now (0 = none). */
+    suspend fun currentWidgetId(): Int = context.dataStore.data.first()[K.widgetId] ?: 0
 }

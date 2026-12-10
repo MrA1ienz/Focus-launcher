@@ -1,4 +1,4 @@
-// SettingsScreen.kt - settings home: theme, dock apps, hidden apps, usage limit,
+// SettingsScreen.kt - settings home: theme, dock apps, hidden apps, widget (add/change/remove), usage limit,
 // timer presets, app blocker, setup, uninstall protection (docs/ui/L09).
 
 package dev.local.focuslauncher.ui.settings
@@ -26,6 +26,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,   // route name of the sub-screen
+    onPickWidget: () -> Unit = {},    // Change 2: opens the system widget picker (add / change)
+    onRemoveWidget: () -> Unit = {},  // Change 2: removes the placed widget
 ) {
     val settings by viewModel.settings.collectAsState()
     val colors = launcherColors()
@@ -51,6 +53,18 @@ fun SettingsScreen(
                 }
                 MenuRow("Hide apps from search", value = settings.hiddenApps.size.toString()) {
                     onOpen("hidden")
+                }
+            }
+
+            // Change 2: the widget can be added, changed or removed here (also the reliable route
+            // when the widget swallows the long-press on Tab 1)
+            SectionLabel("WIDGET")
+            SettingsCard {
+                if (settings.widgetId > 0) {
+                    MenuRow("Change widget", onClick = onPickWidget)
+                    MenuRow("Remove widget", onClick = onRemoveWidget)
+                } else {
+                    MenuRow("Add widget", onClick = onPickWidget)
                 }
             }
 

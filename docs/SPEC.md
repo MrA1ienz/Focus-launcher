@@ -13,7 +13,7 @@ It has three screens ("tabs"), no full app list, a per-app time limit, a focus t
   - Widget area in the middle (may be empty).
   - Row of **exactly 4 apps** at the bottom (iPhone-dock style).
   - These 4 are the only apps shown without searching.
-- **Swipe up from Tab 1 → Tab 2 (search).**
+- **Swipe up from Tab 1 → Tab 2 (search).** Tab 2 has a small settings gear at the right end of the search-field row (opens the same Settings as the Tab 1 long-press; owner request, Change 1).
 - **Swipe right-to-left from Tab 1 → Tab 3 (focus timer).**
 - **Swipe left-to-right from Tab 1 → opens the Camera app.**
 - Back / Home always returns to Tab 1.
@@ -25,6 +25,7 @@ It has three screens ("tabs"), no full app list, a per-app time limit, a focus t
 
 ## 4. Widget area
 - The user picks any installed widget. **Built last (Phase 12).** Until then, the area is empty.
+- The widget can be **changed or removed** later (owner request, Change 2): Settings → Widget (Add / Change / Remove), and a long-press menu on the widget (best effort). A cancelled change keeps the old widget; a widget whose app was uninstalled is cleared and the "tap to add" placeholder returns. Locked during a block.
 
 ## 5. Tab 2: search
 - Search box at the top. The phone's **normal keyboard** opens automatically.

@@ -34,6 +34,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## Kotlin source — root
 
 ### MainActivity.kt
+**Change 2:** `startWidgetPicker()` / `removeWidget()` (both refuse during a block) are passed to HomeScreen and SettingsScreen; picker results go to `WidgetPickFlow` (its pending ids are saved across recreation); `onStart` calls `WidgetHostManager.dropIfDead` (widget whose app was uninstalled is cleared); `expectSystemReturn` is set before the picker so Settings stays open on return and cleared in `onActivityResult`.
 **Change 1:** Tab 2 gets `onOpenSettings = { if (!BlockState.isActive.value) settingsRoute = "root" }` — the same Settings as the Tab 1 long-press, refused during a block (and the tab/route are also reset when a block starts, so it cannot stay open).
 **Round 4:** `onNewIntent(Intent)` non-null; `onStop()` returns to Tab 1 when leaving the launcher (not on rotation, and not for system screens flagged by `expectSystemReturn`). **Round 3:** HOME press handled in onNewIntent (not onResume); tab and settings page saved across rotation; block start resets tab and settings page. **Re-review 2:** tabs forced to Tab 1 during a block; long-press settings ignored during a block; limit armed only for launchable apps; dock allowlist computed off the main thread; widget picker → configure step (5002) when the widget needs it.
 - **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures decided in `onDragEnd` from the accumulated drag (80 dp threshold or fast fling; up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12). Sets `Blocker.allowedDockApps` from the shared `DockApps.effective` (review fix 3).
@@ -50,9 +51,13 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/home/
 
 ### HomeScreen.kt
-- **Does:** Tab 1: live clock + date, screen-time pill (tap = breakdown), widget area (block message during a block / hosted widget / tap-to-add placeholder), 4-icon dock panel.
-- **Watch out:** long-press anywhere opens Settings; dock icons open via `onOpenApp` without limits.
-- **Last changed:** Phase 12.1
+- **Does:** Tab 1: live clock + date, screen-time pill (tap = breakdown), widget area (block message during a block / hosted widget / tap-to-add placeholder), 4-icon dock panel. **Change 2:** a saved widget id whose widget can't be loaded shows the placeholder and the dead id is cleared (`WidgetHostManager.removeDead`); long-press on the hosted widget opens `WidgetMenu` (best effort — widget views swallow touches); the placeholder tap and the menu call `onPickWidget` / `onRemoveWidget`.
+- **Watch out:** long-press anywhere else opens Settings; dock icons open via `onOpenApp` without limits; the widget menu is never drawn during a block.
+- **Last changed:** Change 2 (widget change / remove)
+
+### WidgetMenu.kt
+- **Does:** Change 2: dim + raised pop-up with "Change widget" / "Remove widget" / "Cancel" (same look as the other pop-ups).
+- **Last changed:** Change 2
 
 ### HomeViewModel.kt Dock loading runs on Dispatchers.Default.
 - **Does:** ticks `now` every second; loads the 4 dock apps via the shared `DockApps.effective` (settings first, Phone/Messages/Browser/Camera fallback).
@@ -92,7 +97,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## ui/settings/
 
-### SettingsScreen.kt — settings home (theme, dock, hidden, limit, presets, blocker, setup, admin).
+### SettingsScreen.kt — settings home (theme, dock, hidden, **widget**, limit, presets, blocker, setup, admin). Change 2: a WIDGET card with "Change widget" + "Remove widget" when a widget is placed, only "Add widget" when none is (`onPickWidget` / `onRemoveWidget`).
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel shared scaffolding.
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel / StepperValue shared scaffolding (StepperValue moved here when SubScreens.kt was split). `StepperValue(unit = "min")` parameter (blocker hour stepper shows "h").
 ### ThemeScreen.kt — Theme picker (4.3): AMOLED / Dark / Light.
@@ -115,8 +120,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## data/settings/
 
 ### SettingsRepository.kt
-- **Does:** all persisted settings (theme, dock, hidden, limit on/off + 3 times, presets, blocker + window + message, widgetId) via DataStore Preferences.
-- **Last changed:** Phase 9
+- **Does:** all persisted settings (theme, dock, hidden, limit on/off + 3 times, presets, blocker + window + message, widgetId) via DataStore Preferences. Change 2 added `replaceWidgetId(new)` (returns the previous id), `clearWidgetId()`, `clearWidgetIdIfDead(deadId)` (clears only if the saved id is still that one) and `currentWidgetId()`.
+- **Last changed:** Change 2
 
 ## data/apps/
 
@@ -163,9 +168,11 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## widget/
 
-### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView, allocate id, save/remove choice. `discardId()` frees unused picker ids.
+### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView, `launchPicker(activity)`, `saveChosen(new)` (saves the new id, THEN deletes the old widget), `discardId()` (frees an unused id), `removeCurrent()` (clear saved id + `deleteAppWidgetId`), `removeDead(id)` / `dropIfDead()` (clear a widget whose app is gone).
+### WidgetPickFlow.kt — Change 2: picker (5001) → optional setup screen (5002) → save; cancel keeps the old widget; pending ids saved across recreation; ignores results during a block.
+### WidgetIds.kt — pure rules (no Android; unit-testable): `idToDeleteAfterReplace`, `shouldClearDead`, `isDead`.
 ### WidgetHostState.kt — `rememberWidgetId()` Compose state from DataStore.
-- **Last changed:** Phase 12
+- **Last changed:** Change 2
 
 ## Debug-only files (app/src/debug/)
 

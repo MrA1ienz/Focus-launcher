@@ -4,6 +4,14 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Change 2: widget can be changed or removed (owner request)
+- **Asked:** a Settings "Widget" row (Change / Remove, or Add when none), a best-effort long-press menu on the widget, safe Change (old widget deleted only after a successful pick), dead-widget cleanup, locked during a block.
+- **Did:** new `widget/WidgetIds.kt` (pure rules), `widget/WidgetPickFlow.kt` (picker → setup → save), `ui/home/WidgetMenu.kt`; `WidgetHostManager` (launchPicker, saveChosen replaces then deletes old, removeCurrent, removeDead, dropIfDead); `SettingsRepository` (replace / clear / clear-if-dead / current widget id); `HomeScreen` (menu, dead id → placeholder + cleanup); `SettingsScreen` (WIDGET card); `MainActivity` (wiring, block guards, `expectSystemReturn` so Settings stays open after the picker). ERRORS E-123. SPEC §2/§4 got one line each because the owner changed the design.
+- **Long-press on the widget:** wired through `hostView.setOnLongClickListener`; Android widget views may swallow touches, so on parts a widget handles itself it will not fire. Not fought, as instructed — Settings → Widget is the reliable route.
+- **Block check:** widget area shows the message (menu is not drawn, and is hidden if a block starts); the Settings route is hidden during a block; `startWidgetPicker` / `removeWidget` refuse during a block; a picker result that arrives during a block is discarded (old widget kept).
+- **Not done here:** NOT compiled or run (no Gradle/Android SDK reachable from this sandbox): run `./gradlew assembleDebug` and `./gradlew test`. Unit tests for the widget id rules come in Change 4.
+- **Commit:** `Change 2: Widget can be changed or removed`
+
 ## 2026-12-10 — Change 1: Settings gear on Tab 2 (owner request)
 - **Asked:** a small settings gear at the top right of Tab 2, on the search-field row, opposite side; grey like other icons; 48 dp target; description "Settings"; opens the same settings as the Tab 1 long-press (which stays); no block rule needed, but check settings can't open during a block.
 - **Did:** new `res/drawable/ic_settings_outline.xml`; `SearchScreen` search field + gear now share a `Row` (field `weight(1f)`, gear 48 dp, tint `textSecondary`, keyboard hidden on tap); `MainActivity` passes `onOpenSettings` that sets `settingsRoute = "root"` only when `BlockState.isActive` is false. Not a bug fix, so no ERRORS entry.

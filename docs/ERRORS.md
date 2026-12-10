@@ -5,6 +5,13 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ## Entry format
 
 ```
+## E-123 — 2026-12-10 — Change 2 — a placed widget could never be changed or removed; a dead widget stayed forever
+- **Symptom:** once a widget was placed, the picker was only reachable from the empty placeholder, so the widget stayed until the app data was cleared. If the widget's app was uninstalled the area said "Widget unavailable" forever.
+- **Where:** ui/home/HomeScreen.kt, widget/WidgetHostManager.kt (`removeCurrent` existed but nothing called it), data/settings/SettingsRepository.kt.
+- **Cause:** only one entry point (the placeholder) started the picker; `createView` returning null was treated as a final state; a cancelled picker whose result carried no id leaked its allocated id.
+- **Fix:** Settings "Widget" card (Add / Change / Remove) and a best-effort long-press menu on the widget; `saveChosen` saves the new id first and deletes the old widget only afterwards (cancel keeps the old one); a dead id is cleared (`removeDead`, only if it is still the saved id, so a fresh pick is never wiped); the picker's allocated id is remembered and freed on cancel; all of it refused during a block.
+- **Avoid next time:** every "place a thing" feature needs a matching "change / remove" path, and a null from a lookup that can fail permanently must clean up its saved id. When clearing state asynchronously, clear only the value you checked (compare-and-clear), because another write may land in between.
+
 ## E-122 — 2026-12-10 — review round 5 — the blocker switch saved an invalid window (Fix B did not hold)
 - **Symptom:** blocker OFF, window made 13 h on screen ("Fix the window first", Save greyed out): the "Block every day" switch could still be turned ON, which saved and scheduled the 13 h window (or a blank message). With the blocker ON and an invalid on-screen window, the switch could not be turned OFF.
 - **Where:** ui/settings/BlockerSettingsScreen.kt (Switch `enabled`).

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,8 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onOpenApp: (String) -> Unit,
     onOpenSettings: () -> Unit = {},
+    onPickWidget: () -> Unit = {},
+    onRemoveWidget: () -> Unit = {},
     screenTime: ScreenTimeViewModel? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -60,6 +63,9 @@ fun HomeScreen(
     val stUsage = st?.usage?.collectAsState()?.value
     val stHasPerm = st?.hasPermission?.collectAsState()?.value
     var showBreakdown by remember { mutableStateOf(false) }
+    // Change 2: long-press menu on the widget (Change / Remove / Cancel). Never during a block.
+    var showWidgetMenu by remember { mutableStateOf(false) }
+    val blockActive = dev.local.focuslauncher.blocker.BlockState.isActive.collectAsState().value
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -119,8 +125,6 @@ fun HomeScreen(
 
             // Widget area: during a block it becomes the custom message (docs/ui/L07);
             // otherwise the hosted widget (Phase 12) or a tap-to-add placeholder
-            val blockActive = dev.local.focuslauncher.blocker.BlockState.isActive
-                .collectAsState().value
             val blockMessage = dev.local.focuslauncher.blocker.BlockState.message
                 .collectAsState().value
             Box(Modifier.weight(1f)) {
@@ -145,25 +149,33 @@ fun HomeScreen(
                     }
                 } else {
                     val widgetId = dev.local.focuslauncher.widget.rememberWidgetId()
-                    if (widgetId > 0) {
-                        val hostView = remember(widgetId) {
+                    // null = nothing placed, or its app is gone (then the dead id is cleared below)
+                    val hostView = remember(widgetId) {
+                        if (widgetId > 0) {
                             dev.local.focuslauncher.widget.WidgetHostManager.createView(context2, widgetId)
+                        } else null
+                    }
+                    if (widgetId > 0 && hostView == null) {
+                        // Change 2: the widget can no longer be loaded (app uninstalled): drop the dead id
+                        LaunchedEffect(widgetId) {
+                            dev.local.focuslauncher.widget.WidgetHostManager.removeDead(context2, widgetId)
                         }
-                        if (hostView != null) {
-                            androidx.compose.ui.viewinterop.AndroidView(
-                                factory = { hostView },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .align(Alignment.Center),
-                            )
-                        } else {
-                            Text(
-                                "Widget unavailable",
-                                style = AppType.sectionLabel,
-                                color = colors.textFaint,
-                                modifier = Modifier.align(Alignment.Center),
-                            )
-                        }
+                    }
+                    if (hostView != null) {
+                        androidx.compose.ui.viewinterop.AndroidView(
+                            factory = {
+                                // Android widget views swallow touches, so this long-press only works on
+                                // parts of the widget that do not handle touches themselves; Settings
+                                // -> Widget is the reliable route.
+                                hostView.apply {
+                                    isLongClickable = true
+                                    setOnLongClickListener { showWidgetMenu = true; true }
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.Center),
+                        )
                     } else {
                         PlaceholderBox(
                             label = "WIDGET AREA — tap to add a widget",
@@ -172,14 +184,7 @@ fun HomeScreen(
                                 .fillMaxWidth()
                                 .align(Alignment.Center)
                                 .height(120.dp)
-                                .clickable {
-                                    // Phase 12: system widget picker
-                                    val ctx = context2
-                                    val id = dev.local.focuslauncher.widget.WidgetHostManager.allocateId(ctx)
-                                    val pick = android.content.Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_PICK)
-                                        .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                                    (ctx as? android.app.Activity)?.startActivityForResult(pick, 5001)
-                                },
+                                .clickable { onPickWidget() },
                         )
                     }
                 }
@@ -204,6 +209,15 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+
+        // Widget menu (Change / Remove / Cancel); a block hides it at once
+        if (showWidgetMenu && !blockActive) {
+            WidgetMenu(
+                onChange = { showWidgetMenu = false; onPickWidget() },
+                onRemove = { showWidgetMenu = false; onRemoveWidget() },
+                onCancel = { showWidgetMenu = false },
+            )
         }
 
         // Pop-up drawn LAST, over the whole home screen (dim + centred panel)
