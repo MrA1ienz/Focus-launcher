@@ -54,147 +54,161 @@ fun HomeScreen(
     val timeText = now.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
     val dateText = now.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d"))
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.background)
-            .padding(horizontal = 24.dp)
-            // Long-press on an empty part opens Settings (Phase 4.1)
-            .combinedClickable(onClick = {}, onLongClick = onOpenSettings),
-    ) {
-        Spacer(Modifier.height(64.dp))
+    // Screen-time pop-up state lives here so the pop-up can cover the WHOLE screen
+    // (it used to sit inside the clock row and squeezed the clock to one letter per line).
+    val st = screenTime
+    val stUsage = st?.usage?.collectAsState()?.value
+    val stHasPerm = st?.hasPermission?.collectAsState()?.value
+    var showBreakdown by remember { mutableStateOf(false) }
 
-        // Clock + date (left), screen-time pill (top right)
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    timeText,
-                    style = AppType.clock.copy(fontFeatureSettings = "tnum"),
-                    color = colors.textMain,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(dateText, style = AppType.date, color = colors.textSecondary)
-            }
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.background)
+                .padding(horizontal = 24.dp)
+                // Long-press on an empty part opens Settings (Phase 4.1)
+                .combinedClickable(onClick = {}, onLongClick = onOpenSettings),
+        ) {
+            Spacer(Modifier.height(48.dp))
 
-            // Screen-time pill (Phase 6): today's total; tap opens the breakdown
-            val st = screenTime
-            val stUsage = st?.usage?.collectAsState()?.value
-            val stHasPerm = st?.hasPermission?.collectAsState()?.value
-            var showBreakdown by remember { mutableStateOf(false) }
-            Box(
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .background(colors.panel, RoundedCornerShape(16.dp))
-                    .border(1.dp, colors.hairline, RoundedCornerShape(16.dp))
-                    .clickable {
-                        st?.refresh()
-                        showBreakdown = true
-                    }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-            ) {
-                Text(
-                    when {
-                        stHasPerm == false -> "SET UP"
-                        else -> "SCREEN TIME\n" + dev.local.focuslauncher.data.usage.UsageRepository.format(stUsage?.totalMs ?: 0)
-                    },
-                    style = AppType.sectionLabel,
-                    color = if (stHasPerm == false) colors.textSecondary else colors.textMain,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                )
-            }
-            if (showBreakdown && st != null) {
-                ScreenTimeBreakdown(st, onDismiss = { showBreakdown = false })
-            }
-        }
-
-        Spacer(Modifier.height(32.dp))
-
-        // Widget area: during a block it becomes the custom message (docs/ui/L07);
-        // otherwise the hosted widget (Phase 12) or a tap-to-add placeholder
-        val blockActive = dev.local.focuslauncher.blocker.BlockState.isActive
-            .collectAsState().value
-        val blockMessage = dev.local.focuslauncher.blocker.BlockState.message
-            .collectAsState().value
-        Box(Modifier.weight(1f)) {
-            val context2 = LocalContext.current
-            if (blockActive) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.align(Alignment.Center),
+            // Screen-time pill on its own row, top right (Phase 6): tap opens the breakdown
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Box(
+                    modifier = Modifier
+                        .background(colors.panel, RoundedCornerShape(16.dp))
+                        .border(1.dp, colors.hairline, RoundedCornerShape(16.dp))
+                        .clickable {
+                            st?.refresh()
+                            showBreakdown = true
+                        }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                 ) {
-                    Image(
-                        painter = androidx.compose.ui.res.painterResource(dev.local.focuslauncher.R.drawable.ic_lock_outline),
-                        contentDescription = null,
-                        modifier = Modifier.height(24.dp),
-                    )
-                    Spacer(Modifier.height(16.dp))
                     Text(
-                        blockMessage,
-                        style = AppType.blockMessage,
-                        color = colors.textMain,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        when {
+                            stHasPerm == false -> "SET UP"
+                            else -> "SCREEN TIME\n" + dev.local.focuslauncher.data.usage.UsageRepository.format(stUsage?.totalMs ?: 0)
+                        },
+                        style = AppType.sectionLabel,
+                        color = if (stHasPerm == false) colors.textSecondary else colors.textMain,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     )
                 }
-            } else {
-                val widgetId = dev.local.focuslauncher.widget.rememberWidgetId()
-                if (widgetId > 0) {
-                    val hostView = remember(widgetId) {
-                        dev.local.focuslauncher.widget.WidgetHostManager.createView(context2, widgetId)
-                    }
-                    if (hostView != null) {
-                        androidx.compose.ui.viewinterop.AndroidView(
-                            factory = { hostView },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.Center),
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            // Clock + date: full width, always ONE line each (never wraps)
+            Text(
+                timeText,
+                style = AppType.clock.copy(fontFeatureSettings = "tnum"),
+                color = colors.textMain,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                dateText,
+                style = AppType.date,
+                color = colors.textSecondary,
+                maxLines = 1,
+                softWrap = false,
+            )
+
+            Spacer(Modifier.height(32.dp))
+
+            // Widget area: during a block it becomes the custom message (docs/ui/L07);
+            // otherwise the hosted widget (Phase 12) or a tap-to-add placeholder
+            val blockActive = dev.local.focuslauncher.blocker.BlockState.isActive
+                .collectAsState().value
+            val blockMessage = dev.local.focuslauncher.blocker.BlockState.message
+                .collectAsState().value
+            Box(Modifier.weight(1f)) {
+                val context2 = LocalContext.current
+                if (blockActive) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.align(Alignment.Center),
+                    ) {
+                        Image(
+                            painter = androidx.compose.ui.res.painterResource(dev.local.focuslauncher.R.drawable.ic_lock_outline),
+                            contentDescription = null,
+                            modifier = Modifier.height(24.dp),
                         )
-                    } else {
+                        Spacer(Modifier.height(16.dp))
                         Text(
-                            "Widget unavailable",
-                            style = AppType.sectionLabel,
-                            color = colors.textFaint,
-                            modifier = Modifier.align(Alignment.Center),
+                            blockMessage,
+                            style = AppType.blockMessage,
+                            color = colors.textMain,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                     }
                 } else {
-                    PlaceholderBox(
-                        label = "WIDGET AREA — tap to add a widget",
-                        colors = colors,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.Center)
-                            .height(120.dp)
-                            .clickable {
-                                // Phase 12: system widget picker
-                                val ctx = context2
-                                val id = dev.local.focuslauncher.widget.WidgetHostManager.allocateId(ctx)
-                                val pick = android.content.Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_PICK)
-                                    .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                                (ctx as? android.app.Activity)?.startActivityForResult(pick, 5001)
-                            },
-                    )
+                    val widgetId = dev.local.focuslauncher.widget.rememberWidgetId()
+                    if (widgetId > 0) {
+                        val hostView = remember(widgetId) {
+                            dev.local.focuslauncher.widget.WidgetHostManager.createView(context2, widgetId)
+                        }
+                        if (hostView != null) {
+                            androidx.compose.ui.viewinterop.AndroidView(
+                                factory = { hostView },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .align(Alignment.Center),
+                            )
+                        } else {
+                            Text(
+                                "Widget unavailable",
+                                style = AppType.sectionLabel,
+                                color = colors.textFaint,
+                                modifier = Modifier.align(Alignment.Center),
+                            )
+                        }
+                    } else {
+                        PlaceholderBox(
+                            label = "WIDGET AREA — tap to add a widget",
+                            colors = colors,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.Center)
+                                .height(120.dp)
+                                .clickable {
+                                    // Phase 12: system widget picker
+                                    val ctx = context2
+                                    val id = dev.local.focuslauncher.widget.WidgetHostManager.allocateId(ctx)
+                                    val pick = android.content.Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_PICK)
+                                        .putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+                                    (ctx as? android.app.Activity)?.startActivityForResult(pick, 5001)
+                                },
+                        )
+                    }
+                }
+            }
+
+            // Dock: one rounded panel, exactly 4 greyscale icons, evenly spaced, no labels
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 32.dp)
+                    .background(colors.panel, RoundedCornerShape(colors.dockCorner))
+                    .border(1.dp, colors.hairline, RoundedCornerShape(colors.dockCorner))
+                    .padding(vertical = 16.dp, horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                for (app in dockApps) {
+                    Box(
+                        modifier = Modifier.clickable { onOpenApp(app.packageName) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        GreyscaleIcon(drawable = app.icon, size = 48.dp)
+                    }
                 }
             }
         }
 
-        // Dock: one rounded panel, exactly 4 greyscale icons, evenly spaced, no labels
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 32.dp)
-                .background(colors.panel, RoundedCornerShape(colors.dockCorner))
-                .border(1.dp, colors.hairline, RoundedCornerShape(colors.dockCorner))
-                .padding(vertical = 16.dp, horizontal = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            for (app in dockApps) {
-                Box(
-                    modifier = Modifier.clickable { onOpenApp(app.packageName) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    GreyscaleIcon(drawable = app.icon, size = 48.dp)
-                }
-            }
+        // Pop-up drawn LAST, over the whole home screen (dim + centred panel)
+        if (showBreakdown && st != null) {
+            ScreenTimeBreakdown(st, onDismiss = { showBreakdown = false })
         }
     }
 }

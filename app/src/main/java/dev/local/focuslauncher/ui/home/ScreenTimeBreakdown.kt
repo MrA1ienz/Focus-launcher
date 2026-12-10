@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.local.focuslauncher.data.usage.UsageRepository
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -55,8 +56,9 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(
                 UsageRepository.format(total.totalMs),
-                style = AppType.thinTotal,
-                color = colors.textSecondary,
+                // was Thin + grey and nearly invisible on the raised panel
+                style = AppType.thinTotal.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Light, fontSize = 28.sp),
+                color = colors.textMain,
             )
             Spacer(Modifier.height(16.dp))
 

@@ -4,6 +4,11 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Home screen layout fix (owner request, emulator screenshots)
+- **Asked:** home clock/date broke into one letter per line; screen-time pop-up looked wrong.
+- **Did:** HomeScreen: the ScreenTimeBreakdown pop-up was placed INSIDE the clock row, so it took the row's width and squeezed the clock and date. Now the screen is a Box: the pop-up is drawn last over the whole screen. The screen-time pill has its own row (top right) and the clock/date use the full width with maxLines = 1. ScreenTimeBreakdown: total shown Light 28 sp in the main text colour (was Thin grey, hard to read).
+- **Test:** emulator Pixel 8: clock "HH:mm" on one line, date on one line, tap pill → dimmed pop-up centred over the whole screen, tap to close.
+
 ## 2026-12-10 — Review round 5: blocker switch fixed (owner request)
 - **Did:** the "Block every day" switch condition was inverted; it now turns ON only with a valid window and can always turn OFF (unless a block runs) (E-122). Committed the earlier uncommitted rounds 2-4 work first, as its own commit.
 - **Not done here:** NOT compiled or run (no Android SDK). Run `./gradlew test assembleDebug`, then: blocker OFF, make the window 13 h → the switch is greyed out; make it valid → the switch turns ON and saves; blocker ON with an invalid on-screen window → the switch still turns OFF.
