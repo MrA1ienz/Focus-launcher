@@ -9,7 +9,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,7 +46,9 @@ import dev.local.focuslauncher.ui.settings.SetupScreen
 import dev.local.focuslauncher.ui.settings.SettingsScreen
 import dev.local.focuslauncher.ui.settings.SettingsViewModel
 import dev.local.focuslauncher.ui.settings.ThemeScreen
+import dev.local.focuslauncher.ui.common.tabTransition
 import dev.local.focuslauncher.ui.theme.FocusLauncherTheme
+import dev.local.focuslauncher.ui.theme.LocalReduceMotion
 import dev.local.focuslauncher.ui.theme.launcherColors
 import dev.local.focuslauncher.ui.timer.TimerScreen
 import dev.local.focuslauncher.ui.timer.TimerViewModel
@@ -222,7 +224,12 @@ class MainActivity : ComponentActivity() {
         }
 
         // SPEC §8: Tab 2 / Tab 3 are locked during a block, even if one was open when it began
-        Crossfade(targetState = if (blockActive) 0 else currentTab, label = "tabs") { tab ->
+        val reduceMotion = LocalReduceMotion.current
+        AnimatedContent(
+            targetState = if (blockActive) 0 else currentTab,
+            transitionSpec = { tabTransition(initialState, targetState, reduceMotion) },
+            label = "tabs",
+        ) { tab ->
             when (tab) {
                 1 -> {
                     val searchViewModel: SearchViewModel = viewModel()
