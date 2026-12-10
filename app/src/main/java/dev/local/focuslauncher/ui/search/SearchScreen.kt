@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.R
 import dev.local.focuslauncher.data.apps.AppInfo
+import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
@@ -169,20 +170,30 @@ fun SearchScreen(
     }
 
     // Pop-ups (drawn over the whole tab)
-    pendingApp?.let { app ->
-        TimeLimitPopup(
-            appName = app.label,
-            choices = settings.limitMinutes,
-            onPick = { m ->
-                onArmLimit(app.packageName, m)
-                onOpenApp(app.packageName)
-                pendingApp = null
-            },
-            onDismiss = { pendingApp = null },
-        )
+    // Keep the last pop-up content around while it fades out (the state itself is already null then)
+    var lastPending by remember { mutableStateOf<AppInfo?>(null) }
+    var lastBlocked by remember { mutableStateOf<Pair<AppInfo, Int>?>(null) }
+    if (pendingApp != null) lastPending = pendingApp
+    if (blockedApp != null) lastBlocked = blockedApp
+    AnimatedPopup(visible = pendingApp != null) { rise ->
+        lastPending?.let { app ->
+            TimeLimitPopup(
+                appName = app.label,
+                choices = settings.limitMinutes,
+                onPick = { m ->
+                    onArmLimit(app.packageName, m)
+                    onOpenApp(app.packageName)
+                    pendingApp = null
+                },
+                onDismiss = { pendingApp = null },
+                rise = rise,
+            )
+        }
     }
-    blockedApp?.let { (app, minutes) ->
-        CooldownPopup(appName = app.label, minutesLeft = minutes, onDismiss = { blockedApp = null })
+    AnimatedPopup(visible = blockedApp != null) { rise ->
+        lastBlocked?.let { (app, minutes) ->
+            CooldownPopup(appName = app.label, minutesLeft = minutes, onDismiss = { blockedApp = null }, rise = rise)
+        }
     }
 }
 

@@ -30,7 +30,7 @@ import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @Composable
-fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit) {
+fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, rise: Modifier = Modifier) {
     val colors = launcherColors()
     val labels by viewModel.labels.collectAsState()
     val total by viewModel.usage.collectAsState()
@@ -45,7 +45,7 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
+            modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .background(colors.raised, RoundedCornerShape(24.dp))

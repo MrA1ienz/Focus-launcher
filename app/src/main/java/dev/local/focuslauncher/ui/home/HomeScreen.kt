@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.common.PlaceholderBox
 import dev.local.focuslauncher.ui.theme.AppType
@@ -212,17 +213,18 @@ fun HomeScreen(
         }
 
         // Widget menu (Change / Remove / Cancel); a block hides it at once
-        if (showWidgetMenu && !blockActive) {
+        AnimatedPopup(visible = showWidgetMenu && !blockActive) { rise ->
             WidgetMenu(
                 onChange = { showWidgetMenu = false; onPickWidget() },
                 onRemove = { showWidgetMenu = false; onRemoveWidget() },
                 onCancel = { showWidgetMenu = false },
+                rise = rise,
             )
         }
 
         // Pop-up drawn LAST, over the whole home screen (dim + centred panel)
-        if (showBreakdown && st != null) {
-            ScreenTimeBreakdown(st, onDismiss = { showBreakdown = false })
+        AnimatedPopup(visible = showBreakdown && st != null) { rise ->
+            if (st != null) ScreenTimeBreakdown(st, onDismiss = { showBreakdown = false }, rise = rise)
         }
     }
 }

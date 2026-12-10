@@ -26,9 +26,9 @@ import dev.local.focuslauncher.ui.theme.launcherColors
 
 /** L03: pick one of the three settings times before the app opens. */
 @Composable
-fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, onDismiss: () -> Unit, rise: Modifier = Modifier) {
     val colors = launcherColors()
-    PopDim(onDismiss) {
+    PopDim(onDismiss, rise) {
         Text(appName, style = AppType.screenTitle, color = colors.textMain)
         Spacer(Modifier.height(8.dp))
         Text("How much time do you want to use this?", style = AppType.body, color = colors.textSecondary)
@@ -60,9 +60,9 @@ fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, o
 
 /** L04: the app is cooling down and refuses to open. */
 @Composable
-fun CooldownPopup(appName: String, minutesLeft: Int, onDismiss: () -> Unit) {
+fun CooldownPopup(appName: String, minutesLeft: Int, onDismiss: () -> Unit, rise: Modifier = Modifier) {
     val colors = launcherColors()
-    PopDim(onDismiss) {
+    PopDim(onDismiss, rise) {
         Text(appName, style = AppType.screenTitle, color = colors.textMain)
         Spacer(Modifier.height(8.dp))
         // Wording + bold, never red (docs/UI.md)
@@ -82,7 +82,7 @@ fun CooldownPopup(appName: String, minutesLeft: Int, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun PopDim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+private fun PopDim(onDismiss: () -> Unit, rise: Modifier, content: @Composable () -> Unit) {
     val colors = launcherColors()
     Box(
         Modifier
@@ -92,7 +92,7 @@ private fun PopDim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
+            modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .background(colors.raised, RoundedCornerShape(24.dp))

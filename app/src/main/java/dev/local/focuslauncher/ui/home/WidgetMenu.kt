@@ -21,7 +21,7 @@ import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @Composable
-fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit) {
+fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit, rise: Modifier = Modifier) {
     val colors = launcherColors()
     Box(
         Modifier
@@ -31,7 +31,7 @@ fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit)
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier
+            modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .background(colors.raised, RoundedCornerShape(24.dp))
