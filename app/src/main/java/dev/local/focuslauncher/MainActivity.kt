@@ -1,6 +1,6 @@
 // MainActivity.kt - the single Activity (HOME launcher).
 // Tab 1 home / Tab 2 search (swipe up) / Tab 3 timer (swipe left); left-to-right opens Camera.
-// Long-press on an empty part of Tab 1 opens Settings. Back / Home always return to Tab 1.
+// Long-press on an empty part of Tab 1 (or the gear on Tab 2) opens Settings. Back / Home always return to Tab 1.
 
 package dev.local.focuslauncher
 
@@ -231,6 +231,8 @@ class MainActivity : ComponentActivity() {
                         onArmLimit = { pkg, minutes ->
                             if (AppLauncher.isLaunchable(context, pkg)) LimitController.arm(context, pkg, minutes)
                         },
+                        // same Settings as the Tab 1 long-press; never during a block
+                        onOpenSettings = { if (!BlockState.isActive.value) settingsRoute = "root" },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

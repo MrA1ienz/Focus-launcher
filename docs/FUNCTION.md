@@ -34,6 +34,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## Kotlin source — root
 
 ### MainActivity.kt
+**Change 1:** Tab 2 gets `onOpenSettings = { if (!BlockState.isActive.value) settingsRoute = "root" }` — the same Settings as the Tab 1 long-press, refused during a block (and the tab/route are also reset when a block starts, so it cannot stay open).
 **Round 4:** `onNewIntent(Intent)` non-null; `onStop()` returns to Tab 1 when leaving the launcher (not on rotation, and not for system screens flagged by `expectSystemReturn`). **Round 3:** HOME press handled in onNewIntent (not onResume); tab and settings page saved across rotation; block start resets tab and settings page. **Re-review 2:** tabs forced to Tab 1 during a block; long-press settings ignored during a block; limit armed only for launchable apps; dock allowlist computed off the main thread; widget picker → configure step (5002) when the widget needs it.
 - **Does:** the single HOME activity: tab state (0 home / 1 search / 2 timer), swipe gestures decided in `onDragEnd` from the accumulated drag (80 dp threshold or fast fling; up=search, R-to-L=timer, L-to-R=camera), long-press on Tab 1 opens settings, theme from DataStore, notification permission request, widget host lifecycle + picker result (Phase 12). Sets `Blocker.allowedDockApps` from the shared `DockApps.effective` (review fix 3).
 - **Watch out:** `onResume` resets to Tab 1 and closes settings; during a block the settings route and tabs 2/3 are locked (reads `BlockState.isActive`).
@@ -68,8 +69,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/search/
 
 ### SearchScreen.kt Dock check uses `DockApps.effective` (Tab 1 apps never get the pop-up, also before the dock is configured).
-- **Does:** Tab 2: auto-focus search box, live filtering, 4-per-row tile grid, first result highlighted (Enter opens it); pop-up flow for the usage limit (TimeLimitPopup / CooldownPopup).
-- **Last changed:** Phase 8.2
+- **Does:** Tab 2: auto-focus search box, live filtering, 4-per-row tile grid, first result highlighted (Enter opens it); pop-up flow for the usage limit (TimeLimitPopup / CooldownPopup). The search field shares its row with a 48 dp settings gear at the right end (`ic_settings_outline`, textSecondary grey, content description "Settings"); the tap hides the keyboard and calls the `onOpenSettings` parameter.
+- **Last changed:** Change 1 (Settings gear on Tab 2)
 
 ### SearchViewModel.kt App loading runs on Dispatchers.Default.
 - **Does:** app list (hidden apps removed), query filtering, `cooldownLeft()` check off the main thread.
@@ -187,6 +188,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### res/xml/accessibility_service_config.xml — window-state events only (trap T8).
 ### res/xml/device_admin.xml — Phase 11 policy: force-lock only.
 ### res/drawable/ic_lock_outline.xml — thin outline lock for the block state.
+### res/drawable/ic_settings_outline.xml — thin outline gear (24 dp, white stroke, tinted in Compose) for the Tab 2 settings button.
 ### res/drawable/ic_launcher_{background,foreground}.xml + mipmap-anydpi-v26/*.xml — monochrome adaptive icon.
 ### res/values/{strings,themes}.xml — app name, accessibility description + black launch theme.
 ### docs/TEST-CHECKLIST.md — the combined owner test checklist (escape hatch first, then One UI 5.1 setup, then every phase).

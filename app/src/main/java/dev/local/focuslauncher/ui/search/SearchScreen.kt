@@ -1,5 +1,6 @@
 // SearchScreen.kt - Tab 2: search box (keyboard opens automatically), live filtering,
 // 4-per-row tile grid of greyscale icons; first result highlighted, Enter opens it (docs/ui/L02).
+// A small settings gear sits at the right end of the search-field row (opens the same Settings as Tab 1's long-press).
 
 package dev.local.focuslauncher.ui.search
 
@@ -7,12 +8,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -20,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,9 +39,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.R
 import dev.local.focuslauncher.data.apps.AppInfo
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.theme.AppType
@@ -49,10 +57,12 @@ fun SearchScreen(
     settings: dev.local.focuslauncher.data.settings.Settings,
     onOpenApp: (String) -> Unit,
     onArmLimit: (String, Int) -> Unit,
+    onOpenSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = launcherColors()
     val context = LocalContext.current
+    val keyboard = LocalSoftwareKeyboardController.current
     val query by viewModel.query.collectAsState()
     val results by viewModel.results.collectAsState()
     val focusRequester = remember { FocusRequester() }
@@ -89,32 +99,54 @@ fun SearchScreen(
         Text("Search", style = AppType.screenTitle, color = colors.textMain)
         Spacer(Modifier.height(24.dp))
 
-        // Search box: 16dp corners, panel fill, hairline border
-        BasicTextField(
-            value = query,
-            onValueChange = viewModel::setQuery,
-            singleLine = true,
-            textStyle = AppType.body.copy(color = colors.textMain),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(
-                onSearch = {
-                    viewModel.firstResult()?.let { openApp(it) }
+        // Search row: the search box (16dp corners, panel fill, hairline border) fills the row;
+        // the settings gear (48dp touch target) sits at the opposite, right-hand end
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            BasicTextField(
+                value = query,
+                onValueChange = viewModel::setQuery,
+                singleLine = true,
+                textStyle = AppType.body.copy(color = colors.textMain),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        viewModel.firstResult()?.let { openApp(it) }
+                    },
+                ),
+                cursorBrush = SolidColor(colors.textMain),
+                modifier = Modifier
+                    .weight(1f)
+                    .background(colors.panel, RoundedCornerShape(colors.cardCorner))
+                    .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner))
+                    .focusRequester(focusRequester)
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        Text("Search apps", style = AppType.body, color = colors.textFaint)
+                    }
+                    inner()
                 },
-            ),
-            cursorBrush = SolidColor(colors.textMain),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-                .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner))
-                .focusRequester(focusRequester)
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            decorationBox = { inner ->
-                if (query.isEmpty()) {
-                    Text("Search apps", style = AppType.body, color = colors.textFaint)
-                }
-                inner()
-            },
-        )
+            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clickable {
+                        keyboard?.hide()
+                        onOpenSettings()
+                    },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_settings_outline),
+                    contentDescription = "Settings",
+                    tint = colors.textSecondary,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
 
         Spacer(Modifier.height(24.dp))
 

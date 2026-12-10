@@ -4,6 +4,13 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-10 — Change 1: Settings gear on Tab 2 (owner request)
+- **Asked:** a small settings gear at the top right of Tab 2, on the search-field row, opposite side; grey like other icons; 48 dp target; description "Settings"; opens the same settings as the Tab 1 long-press (which stays); no block rule needed, but check settings can't open during a block.
+- **Did:** new `res/drawable/ic_settings_outline.xml`; `SearchScreen` search field + gear now share a `Row` (field `weight(1f)`, gear 48 dp, tint `textSecondary`, keyboard hidden on tap); `MainActivity` passes `onOpenSettings` that sets `settingsRoute = "root"` only when `BlockState.isActive` is false. Not a bug fix, so no ERRORS entry.
+- **Block check (by reading the code):** (1) Tab 2 is shown only when `!blockActive` (the displayed tab is forced to 0 during a block); (2) the gear lambda itself refuses during a block; (3) `route = if (BlockState.isActive.value) null else settingsRoute` hides any settings page during a block; (4) `LaunchedEffect(blockActive)` clears tab and route when a block starts.
+- **Not done here:** NOT compiled or run — this sandbox cannot reach the Gradle/Android SDK download hosts, so `./gradlew assembleDebug` and `./gradlew test` could NOT be run. Run both on your laptop before trusting this commit.
+- **Commit:** `Change 1: Settings gear on Tab 2`
+
 ## 2026-12-10 — Home screen layout fix (owner request, emulator screenshots)
 - **Asked:** home clock/date broke into one letter per line; screen-time pop-up looked wrong.
 - **Did:** HomeScreen: the ScreenTimeBreakdown pop-up was placed INSIDE the clock row, so it took the row's width and squeezed the clock and date. Now the screen is a Box: the pop-up is drawn last over the whole screen. The screen-time pill has its own row (top right) and the clock/date use the full width with maxLines = 1. ScreenTimeBreakdown: total shown Light 28 sp in the main text colour (was Thin grey, hard to read).
