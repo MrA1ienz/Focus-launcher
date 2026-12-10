@@ -7,7 +7,6 @@ package dev.local.focuslauncher.ui.timer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +30,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.service.FocusTimer
 import dev.local.focuslauncher.service.FocusTimerService
 import dev.local.focuslauncher.service.TimerMode
@@ -103,10 +103,9 @@ fun TimerScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (m in presets) {
                     Box(
-                        Modifier
+                        Modifier.pressable{ viewModel.select(m) }
                             .background(colors.panel, RoundedCornerShape(50))
                             .border(1.dp, colors.hairline, RoundedCornerShape(50))
-                            .clickable { viewModel.select(m) }
                             .padding(horizontal = 20.dp, vertical = 12.dp),
                     ) {
                         Text(
@@ -161,9 +160,9 @@ private fun PrimaryButton(
 ) {
     Box(
         modifier
+            .pressable(enabled = enabled, onClick = onClick)
             .background(if (enabled) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
             .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
-            .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -176,9 +175,9 @@ private fun PrimaryButton(
 private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
+            .pressable(onClick = onClick)
             .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
             .border(1.dp, colors.textSecondary, RoundedCornerShape(colors.buttonCorner))
-            .clickable(onClick = onClick)
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {

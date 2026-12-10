@@ -8,7 +8,6 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -99,9 +99,8 @@ private fun StepCard(
         Text(body, style = AppType.sectionLabel, color = colors.textSecondary)
         Spacer(Modifier.height(12.dp))
         Box(
-            Modifier
+            Modifier.pressable(onClick = onOpen)
                 .background(colors.buttonFill, RoundedCornerShape(14.dp))
-                .clickable(onClick = onOpen)
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {

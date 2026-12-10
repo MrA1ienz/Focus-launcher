@@ -4,7 +4,6 @@ package dev.local.focuslauncher.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -43,8 +43,7 @@ fun PresetsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                             },
                         )
                         Box(
-                            Modifier
-                                .clickable {
+                            Modifier.pressable{
                                     vm.setTimerPresets(settings.timerPresets - m)
                                 }
                                 .padding(16.dp),
@@ -55,11 +54,10 @@ fun PresetsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             // Add preset (max 6)
             if (settings.timerPresets.size < 6) {
                 Box(
-                    Modifier
+                    Modifier.pressable{ vm.setTimerPresets(settings.timerPresets + 30) }
                         .fillMaxWidth()
                         .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
                         .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
-                        .clickable { vm.setTimerPresets(settings.timerPresets + 30) }
                         .padding(16.dp),
                 ) {
                     Text("Add preset", style = AppType.body, color = colors.textMain, modifier = Modifier.align(Alignment.Center))

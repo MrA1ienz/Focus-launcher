@@ -4,7 +4,6 @@ package dev.local.focuslauncher.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -47,8 +47,7 @@ fun SettingsScaffold(
         Spacer(Modifier.height(64.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier
-                    .clickable(onClick = onBack)
+                Modifier.pressable(onClick = onBack)
                     .padding(end = 16.dp),
             ) { BackGlyph(colors) }
             Text(title, style = AppType.screenTitle, color = colors.textMain, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -64,9 +63,8 @@ fun MenuRow(label: String, value: String? = null, onClick: () -> Unit) {
     val colors = launcherColors()
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = Modifier.pressable(onClick = onClick)
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         Text(label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
@@ -102,8 +100,7 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: Stri
     val colors = launcherColors()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier
-                .clickable(onClick = onMinus)
+            Modifier.pressable(onClick = onMinus)
                 .padding(12.dp),
         ) { Text("−", style = AppType.body, color = colors.textMain) }
         Text(
@@ -113,8 +110,7 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: Stri
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         Box(
-            Modifier
-                .clickable(onClick = onPlus)
+            Modifier.pressable(onClick = onPlus)
                 .padding(12.dp),
         ) { Text("+", style = AppType.body, color = colors.textMain) }
         Text(" $unit", style = AppType.body, color = colors.textSecondary)

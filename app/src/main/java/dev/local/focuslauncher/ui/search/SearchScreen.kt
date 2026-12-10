@@ -44,6 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.R
 import dev.local.focuslauncher.data.apps.AppInfo
 import dev.local.focuslauncher.ui.common.AnimatedPopup
@@ -133,12 +134,12 @@ fun SearchScreen(
             )
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clickable {
+                modifier = Modifier.pressable{
                         keyboard?.hide()
                         onOpenSettings()
-                    },
+                    }
+                    .size(48.dp)
+                    ,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_settings_outline),
@@ -212,10 +213,10 @@ private fun AppTile(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
+            .pressable(onClick = onClick)
             .fillMaxWidth()
             .padding(vertical = 8.dp)
-            .then(tileModifier)
-            .clickable(onClick = onClick),
+            .then(tileModifier),
     ) {
         Spacer(Modifier.height(12.dp))
         GreyscaleIcon(drawable = app.icon, size = 56.dp)

@@ -11,7 +11,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.receiver.AdminReceiver
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -61,10 +61,7 @@ fun AdminSetupScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     if (!isAdmin.value) {
                         Box(
-                            Modifier
-                                .fillMaxWidth()
-                                .background(colors.buttonFill, RoundedCornerShape(14.dp))
-                                .clickable {
+                            Modifier.pressable{
                                     dev.local.focuslauncher.MainActivity.expectSystemReturn = true
                                     (context as? Activity)?.startActivityForResult(
                                         Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
@@ -76,6 +73,8 @@ fun AdminSetupScreen(onBack: () -> Unit) {
                                         REQUEST_ADMIN,
                                     )
                                 }
+                                .fillMaxWidth()
+                                .background(colors.buttonFill, RoundedCornerShape(14.dp))
                                 .padding(vertical = 14.dp),
                             contentAlignment = Alignment.Center,
                         ) {

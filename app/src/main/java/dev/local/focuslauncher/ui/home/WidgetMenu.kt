@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
+import dev.local.focuslauncher.ui.common.plainClickable
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -26,7 +28,7 @@ fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit,
     Box(
         Modifier
             .fillMaxSize()
-            .clickable(onClick = onCancel)
+            .plainClickable(onClick = onCancel)
             .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
@@ -49,9 +51,8 @@ fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit,
 @Composable
 private fun MenuItem(label: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
     Box(
-        Modifier
+        Modifier.pressable(onClick = onClick)
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
         Text(label, style = AppType.body, color = color)

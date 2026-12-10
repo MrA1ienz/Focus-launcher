@@ -5,7 +5,6 @@ package dev.local.focuslauncher.ui.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.blocker.BlockState
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -130,14 +130,13 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
 
             // Save message only through the button so typing is not saved on each key
             Box(
-                Modifier
-                    .fillMaxWidth()
-                    .background(if (valid) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
-                    .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
-                    .clickable(enabled = valid) {
+                Modifier.pressable(enabled = valid){
                         // review fix 4: save first, then schedule (no race with DataStore)
                         vm.saveBlockerAndSchedule(enabled, start, end, message)
                     }
+                    .fillMaxWidth()
+                    .background(if (valid) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
+                    .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
                     .padding(16.dp),
                 contentAlignment = Alignment.Center,
             ) {

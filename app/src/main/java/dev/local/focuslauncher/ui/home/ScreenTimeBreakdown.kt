@@ -5,7 +5,6 @@ package dev.local.focuslauncher.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.local.focuslauncher.ui.common.pressable
+import dev.local.focuslauncher.ui.common.plainClickable
 import dev.local.focuslauncher.data.usage.UsageRepository
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -40,7 +41,7 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
     Box(
         Modifier
             .fillMaxSize()
-            .clickable(onClick = onDismiss)
+            .plainClickable(onClick = onDismiss)
             .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
@@ -66,9 +67,8 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
                 Text("Usage access is not granted yet.", style = AppType.body, color = colors.textMain)
                 Spacer(Modifier.height(16.dp))
                 Box(
-                    Modifier
+                    Modifier.pressable{ viewModel.openUsageAccessSettings() }
                         .background(colors.buttonFill, RoundedCornerShape(14.dp))
-                        .clickable { viewModel.openUsageAccessSettings() }
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                 ) {
                     Text("Open Usage access settings", style = AppType.body, color = colors.buttonText)

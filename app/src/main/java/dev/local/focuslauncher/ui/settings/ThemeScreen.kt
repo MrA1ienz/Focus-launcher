@@ -2,7 +2,6 @@
 
 package dev.local.focuslauncher.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -27,9 +27,8 @@ fun ThemeScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             for ((i, name) in names.withIndex()) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
+                    modifier = Modifier.pressable{ vm.setTheme(i) }
                         .fillMaxWidth()
-                        .clickable { vm.setTheme(i) }
                         .padding(16.dp),
                 ) {
                     Text(name, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))

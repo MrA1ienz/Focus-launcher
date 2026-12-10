@@ -8,7 +8,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.common.PlaceholderBox
@@ -75,20 +75,24 @@ fun HomeScreen(
                 .background(colors.background)
                 .padding(horizontal = 24.dp)
                 // Long-press on an empty part opens Settings (Phase 4.1)
-                .combinedClickable(onClick = {}, onLongClick = onOpenSettings),
+                .combinedClickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                    onLongClick = onOpenSettings,
+                ),
         ) {
             Spacer(Modifier.height(48.dp))
 
             // Screen-time pill on its own row, top right (Phase 6): tap opens the breakdown
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 Box(
-                    modifier = Modifier
-                        .background(colors.panel, RoundedCornerShape(16.dp))
-                        .border(1.dp, colors.hairline, RoundedCornerShape(16.dp))
-                        .clickable {
+                    modifier = Modifier.pressable{
                             st?.refresh()
                             showBreakdown = true
                         }
+                        .background(colors.panel, RoundedCornerShape(16.dp))
+                        .border(1.dp, colors.hairline, RoundedCornerShape(16.dp))
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                 ) {
                     Text(
@@ -181,11 +185,11 @@ fun HomeScreen(
                         PlaceholderBox(
                             label = "WIDGET AREA — tap to add a widget",
                             colors = colors,
-                            modifier = Modifier
+                            modifier = Modifier.pressable{ onPickWidget() }
                                 .fillMaxWidth()
                                 .align(Alignment.Center)
                                 .height(120.dp)
-                                .clickable { onPickWidget() },
+                                ,
                         )
                     }
                 }
@@ -203,7 +207,7 @@ fun HomeScreen(
             ) {
                 for (app in dockApps) {
                     Box(
-                        modifier = Modifier.clickable { onOpenApp(app.packageName) },
+                        modifier = Modifier.pressable{ onOpenApp(app.packageName) },
                         contentAlignment = Alignment.Center,
                     ) {
                         GreyscaleIcon(drawable = app.icon, size = 48.dp)
