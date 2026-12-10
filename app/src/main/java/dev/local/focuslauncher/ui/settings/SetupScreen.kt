@@ -101,7 +101,7 @@ private fun StepCard(
         Box(
             Modifier.pressable(onClick = onOpen)
                 .background(colors.buttonFill, RoundedCornerShape(14.dp))
-                .padding(horizontal = 20.dp, vertical = 10.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("Open", style = AppType.body, color = colors.buttonText)

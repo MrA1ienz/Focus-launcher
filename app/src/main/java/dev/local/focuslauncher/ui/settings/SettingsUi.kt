@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,7 +49,8 @@ fun SettingsScaffold(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.pressable(onClick = onBack)
-                    .padding(end = 16.dp),
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                contentAlignment = Alignment.CenterStart,
             ) { BackGlyph(colors) }
             Text(title, style = AppType.screenTitle, color = colors.textMain, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -101,7 +103,9 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: Stri
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.pressable(onClick = onMinus)
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .padding(12.dp),
+            contentAlignment = Alignment.Center,
         ) { Text("−", style = AppType.body, color = colors.textMain) }
         Text(
             "$value",
@@ -111,7 +115,9 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: Stri
         )
         Box(
             Modifier.pressable(onClick = onPlus)
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .padding(12.dp),
+            contentAlignment = Alignment.Center,
         ) { Text("+", style = AppType.body, color = colors.textMain) }
         Text(" $unit", style = AppType.body, color = colors.textSecondary)
     }

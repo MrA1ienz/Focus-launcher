@@ -51,7 +51,7 @@ fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, o
         }
         Spacer(Modifier.height(12.dp))
         Box(
-            Modifier.pressable(onClick = onDismiss).fillMaxWidth().padding(vertical = 8.dp),
+            Modifier.pressable(onClick = onDismiss).fillMaxWidth().padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("Cancel", style = AppType.body, color = colors.textSecondary)
@@ -74,7 +74,7 @@ fun CooldownPopup(appName: String, minutesLeft: Int, onDismiss: () -> Unit, rise
         )
         Spacer(Modifier.height(16.dp))
         Box(
-            Modifier.pressable(onClick = onDismiss).fillMaxWidth().padding(vertical = 8.dp),
+            Modifier.pressable(onClick = onDismiss).fillMaxWidth().padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("OK", style = AppType.body, color = colors.textMain)
