@@ -70,15 +70,19 @@ The look is one of several named styles, chosen in **Settings → Style** (saved
 - Adding a style = one enum entry + one tokens entry in `Style.kt`; layouts that differ get separate composables chosen by the style, never edits to Classic.
 
 ## Style registry and tokens
-The style registry lives in `ui/theme/Style.kt` (tokens per style). Settings → Style lists the options (Classic, Polished, Minimal). Token table:
+The style registry lives in `ui/theme/Style.kt` (tokens per style). Settings → Style lists the options (Classic, Polished, Minimal, Mono). Token table:
 | Token | Classic/Polished | Minimal | Mono |
 |---|---|---|---|
 | font | Inter | Inter | JetBrains Mono (not bundled; platform Monospace used as stand-in) |
-| corners | dock 24, card 16, button 14, popup 24 | 0 for all (square) | 0 |
-| border width | 1dp | 0 (divider lines only) | 1dp (20% white lines) |
+| corners | dock 24, card 16, button 14, popup 24 | 0 (primary buttons are the 100dp pill) | 0 |
+| border width | 1dp | 0 (divider lines only, #1F1F1F) | 1dp (#333333 lines) |
 | panels | filled (panel colour) | no fill | no fill |
 | lists | icon tiles | text lines | text lines |
-| buttons | filled, corners 14/16 | one full-width 56px pill (token pillButtons=true) | text buttons |
-| timer | ring | thin progress line | progress line |
-| clock/timer digits | 96/64sp Light | same numbers per reference | 88/56sp Light |
+| buttons | filled, corners 14/16 | one white pill per screen, 56dp (`pillButtons`) | `[ start ]` text / inverted primary |
+| timer | ring | thin progress line | `[####----------------]` text bar |
+| clock/timer digits | 96/64sp Light | 96/96sp Light -2sp | 88/88sp mono Light -2sp |
 Values read from reference pictures `refrence/design/minimal/monochrome_minimal_design_system.md`, `refrence/design/mono/monochrome_minimal_design_system.md`.
+
+**Style: Minimal (FocusLauncher)** — pure black themed colours, 12% white `#1F1F1F` 1dp dividers, no fills/borders (`panel`/`raised` = background), clock and timer 96sp Light -2sp, titles 28sp Light, dock/search/pickers are plain 22sp text (no icons/tiles), home pill one plain line (`Screen time 1h 9m`), single 56dp white pill per screen, timer ring replaced by a 2dp progress line, pop-ups open with hairline row dividers, settings rows split by dividers with no card box. Kept from Classic (would need behaviour/content changes): idle timer word `Ready` (mock shows `30:00`), usage-limit pop-up opens on tap (mock shows a separate Open button), timer title `Focus`.
+
+**Style: Mono (FocusLauncher)** — platform monospace everywhere (JetBrains Mono not bundled; no new files/deps), 88sp Light digits -2sp, square, `#333333` 1dp lines, `<-` back, `[*]` search gear, `-- results --` header with `>` on the first result, dock `> Phone` first marked, timer text bar `[####----------------]` (20 cells = elapsed), chips `[ 30 ]`, buttons `[ start ]`/`[ pause ]`/`[ stop ]`, settings dotted leaders (`Theme ........ AMOLED`), switches `[ on ]`/`[ off ]` (same callbacks/lock rules), block screen `[locked]`. 88sp digits can clip at font scale 1.3, like the Classic 96sp clock (never shrunk).

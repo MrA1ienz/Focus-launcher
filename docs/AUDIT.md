@@ -2,6 +2,11 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-11 — FL Mono finished (tag `before-mono` → `after-mono`)
+- **Did:** Mono screens on the Minimal open layout with monospace tokens: timer text bar `[####----------------]`, bracketed preset chips and buttons (`[ start ]`, `[ pause ]`, `[ stop ]` via `buttonLabel()`), `[*]` search gear, `<-` back glyph in shared settings, dotted-leader settings rows, `[ on ]`/`[ off ]` toggles in blocker/limit/hidden-apps (identical enabled rules and callbacks — blocker still cannot turn off mid-block), `[locked]` on the block screen, `>` first-item markers (dock, search results, usage-limit first choice).
+- **Verified:** `./gradlew assembleDebug test` green per commit. No screenshots (E-STYLE-03). 88sp digits may clip at font scale 1.3 (same as Classic clock; never shrunk).
+- **Undo:** `git reset --hard before-mono`
+
 ## 2026-12-11 — FL Minimal finished (tags `before-minimal-finish` → `after-minimal` updated to this commit)
 - **Was missing/wrong:** search results were still icon tiles; dock still icons; timer buttons square (buttonCorner token 0) instead of the single white pill; titles still Classic sizes; settings cards/rows had no Minimal divider lines; Mono tokens still Inter (fixed in the Classic commit).
 - **Now:** dock + search results + app pickers are plain text lists (no icons) in Minimal/Mono; timer primary/secondary use the 100dp pill corner + 56dp height in Minimal; pop-up panels open with hairline row dividers; titles come from the style token (28sp Light Minimal / 22sp Mono); settings rows get 1dp `#1F1F1F` dividers, cards have no fill/border.
