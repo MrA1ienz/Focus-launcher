@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.receiver.AdminReceiver
+import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -74,8 +75,8 @@ fun AdminSetupScreen(onBack: () -> Unit) {
                                     )
                                 }
                                 .fillMaxWidth()
-                                .background(colors.buttonFill, RoundedCornerShape(14.dp))
-                                .padding(vertical = 14.dp),
+                                .background(colors.buttonFill, RoundedCornerShape(colors.buttonCorner))
+                                .padding(vertical = pick(14.dp, 16.dp)),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text("Open activation screen", style = AppType.body, color = colors.buttonText)

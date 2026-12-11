@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.plainClickable
 import dev.local.focuslauncher.data.usage.UsageRepository
+import dev.local.focuslauncher.ui.theme.pick
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -50,7 +52,7 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .background(colors.raised, RoundedCornerShape(24.dp))
-                .border(1.dp, colors.hairline, RoundedCornerShape(24.dp))
+                .border(colors.borderWidth, colors.hairline, RoundedCornerShape(24.dp))
                 .padding(24.dp),
         ) {
             Text("Screen time today", style = AppType.screenTitle, color = colors.textMain)
@@ -68,15 +70,15 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
                 Spacer(Modifier.height(16.dp))
                 Box(
                     Modifier.pressable{ viewModel.openUsageAccessSettings() }
-                        .background(colors.buttonFill, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                        .background(colors.buttonFill, RoundedCornerShape(colors.buttonCorner))
+                        .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
                 ) {
                     Text("Open Usage access settings", style = AppType.body, color = colors.buttonText)
                 }
             } else {
                 Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {
                     for ((pkg, ms) in viewModel.breakdown()) {
-                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = pick(6.dp, 8.dp))) {
                             Text(
                                 labels[pkg] ?: pkg.substringAfterLast('.'),
                                 style = AppType.body,

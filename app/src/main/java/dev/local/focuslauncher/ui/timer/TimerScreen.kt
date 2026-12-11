@@ -35,6 +35,7 @@ import dev.local.focuslauncher.service.FocusTimer
 import dev.local.focuslauncher.service.FocusTimerService
 import dev.local.focuslauncher.service.TimerMode
 import dev.local.focuslauncher.service.timerModeOf
+import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.LocalStyle
@@ -106,8 +107,8 @@ fun TimerScreen(
                     Box(
                         Modifier.pressable{ viewModel.select(m) }
                             .background(colors.panel, RoundedCornerShape(50))
-                            .border(1.dp, colors.hairline, RoundedCornerShape(50))
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(50))
+                            .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
                     ) {
                         Text(
                             "$m",
@@ -163,7 +164,7 @@ private fun PrimaryButton(
         modifier
             .pressable(enabled = enabled, onClick = onClick)
             .background(if (enabled) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
-            .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.buttonCorner))
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -178,7 +179,7 @@ private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Mod
         modifier
             .pressable(onClick = onClick)
             .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
-            .border(1.dp, colors.textSecondary, RoundedCornerShape(colors.buttonCorner))
+            .border(colors.borderWidth, colors.textSecondary, RoundedCornerShape(colors.buttonCorner))
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {

@@ -31,6 +31,9 @@ import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.data.apps.AppInfo
 import dev.local.focuslauncher.data.apps.AppRepository
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
+import androidx.compose.foundation.layout.heightIn
+import dev.local.focuslauncher.ui.theme.pick
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -86,8 +89,9 @@ private fun AppSelectRow(
         modifier = Modifier.pressable(onClick = onToggle)
             .fillMaxWidth()
             .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-            .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner))
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner))
+            .heightIn(min = pick(0.dp, 48.dp))
+            .padding(horizontal = 16.dp, vertical = pick(10.dp, 12.dp)),
     ) {
         GreyscaleIcon(app.icon, 48.dp)
         Text(

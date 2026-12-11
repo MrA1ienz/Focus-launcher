@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.LocalReduceMotion
 import dev.local.focuslauncher.ui.theme.Motion
@@ -62,7 +63,7 @@ fun ThinIcon(icon: ImageVector, tint: Color, size: Dp = 24.dp, modifier: Modifie
 
 /** Monochrome panel: panel fill + 1dp hairline border (AMOLED separation rule). */
 fun Modifier.panel(colors: LauncherColors, corner: Dp): Modifier = this
-    .border(1.dp, colors.hairline, RoundedCornerShape(corner))
+    .border(colors.borderWidth, colors.hairline, RoundedCornerShape(corner))
 
 /**
  * THE press effect for the whole app (docs/UI.md section 6): a tap target shrinks to 97% while the

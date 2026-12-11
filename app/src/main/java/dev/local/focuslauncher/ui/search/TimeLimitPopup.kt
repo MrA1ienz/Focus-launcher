@@ -23,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.plainClickable
+import androidx.compose.foundation.layout.heightIn
+import dev.local.focuslauncher.ui.theme.pick
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -41,7 +44,7 @@ fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, o
                     Modifier.pressable{ onPick(m) }
                         .weight(1f)
                         .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
-                        .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+                        .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.buttonCorner))
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -51,7 +54,7 @@ fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, o
         }
         Spacer(Modifier.height(12.dp))
         Box(
-            Modifier.pressable(onClick = onDismiss).fillMaxWidth().padding(vertical = 12.dp),
+            Modifier.pressable(onClick = onDismiss).fillMaxWidth().heightIn(min = pick(0.dp, 48.dp)).padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("Cancel", style = AppType.body, color = colors.textSecondary)
@@ -74,7 +77,7 @@ fun CooldownPopup(appName: String, minutesLeft: Int, onDismiss: () -> Unit, rise
         )
         Spacer(Modifier.height(16.dp))
         Box(
-            Modifier.pressable(onClick = onDismiss).fillMaxWidth().padding(vertical = 12.dp),
+            Modifier.pressable(onClick = onDismiss).fillMaxWidth().heightIn(min = pick(0.dp, 48.dp)).padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("OK", style = AppType.body, color = colors.textMain)
@@ -97,7 +100,7 @@ private fun PopDim(onDismiss: () -> Unit, rise: Modifier, content: @Composable (
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
                 .background(colors.raised, RoundedCornerShape(24.dp))
-                .border(1.dp, colors.hairline, RoundedCornerShape(24.dp))
+                .border(colors.borderWidth, colors.hairline, RoundedCornerShape(24.dp))
                 .clickable(enabled = false) {}
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

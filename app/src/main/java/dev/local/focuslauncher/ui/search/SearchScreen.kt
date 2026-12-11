@@ -49,6 +49,7 @@ import dev.local.focuslauncher.R
 import dev.local.focuslauncher.data.apps.AppInfo
 import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -122,7 +123,7 @@ fun SearchScreen(
                 modifier = Modifier
                     .weight(1f)
                     .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-                    .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner))
+                    .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner))
                     .focusRequester(focusRequester)
                     .padding(horizontal = 16.dp, vertical = 16.dp),
                 decorationBox = { inner ->
@@ -208,7 +209,7 @@ private fun AppTile(
     val tileModifier = if (highlighted) {
         Modifier
             .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-            .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner))
+            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner))
     } else Modifier
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
+import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.Style
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -33,7 +34,7 @@ fun StyleScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                         .fillMaxWidth()
                         .padding(16.dp),
                 ) {
-                    Text(style.label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
+                    Text(style.label, style = pick(AppType.body, AppType.screenTitle), color = colors.textMain, modifier = Modifier.weight(1f))
                     if (current == style) {
                         Text("✓", style = AppType.body, color = colors.textMain)
                     }

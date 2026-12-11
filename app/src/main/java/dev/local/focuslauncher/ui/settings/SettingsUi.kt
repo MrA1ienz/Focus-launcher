@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -84,7 +85,7 @@ fun SettingsCard(content: @Composable () -> Unit) {
         Modifier
             .fillMaxWidth()
             .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-            .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner)),
+            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner)),
     ) { content() }
 }
 

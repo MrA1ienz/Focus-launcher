@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -57,7 +58,7 @@ fun PresetsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     Modifier.pressable{ vm.setTimerPresets(settings.timerPresets + 30) }
                         .fillMaxWidth()
                         .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
-                        .border(1.dp, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+                        .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.buttonCorner))
                         .padding(16.dp),
                 ) {
                     Text("Add preset", style = AppType.body, color = colors.textMain, modifier = Modifier.align(Alignment.Center))

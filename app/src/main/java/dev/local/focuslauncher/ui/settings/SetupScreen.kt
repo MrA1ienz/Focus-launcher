@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
+import dev.local.focuslauncher.ui.theme.pick
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -91,7 +93,7 @@ private fun StepCard(
         Modifier
             .fillMaxWidth()
             .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-            .border(1.dp, colors.hairline, RoundedCornerShape(colors.cardCorner))
+            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner))
             .padding(16.dp),
     ) {
         Text("$number. $title", style = AppType.body, color = colors.textMain)
@@ -100,8 +102,8 @@ private fun StepCard(
         Spacer(Modifier.height(12.dp))
         Box(
             Modifier.pressable(onClick = onOpen)
-                .background(colors.buttonFill, RoundedCornerShape(14.dp))
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .background(colors.buttonFill, RoundedCornerShape(colors.buttonCorner))
+                .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text("Open", style = AppType.body, color = colors.buttonText)

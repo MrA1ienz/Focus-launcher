@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
+import androidx.compose.foundation.layout.heightIn
+import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -92,8 +94,9 @@ fun HomeScreen(
                             showBreakdown = true
                         }
                         .background(colors.panel, RoundedCornerShape(16.dp))
-                        .border(1.dp, colors.hairline, RoundedCornerShape(16.dp))
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .border(colors.borderWidth, colors.hairline, RoundedCornerShape(16.dp))
+                        .heightIn(min = pick(0.dp, 48.dp))
+                        .padding(horizontal = 16.dp, vertical = pick(10.dp, 12.dp)),
                 ) {
                     Text(
                         when {
@@ -191,7 +194,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .padding(bottom = 32.dp)
                     .background(colors.panel, RoundedCornerShape(colors.dockCorner))
-                    .border(1.dp, colors.hairline, RoundedCornerShape(colors.dockCorner))
+                    .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.dockCorner))
                     .padding(vertical = 16.dp, horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
