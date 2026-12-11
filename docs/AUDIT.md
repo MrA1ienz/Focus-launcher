@@ -2,6 +2,9 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-11 — Phase A (FL): review only
+- No emulator (segfault) and no phone: no screen checks. Reviewed BlockWindows, Blocker, LimitController, BlockScheduler, FocusTimer(+Service), SettingsRepository, WidgetPickFlow. Confirmed present: Tab 2 gear, timer Stop button, optional widget + system picker. No real bug found, no code changed. Build + tests green. Undo point: tag `before-supreme`.
+
 ## 2026-12-11 — Checks: contrast, touch targets, font scale (no device)
 - **Contrast (computed from theme hex):** main 16.0-19.3:1, secondary 5.1-7.8:1, button text/fill 16.0-19.3:1 across AMOLED/Dark/Light — pass 4.5:1 in all styles. `textFaint` (2.2-3.1:1) is only disabled/placeholder text; raising it would change Classic, so it stays.
 - **Touch targets:** >=48dp in Polished/Minimal/Mono (pill `heightIn` 48, buttons 48/56 via `styleButtonHeight()`, chips 48, steppers 48, gear/back 48, menu rows 56, toggle text 48). Classic unchanged (its pill/timer buttons already >=48 by padding; tiles are icon+label sized).
