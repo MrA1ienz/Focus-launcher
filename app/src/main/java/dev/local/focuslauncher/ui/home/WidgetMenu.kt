@@ -32,14 +32,14 @@ fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit,
         Modifier
             .fillMaxSize()
             .plainClickable(onClick = onCancel)
-            .stylePanel(colors, shape = RoundedCornerShape(24.dp), fill = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .background(colors.raised)
+                .stylePanel(colors, shape = RoundedCornerShape(LocalStyle.current.popupCorner), fill = colors.raised, outlined = true)
                 .clickable(enabled = false) {}
                 .padding(vertical = 8.dp),
         ) {

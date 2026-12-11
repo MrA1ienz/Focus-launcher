@@ -114,3 +114,6 @@ Rules: do one step at a time, tick it `[x]` only when its "Done when" passes on 
 - Widget: no placeholder when none is placed (area empty); add/change/remove from Settings → Widget using the system picker with the bind step; Change keeps the old widget until the new one is saved; dead ids cleared.
 - Style setting: "Old" (the current look) is the default and only option; registry in `ui/theme/Style.kt` for adding a look later.
 - All three built and JVM-tested (`assembleDebug`, `test`); phone test list is in the owner's reply.
+
+## Styles (owner request, 2026-12-11)
+- Settings → Style: Classic (default, = the look above) / Polished / Minimal / Mono, saved in DataStore, applies instantly, works with AMOLED/Dark/Light. Registry in `ui/theme/Style.kt`. Tags: `before-styles`, `after-classic`, `after-polished`, `after-minimal`, `after-mono` (zips in ~/Downloads). Built and JVM-tested; not phone-tested (emulator does not attach on this host, E-STYLE-01/03).

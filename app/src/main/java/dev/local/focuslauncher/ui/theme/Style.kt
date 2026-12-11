@@ -115,9 +115,10 @@ object Styles {
         // 1dp dividers at 12% white, 28sp Light titles, 22sp app names, one pill main button.
         Style.MINIMAL to StyleTokens(
             font = Inter,
-            clock = inter(FontWeight.Light, 96, TextStyle(letterSpacing = (-2).sp)),
-            timer = inter(FontWeight.Light, 64, TextStyle(letterSpacing = (-1.5).sp)),
-            title = inter(FontWeight.Light, 28), listText = inter(FontWeight.W400, 22),
+            clock = inter(FontWeight.Light, 96, TextStyle(letterSpacing = (-2).sp, lineHeight = 100.sp)),
+            timer = inter(FontWeight.Light, 96, TextStyle(letterSpacing = (-2).sp, lineHeight = 100.sp)),
+            title = inter(FontWeight.Light, 28, TextStyle(lineHeight = 34.sp, letterSpacing = (-0.25).sp)),
+            listText = inter(FontWeight.W400, 22, TextStyle(lineHeight = 28.sp)),
             spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
             dockCorner = 0.dp, cardCorner = 0.dp, buttonCorner = 0.dp, popupCorner = 0.dp,
             borderWidth = 0.dp, panelFilled = false, lineColor = Color(0xFF1F1F1F),
@@ -133,9 +134,10 @@ object Styles {
         // platform monospace font stands in for it.
         Style.MONO to StyleTokens(
             font = FontFamily.Monospace,
-            clock = inter(FontWeight.Light, 88, TextStyle(letterSpacing = (-4).sp)),
-            timer = inter(FontWeight.Light, 56, TextStyle(letterSpacing = (-2).sp)),
-            title = inter(FontWeight.W400, 22), listText = inter(FontWeight.W400, 16),
+            clock = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Light, fontSize = 88.sp, lineHeight = 94.sp, letterSpacing = (-2).sp),
+            timer = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Light, fontSize = 88.sp, lineHeight = 94.sp, letterSpacing = (-2).sp),
+            title = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.W400, fontSize = 22.sp, lineHeight = 28.sp),
+            listText = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.W400, fontSize = 16.sp, lineHeight = 24.sp),
             spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
             dockCorner = 0.dp, cardCorner = 0.dp, buttonCorner = 0.dp, popupCorner = 0.dp,
             borderWidth = 1.dp, panelFilled = false, lineColor = Color(0xFF333333),
@@ -163,3 +165,7 @@ fun <T> pick(classic: T, other: T): T = if (!LocalStyle.current.refined) classic
 /** Button text: `[ save ]` in Mono, the plain label otherwise. */
 @Composable
 fun buttonLabel(text: String): String = if (LocalStyle.current.bracketed) "[ " + text.lowercase() + " ]" else text
+
+/** This text style in the active style's font (Inter in Classic/Polished/Minimal, monospace in Mono). */
+@Composable
+fun TextStyle.styledFont(): TextStyle = copy(fontFamily = LocalStyle.current.font)

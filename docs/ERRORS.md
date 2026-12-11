@@ -2,6 +2,12 @@
 
 Never delete entries. Before fixing any new error, **search this file first**: it may have happened before.
 
+## E-STYLE-03 (2026-12-11): Handoff audit — Classic regressions + Mono tokens in Inter
+- **Error:** at HEAD, Classic (default) differed from `before-styles`: whole-screen rounded borders on Tab 2/Settings, square borderless search field and settings cards, square borderless pop-up panels. FL Mono clock/timer/title/listText still used Inter (`inter()` helper hard-codes Inter).
+- **Cause:** Polished/Minimal commits replaced `.background(...)+.border(...)` with `stylePanel(...)` calls whose Classic branch added borders where none belonged (screen roots) and dropped shape/border where they belonged (field, cards, pop-ups).
+- **Fix:** screen roots back to plain backgrounds; field/cards/pop-up inners restored through `stylePanel` with the token popup corner; open-style border now follows the token width; Mono text styles use `FontFamily.Monospace`.
+- **Avoid next time:** after any shared-helper refactor, diff every screen against `before-styles` in the Classic path before calling it done.
+
 ## E-STYLE-02 (2026-12-11): `Unresolved reference 'Dp'` in Theme.kt
 - **Error:** `:app:compileDebugKotlin` failed after making `LauncherColors` corner radii constructor parameters typed `Dp`.
 - **Cause:** Theme.kt imported `dp` but not `androidx.compose.ui.unit.Dp`.

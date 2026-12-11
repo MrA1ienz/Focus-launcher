@@ -46,14 +46,14 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
         Modifier
             .fillMaxSize()
             .plainClickable(onClick = onDismiss)
-            .stylePanel(colors, shape = RoundedCornerShape(24.dp), fill = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .background(colors.raised)
+                .stylePanel(colors, shape = RoundedCornerShape(LocalStyle.current.popupCorner), fill = colors.raised, outlined = true)
                 .padding(24.dp),
         ) {
             Text("Screen time today", style = AppType.screenTitle, color = colors.textMain)

@@ -33,9 +33,11 @@ fun Modifier.stylePanel(
     if (st.panelFilled) {
         return this.background(fill, shape).border(colors.borderWidth, line, shape)
     }
-    // Open style: no panel fill (a real fill like the scrim or the main button still shows)
-    val base = if (fill != colors.panel) this.background(fill, shape) else this
-    return if (outlined || fill != colors.panel) base.border(1.dp, line, shape) else base
+    // Open style: no panel fill. A border appears only where the style has one
+    // (Minimal has none at all; Mono keeps its 1dp square lines).
+    val panelish = fill == colors.panel || fill == colors.raised
+    val base = if (panelish) this else this.background(fill, shape)
+    return if (st.borderWidth > 0.dp && (outlined || !panelish)) base.border(st.borderWidth, line, shape) else base
 }
 
 /** A bottom hairline under a list row / group; nothing in styles that use borders. */
@@ -44,8 +46,9 @@ fun Modifier.styleRowLine(colors: LauncherColors): Modifier {
     if (LocalStyle.current.dividerStyle != DividerStyle.LINE) return this
     val color = colors.hairline
     return drawBehind {
-        val y = size.height
-        drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+        val stroke = 1.dp.toPx()
+        val y = size.height - stroke / 2
+        drawLine(color, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke)
     }
 }
 

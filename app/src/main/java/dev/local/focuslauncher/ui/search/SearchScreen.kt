@@ -51,6 +51,7 @@ import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
+import dev.local.focuslauncher.ui.theme.styleRowLine
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -96,7 +97,7 @@ fun SearchScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.background)
+            .background(colors.background)
             .padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(64.dp))
@@ -123,7 +124,8 @@ fun SearchScreen(
                 cursorBrush = SolidColor(colors.textMain),
                 modifier = Modifier
                     .weight(1f)
-                    .background(colors.panel)
+                    .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, outlined = true)
+                    .styleRowLine(colors)
                     .focusRequester(focusRequester)
                     .padding(horizontal = 16.dp, vertical = 16.dp),
                 decorationBox = { inner ->

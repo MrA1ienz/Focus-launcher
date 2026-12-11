@@ -44,7 +44,7 @@ fun SettingsScaffold(
     Column(
         Modifier
             .fillMaxSize()
-            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.background)
+            .background(colors.background)
             .padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(64.dp))
@@ -85,7 +85,7 @@ fun SettingsCard(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(colors.panel),
+            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, outlined = true),
     ) { content() }
 }
 

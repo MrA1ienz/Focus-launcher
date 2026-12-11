@@ -2,6 +2,12 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-11 — Handoff verification + Classic regressions fixed (tag `before-minimal-finish`)
+- **Verified (git, not the handoff notes):** FL tags `before-styles`/`after-classic`/`after-polished` exist; `after-minimal` pointed at 25617fd, one commit behind HEAD (timer line). SN tags `before-styles`/`after-classic`/`after-polished` exist (the handoff record claiming SN had no Polished was wrong; corrected). Both trees had stray doc edits, committed as "Before handoff". Both apps: `./gradlew assembleDebug test` green. No device/emulator attaches (`adb devices` empty; Pixel_8 started twice, never reaches adb) — builds + token review only (E-STYLE-03).
+- **Classic was NOT pixel-identical at HEAD.** Restored: Search tab and Settings scaffold drew a rounded border around the whole screen; the search field and settings cards had lost their shape+border; all three pop-ups (screen time, usage limit, widget menu) had lost their rounded raised panel + border. All back via `stylePanel` (Classic values unchanged). SN Classic tokens checked against `before-styles`: identical, no change needed.
+- **Tokens corrected:** FL Minimal timer digits 64sp → 96sp Light (design system: display-clock for clock AND timer); Minimal title/list leading per design system; FL Mono clock/timer/title/list were still Inter (helper forced it) → platform Monospace (JetBrains Mono not bundled; no new files/deps), 88sp Light, letter-spacing -2sp. `stylePanel` open branch now honours the style border width (Minimal: no border at all; before, it drew 1dp).
+- **Undo:** `git reset --hard before-minimal-finish`
+
 ## 2026-12-11 — Handoff record (Phase 3 Minimal, FocusLauncher)
 - **Done (FocusLauncher Minimal):** registry entry `Style.MINIMAL` + tokens (from reference pictures: no cards/fills, 1dp dividers at 12% white, 28sp Light titles, 22sp list text, no icon tiles); `StyleParts.kt` shared panel helper (open styles: no panel fill, hairline border only); HomeScreen pill/dock and timer ring→thin line updated.
 - **Not done (FocusLauncher Minimal):** Home (widget/blocked variants), Search (gear), Screen-time panel, Settings main, App blocker, Usage-limit popup, and any other screens; also Mono for both apps; SimpleNotes Minimal; SimpleNotes Mono.
