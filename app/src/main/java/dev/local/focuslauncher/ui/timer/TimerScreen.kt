@@ -39,7 +39,6 @@ import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.LocalStyle
-import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @Composable
@@ -69,34 +68,57 @@ fun TimerScreen(
         Text("Focus", style = AppType.screenTitle, color = colors.textMain)
         Spacer(Modifier.height(48.dp))
 
-        // Ring: 3dp thin circle, track = hairline, progress = main text colour
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(280.dp)) {
-            Canvas(Modifier.fillMaxSize()) {
-                val stroke = 3.dp.toPx()
-                val inset = stroke / 2 + 2.dp.toPx()
-                drawCircle(
-                    color = colors.hairline, style = Stroke(stroke), center = center,
-                    radius = size.minDimension / 2 - inset,
-                )
-                if (remaining != null && total > 0) {
-                    val progress = (remaining!! / total.toFloat()).coerceIn(0f, 1f)
-                    drawArc(
-                        color = colors.textMain,
-                        startAngle = -90f,
-                        sweepAngle = 360f * progress,
-                        useCenter = false,
-                        style = Stroke(stroke, cap = StrokeCap.Round),
-                        topLeft = Offset(inset, inset),
-                        size = Size(size.minDimension - 2 * inset, size.minDimension - 2 * inset),
+        // Ring (Classic/Polished) or thin progress line (Minimal/Mono)
+        if (LocalStyle.current.timerRing) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(280.dp)) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val stroke = 3.dp.toPx()
+                    val inset = stroke / 2 + 2.dp.toPx()
+                    drawCircle(
+                        color = colors.hairline, style = Stroke(stroke), center = center,
+                        radius = size.minDimension / 2 - inset,
                     )
+                    if (remaining != null && total > 0) {
+                        val progress = (remaining!! / total.toFloat()).coerceIn(0f, 1f)
+                        drawArc(
+                            color = colors.textMain,
+                            startAngle = -90f,
+                            sweepAngle = 360f * progress,
+                            useCenter = false,
+                            style = Stroke(stroke, cap = StrokeCap.Round),
+                            topLeft = Offset(inset, inset),
+                            size = Size(size.minDimension - 2 * inset, size.minDimension - 2 * inset),
+                        )
+                    }
                 }
+                Text(
+                    text = remaining?.let { FocusTimerService.format(it) }
+                        ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
+                    style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
+                    color = colors.textMain,
+                )
             }
-            Text(
-                text = remaining?.let { FocusTimerService.format(it) }
-                    ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
-                style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
-                color = colors.textMain,
-            )
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.fillMaxWidth().height(2.dp).background(colors.hairline)) {
+                    if (remaining != null && total > 0) {
+                        val progress = (remaining!! / total.toFloat()).coerceIn(0f, 1f)
+                        Box(
+                            Modifier.fillMaxWidth(progress).height(2.dp).background(colors.textMain)
+                                .align(Alignment.CenterStart),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(pick(20.dp, 24.dp)))
+                Text(
+                    text = remaining?.let { FocusTimerService.format(it) }
+                        ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
+                    style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
+                    color = colors.textMain,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
 
         Spacer(Modifier.height(48.dp))
@@ -107,7 +129,8 @@ fun TimerScreen(
                 for (m in presets) {
                     Box(
                         Modifier.pressable{ viewModel.select(m) }
-                            .stylePanel(colors, shape = RoundedCornerShape(50), fill = colors.panel, line = colors.hairline)
+                            .background(colors.panel, RoundedCornerShape(50))
+                            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(50))
                             .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
                     ) {
                         Text(
@@ -163,7 +186,8 @@ private fun PrimaryButton(
     Box(
         modifier
             .pressable(enabled = enabled, onClick = onClick)
-            .stylePanel(colors, shape = RoundedCornerShape(colors.buttonCorner), fill = if (enabled) colors.buttonFill else colors.panel, line = colors.hairline)
+            .background(if (enabled) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
+            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.buttonCorner))
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -177,7 +201,8 @@ private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Mod
     Box(
         modifier
             .pressable(onClick = onClick)
-            .stylePanel(colors, shape = RoundedCornerShape(colors.buttonCorner), fill = colors.panel, line = colors.textSecondary)
+            .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
+            .border(colors.borderWidth, colors.textSecondary, RoundedCornerShape(colors.buttonCorner))
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
