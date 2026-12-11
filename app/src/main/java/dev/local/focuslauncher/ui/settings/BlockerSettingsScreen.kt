@@ -156,18 +156,21 @@ private fun TimeRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
     val colors = launcherColors()
     val h = minutes / 60
     val m = minutes % 60
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
-        StepperValue(
-            value = h,
-            unit = "h",
-            onMinus = { onChange(((minutes - 60) + 24 * 60) % (24 * 60)) },
-            onPlus = { onChange((minutes + 60) % (24 * 60)) },
-        )
-        StepperValue(
-            value = m,
-            onMinus = { onChange((minutes - 5 + 24 * 60) % (24 * 60)) },
-            onPlus = { onChange((minutes + 5) % (24 * 60)) },
-        )
+    Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, style = AppType.body, color = colors.textMain)
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StepperValue(
+                value = h,
+                unit = "h",
+                onMinus = { onChange(((minutes - 60) + 24 * 60) % (24 * 60)) },
+                onPlus = { onChange((minutes + 60) % (24 * 60)) },
+            )
+            StepperValue(
+                value = m,
+                onMinus = { onChange((minutes - 5 + 24 * 60) % (24 * 60)) },
+                onPlus = { onChange((minutes + 5) % (24 * 60)) },
+            )
+        }
     }
 }
