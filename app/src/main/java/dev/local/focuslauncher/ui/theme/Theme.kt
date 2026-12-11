@@ -67,10 +67,11 @@ data class LauncherColors(
     val textFaint: Color,
     val buttonFill: Color,
     val buttonText: Color,
-    // Corner radii per docs/UI.md section 4 (8dp grid); overridden by the style registry
+    // Corner radii and border weight come from the style registry (ui/theme/Style.kt)
     val dockCorner: Dp = 24.dp,
     val cardCorner: Dp = 16.dp,
     val buttonCorner: Dp = 14.dp,
+    val borderWidth: Dp = 1.dp,
 )
 
 val AmoledColors = LauncherColors(
@@ -169,6 +170,7 @@ fun FocusLauncherTheme(themeIndex: Int, styleIndex: Int = 0, content: @Composabl
         dockCorner = style.dockCorner,
         cardCorner = style.cardCorner,
         buttonCorner = style.buttonCorner,
+        borderWidth = style.borderWidth,
     )
     val reduceMotion = rememberReduceMotion()
     CompositionLocalProvider(

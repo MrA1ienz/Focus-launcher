@@ -47,6 +47,8 @@ data class StyleTokens(
     val motionEnabled: Boolean,
     val durationMs: Int,
     val easing: CubicBezierEasing,
+    // true = the refined variant of the current look (Polished): same colours, tidy details
+    val refined: Boolean,
 )
 
 enum class ListMode { TILES, CARDS, TEXT }
@@ -63,7 +65,7 @@ object Styles {
         dock: Dp, card: Dp, button: Dp, popup: Dp,
         border: Dp, filled: Boolean, listMode: ListMode,
         iconMode: IconMode, buttonStyle: ButtonStyle, divider: DividerStyle,
-        motion: Boolean,
+        motion: Boolean, refined: Boolean = false,
     ) = StyleTokens(
         font = font,
         clock = TextStyle(fontFamily = font, fontWeight = clockWeight, fontSize = clockSize.sp, letterSpacing = clockTracking.sp),
@@ -77,6 +79,7 @@ object Styles {
         buttonStyle = buttonStyle,
         dividerStyle = divider,
         motionEnabled = motion,
+        refined = refined,
         durationMs = if (motion) 200 else 0,
         easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
     )
@@ -93,6 +96,18 @@ object Styles {
             buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.BORDER,
             motion = true,
         ),
+        // Polished = the Classic look done carefully: same colours, font and layout.
+        // One radius for cards and buttons (16dp), the 24dp side margin inside cards, 48dp targets.
+        Style.POLISHED to tokens(
+            font = Inter,
+            clockWeight = FontWeight.Light, clockSize = 96, clockTracking = -2,
+            timerWeight = FontWeight.Light, timerSize = 64,
+            dock = 24.dp, card = 16.dp, button = 16.dp, popup = 24.dp,
+            border = 1.dp, filled = true,
+            listMode = ListMode.TILES, iconMode = IconMode.GREYSCALE_TILES,
+            buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.BORDER,
+            motion = true, refined = true,
+        ),
     )
 
     fun of(style: Style): StyleTokens = tokens.getValue(style)
@@ -100,3 +115,10 @@ object Styles {
 
 /** The style for a saved index (unknown / missing = Classic, so no one is stranded). */
 fun styleOf(index: Int): Style = Style.entries.getOrElse(index) { Style.CLASSIC }
+
+/**
+ * Value switch for small look differences: [classic] is returned in Classic (so that style
+ * stays pixel-identical), [other] in every other style. Pass the exact old literal as [classic].
+ */
+@Composable
+fun <T> pick(classic: T, other: T): T = if (!LocalStyle.current.refined) classic else other
