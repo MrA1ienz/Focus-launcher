@@ -34,6 +34,7 @@ import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import androidx.compose.foundation.layout.heightIn
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -88,8 +89,7 @@ private fun AppSelectRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.pressable(onClick = onToggle)
             .fillMaxWidth()
-            .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner))
+            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, line = colors.hairline)
             .heightIn(min = pick(0.dp, 48.dp))
             .padding(horizontal = 16.dp, vertical = pick(10.dp, 12.dp)),
     ) {

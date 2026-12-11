@@ -6,6 +6,7 @@ package dev.local.focuslauncher.ui.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +18,8 @@ import androidx.compose.ui.unit.sp
 enum class Style(val label: String) {
     CLASSIC("Classic"),
     POLISHED("Polished"),
+    MINIMAL("Minimal"),
+    MONO("Mono"),
 }
 
 /**
@@ -25,9 +28,12 @@ enum class Style(val label: String) {
  */
 data class StyleTokens(
     val font: FontFamily,
-    // Clock / timer text styles (per docs/UI.md section 3)
+    // Text styles
     val clock: TextStyle,
     val timer: TextStyle,
+    val title: TextStyle,
+    /** App names in a text list (search results, dock names). */
+    val listText: TextStyle,
     // Spacing scale (docs/UI.md: 8dp grid; side padding 24dp)
     val spaceXs: Dp, val spaceSm: Dp, val spaceMd: Dp,
     val spaceLg: Dp, val spaceXl: Dp, val spaceXxl: Dp,
@@ -35,16 +41,24 @@ data class StyleTokens(
     val dockCorner: Dp, val cardCorner: Dp, val buttonCorner: Dp, val popupCorner: Dp,
     // Hairline border weight
     val borderWidth: Dp,
-    // true = panels are filled with the panel colour; false = open, hairline-only panels
+    // true = panels are filled with the panel colour; false = open, lines only
     val panelFilled: Boolean,
-    // How lists present: TILES = icon grid, CARDS = bordered cards, TEXT = plain lines
+    // AMOLED hairline colour used by this style (null = the theme's own hairline)
+    val lineColor: Color?,
+    // How lists present: TILES = icon grid, TEXT = plain lines
     val listMode: ListMode,
-    // How app icons present
+    // How the dock presents
     val iconMode: IconMode,
-    // Buttons: filled pill vs plain text
+    // Buttons: filled block vs plain text
     val buttonStyle: ButtonStyle,
-    // How panels separate: BORDER = hairline border, LINE = divider line only, NONE
+    // How panels separate
     val dividerStyle: DividerStyle,
+    // true = the single main button is a full-width pill
+    val pillButtons: Boolean,
+    // true = the timer shows a ring; false = a thin progress line
+    val timerRing: Boolean,
+    // true = control labels are written like `[ save ]`
+    val bracketed: Boolean,
     // Motion
     val motionEnabled: Boolean,
     val durationMs: Int,
@@ -53,62 +67,83 @@ data class StyleTokens(
     val refined: Boolean,
 )
 
-enum class ListMode { TILES, CARDS, TEXT }
-enum class IconMode { GREYSCALE_TILES, PLAIN_TEXT }
+enum class ListMode { TILES, TEXT }
+enum class IconMode { GREYSCALE, TEXT }
 enum class ButtonStyle { FILLED, PLAIN }
 enum class DividerStyle { BORDER, LINE, NONE }
 
+private val Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+
+private fun inter(weight: FontWeight, size: Int, extra: TextStyle = TextStyle()) =
+    TextStyle(fontFamily = Inter, fontWeight = weight, fontSize = size.sp).merge(extra)
+
 /** Style -> tokens. One entry per style; nothing else changes when a style is added. */
 object Styles {
-    private fun tokens(
-        font: FontFamily,
-        clockWeight: FontWeight, clockSize: Int, clockTracking: Int,
-        timerWeight: FontWeight, timerSize: Int,
-        dock: Dp, card: Dp, button: Dp, popup: Dp,
-        border: Dp, filled: Boolean, listMode: ListMode,
-        iconMode: IconMode, buttonStyle: ButtonStyle, divider: DividerStyle,
-        motion: Boolean, refined: Boolean = false,
-    ) = StyleTokens(
-        font = font,
-        clock = TextStyle(fontFamily = font, fontWeight = clockWeight, fontSize = clockSize.sp, letterSpacing = clockTracking.sp),
-        timer = TextStyle(fontFamily = font, fontWeight = timerWeight, fontSize = timerSize.sp, letterSpacing = (-1.5).sp),
-        spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
-        dockCorner = dock, cardCorner = card, buttonCorner = button, popupCorner = popup,
-        borderWidth = border,
-        panelFilled = filled,
-        listMode = listMode,
-        iconMode = iconMode,
-        buttonStyle = buttonStyle,
-        dividerStyle = divider,
-        motionEnabled = motion,
-        refined = refined,
-        durationMs = if (motion) 200 else 0,
-        easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
-    )
-
     private val tokens = mapOf(
         // Classic = exactly today's look (docs/UI.md), pixel for pixel.
-        Style.CLASSIC to tokens(
+        Style.CLASSIC to StyleTokens(
             font = Inter,
-            clockWeight = FontWeight.Light, clockSize = 96, clockTracking = -2,
-            timerWeight = FontWeight.Light, timerSize = 64,
-            dock = 24.dp, card = 16.dp, button = 14.dp, popup = 24.dp,
-            border = 1.dp, filled = true,
-            listMode = ListMode.TILES, iconMode = IconMode.GREYSCALE_TILES,
-            buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.BORDER,
-            motion = true,
+            clock = inter(FontWeight.Light, 96, TextStyle(letterSpacing = (-2).sp)),
+            timer = inter(FontWeight.Light, 64, TextStyle(letterSpacing = (-1.5).sp)),
+            title = AppType.screenTitle, listText = AppType.body,
+            spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
+            dockCorner = 24.dp, cardCorner = 16.dp, buttonCorner = 14.dp, popupCorner = 24.dp,
+            borderWidth = 1.dp, panelFilled = true, lineColor = null,
+            listMode = ListMode.TILES, iconMode = IconMode.GREYSCALE,
+            buttonStyle = ButtonStyle.FILLED, dividerStyle = DividerStyle.BORDER,
+            pillButtons = false, timerRing = true, bracketed = false,
+            motionEnabled = true, durationMs = 200, easing = Easing,
+            refined = false,
         ),
         // Polished = the Classic look done carefully: same colours, font and layout.
         // One radius for cards and buttons (16dp), the 24dp side margin inside cards, 48dp targets.
-        Style.POLISHED to tokens(
+        Style.POLISHED to StyleTokens(
             font = Inter,
-            clockWeight = FontWeight.Light, clockSize = 96, clockTracking = -2,
-            timerWeight = FontWeight.Light, timerSize = 64,
-            dock = 24.dp, card = 16.dp, button = 16.dp, popup = 24.dp,
-            border = 1.dp, filled = true,
-            listMode = ListMode.TILES, iconMode = IconMode.GREYSCALE_TILES,
-            buttonStyle = ButtonStyle.FILLED, divider = DividerStyle.BORDER,
-            motion = true, refined = true,
+            clock = inter(FontWeight.Light, 96, TextStyle(letterSpacing = (-2).sp)),
+            timer = inter(FontWeight.Light, 64, TextStyle(letterSpacing = (-1.5).sp)),
+            title = AppType.screenTitle, listText = AppType.body,
+            spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
+            dockCorner = 24.dp, cardCorner = 16.dp, buttonCorner = 16.dp, popupCorner = 24.dp,
+            borderWidth = 1.dp, panelFilled = true, lineColor = null,
+            listMode = ListMode.TILES, iconMode = IconMode.GREYSCALE,
+            buttonStyle = ButtonStyle.FILLED, dividerStyle = DividerStyle.BORDER,
+            pillButtons = false, timerRing = true, bracketed = false,
+            motionEnabled = true, durationMs = 200, easing = Easing,
+            refined = true,
+        ),
+        // Minimal = reference/design/minimal: typographic only. No cards, no fills, no borders;
+        // 1dp dividers at 12% white, 28sp Light titles, 22sp app names, one pill main button.
+        Style.MINIMAL to StyleTokens(
+            font = Inter,
+            clock = inter(FontWeight.Light, 96, TextStyle(letterSpacing = (-2).sp)),
+            timer = inter(FontWeight.Light, 64, TextStyle(letterSpacing = (-1.5).sp)),
+            title = inter(FontWeight.Light, 28), listText = inter(FontWeight.W400, 22),
+            spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
+            dockCorner = 0.dp, cardCorner = 0.dp, buttonCorner = 0.dp, popupCorner = 0.dp,
+            borderWidth = 0.dp, panelFilled = false, lineColor = Color(0xFF1F1F1F),
+            listMode = ListMode.TEXT, iconMode = IconMode.TEXT,
+            buttonStyle = ButtonStyle.FILLED, dividerStyle = DividerStyle.LINE,
+            pillButtons = true, timerRing = false, bracketed = false,
+            motionEnabled = true, durationMs = 200, easing = Easing,
+            refined = true,
+        ),
+        // Mono = reference/design/mono: terminal look. Square corners, 1dp lines at 20% white,
+        // monospace text, `[ bracketed ]` controls, `>` marker on the focused item.
+        // JetBrains Mono is not bundled and no new files/libraries were allowed, so the
+        // platform monospace font stands in for it.
+        Style.MONO to StyleTokens(
+            font = FontFamily.Monospace,
+            clock = inter(FontWeight.Light, 88, TextStyle(letterSpacing = (-4).sp)),
+            timer = inter(FontWeight.Light, 56, TextStyle(letterSpacing = (-2).sp)),
+            title = inter(FontWeight.W400, 22), listText = inter(FontWeight.W400, 16),
+            spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
+            dockCorner = 0.dp, cardCorner = 0.dp, buttonCorner = 0.dp, popupCorner = 0.dp,
+            borderWidth = 1.dp, panelFilled = false, lineColor = Color(0xFF333333),
+            listMode = ListMode.TEXT, iconMode = IconMode.TEXT,
+            buttonStyle = ButtonStyle.FILLED, dividerStyle = DividerStyle.LINE,
+            pillButtons = false, timerRing = false, bracketed = true,
+            motionEnabled = true, durationMs = 200, easing = Easing,
+            refined = true,
         ),
     )
 
@@ -124,3 +159,7 @@ fun styleOf(index: Int): Style = Style.entries.getOrElse(index) { Style.CLASSIC 
  */
 @Composable
 fun <T> pick(classic: T, other: T): T = if (!LocalStyle.current.refined) classic else other
+
+/** Button text: `[ save ]` in Mono, the plain label otherwise. */
+@Composable
+fun buttonLabel(text: String): String = if (LocalStyle.current.bracketed) "[ " + text.lowercase() + " ]" else text

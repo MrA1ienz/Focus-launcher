@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -92,8 +93,7 @@ private fun StepCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner))
+            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, line = colors.hairline)
             .padding(16.dp),
     ) {
         Text("$number. $title", style = AppType.body, color = colors.textMain)

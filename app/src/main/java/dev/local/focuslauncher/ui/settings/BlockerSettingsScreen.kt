@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.blocker.BlockState
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.LauncherColors
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -122,8 +124,7 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                         textStyle = AppType.body.copy(color = colors.textMain),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(colors.background, RoundedCornerShape(8.dp))
-                            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(8.dp))
+                            .stylePanel(colors, shape = RoundedCornerShape(8.dp), fill = colors.background, line = colors.hairline)
                             .padding(12.dp),
                     )
                 }
@@ -136,8 +137,7 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                         vm.saveBlockerAndSchedule(enabled, start, end, message)
                     }
                     .fillMaxWidth()
-                    .background(if (valid) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
-                    .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+                    .stylePanel(colors, shape = RoundedCornerShape(colors.buttonCorner), fill = if (valid) colors.buttonFill else colors.panel, line = colors.hairline)
                     .padding(16.dp),
                 contentAlignment = Alignment.Center,
             ) {

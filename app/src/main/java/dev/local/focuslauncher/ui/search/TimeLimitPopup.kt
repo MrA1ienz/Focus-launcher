@@ -26,6 +26,8 @@ import dev.local.focuslauncher.ui.common.plainClickable
 import androidx.compose.foundation.layout.heightIn
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.LauncherColors
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -43,8 +45,7 @@ fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, o
                 Box(
                     Modifier.pressable{ onPick(m) }
                         .weight(1f)
-                        .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
-                        .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+                        .stylePanel(colors, shape = RoundedCornerShape(colors.buttonCorner), fill = colors.panel, line = colors.hairline)
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -92,15 +93,14 @@ private fun PopDim(onDismiss: () -> Unit, rise: Modifier, content: @Composable (
         Modifier
             .fillMaxSize()
             .plainClickable(onClick = onDismiss)
-            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+            .stylePanel(colors, shape = RoundedCornerShape(24.dp), fill = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .background(colors.raised, RoundedCornerShape(24.dp))
-                .border(colors.borderWidth, colors.hairline, RoundedCornerShape(24.dp))
+                .background(colors.raised)
                 .clickable(enabled = false) {}
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

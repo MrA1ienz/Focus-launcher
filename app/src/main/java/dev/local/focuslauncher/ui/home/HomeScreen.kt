@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ import androidx.compose.foundation.layout.heightIn
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -93,8 +95,16 @@ fun HomeScreen(
                             st?.refresh()
                             showBreakdown = true
                         }
-                        .background(colors.panel, RoundedCornerShape(16.dp))
-                        .border(colors.borderWidth, colors.hairline, RoundedCornerShape(16.dp))
+                        // Minimal: typographic-only pill — plain text, no fill, no border
+                        .background(
+                            if (LocalStyle.current.panelFilled) colors.panel else Color.Transparent,
+                            RoundedCornerShape(16.dp),
+                        )
+                        .border(
+                            if (LocalStyle.current.panelFilled) colors.borderWidth else 0.dp,
+                            colors.hairline,
+                            RoundedCornerShape(16.dp),
+                        )
                         .heightIn(min = pick(0.dp, 48.dp))
                         .padding(horizontal = 16.dp, vertical = pick(10.dp, 12.dp)),
                 ) {
@@ -193,8 +203,14 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 32.dp)
-                    .background(colors.panel, RoundedCornerShape(colors.dockCorner))
-                    .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.dockCorner))
+                    // Minimal: open panel — no fill, hairline border only
+                    .stylePanel(
+                        colors,
+                        shape = RoundedCornerShape(LocalStyle.current.dockCorner),
+                        fill = if (LocalStyle.current.panelFilled) colors.panel else colors.background,
+                        line = colors.hairline,
+                        outlined = false,
+                    )
                     .padding(vertical = 16.dp, horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {

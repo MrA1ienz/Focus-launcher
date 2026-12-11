@@ -166,12 +166,17 @@ private fun rememberReduceMotion(): Boolean {
 fun FocusLauncherTheme(themeIndex: Int, styleIndex: Int = 0, content: @Composable () -> Unit) {
     val style = Styles.of(styleOf(styleIndex))
     // Corners come from the style registry; colour values stay per theme (docs/UI.md §2).
-    val colors = themeColors(themeIndex).copy(
+    var colors = themeColors(themeIndex).copy(
         dockCorner = style.dockCorner,
         cardCorner = style.cardCorner,
         buttonCorner = style.buttonCorner,
         borderWidth = style.borderWidth,
     )
+    // Open styles (Minimal, Mono): no filled panels, panels are the background colour.
+    if (!style.panelFilled) colors = colors.copy(panel = colors.background, raised = colors.background)
+    // A style may pick its own AMOLED line colour (Minimal 12% white, Mono 20% white).
+    val line = style.lineColor
+    if (line != null && themeIndex == 0) colors = colors.copy(hairline = line)
     val reduceMotion = rememberReduceMotion()
     CompositionLocalProvider(
         LocalLauncherColors provides colors,

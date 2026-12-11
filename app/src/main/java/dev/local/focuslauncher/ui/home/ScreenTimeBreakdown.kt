@@ -29,6 +29,8 @@ import dev.local.focuslauncher.ui.common.plainClickable
 import dev.local.focuslauncher.data.usage.UsageRepository
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.LauncherColors
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -44,15 +46,14 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
         Modifier
             .fillMaxSize()
             .plainClickable(onClick = onDismiss)
-            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+            .stylePanel(colors, shape = RoundedCornerShape(24.dp), fill = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .background(colors.raised, RoundedCornerShape(24.dp))
-                .border(colors.borderWidth, colors.hairline, RoundedCornerShape(24.dp))
+                .background(colors.raised)
                 .padding(24.dp),
         ) {
             Text("Screen time today", style = AppType.screenTitle, color = colors.textMain)

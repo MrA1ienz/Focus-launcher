@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -43,7 +44,7 @@ fun SettingsScaffold(
     Column(
         Modifier
             .fillMaxSize()
-            .background(colors.background)
+            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.background)
             .padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(64.dp))
@@ -84,8 +85,7 @@ fun SettingsCard(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(colors.panel, RoundedCornerShape(colors.cardCorner))
-            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.cardCorner)),
+            .background(colors.panel),
     ) { content() }
 }
 

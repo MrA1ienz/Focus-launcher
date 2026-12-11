@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.plainClickable
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.LauncherColors
+import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -30,15 +32,14 @@ fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit,
         Modifier
             .fillMaxSize()
             .plainClickable(onClick = onCancel)
-            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+            .stylePanel(colors, shape = RoundedCornerShape(24.dp), fill = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .background(colors.raised, RoundedCornerShape(24.dp))
-                .border(colors.borderWidth, colors.hairline, RoundedCornerShape(24.dp))
+                .background(colors.raised)
                 .clickable(enabled = false) {}
                 .padding(vertical = 8.dp),
         ) {
