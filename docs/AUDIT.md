@@ -2,6 +2,13 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-11 — Checks: contrast, touch targets, font scale (no device)
+- **Contrast (computed from theme hex):** main 16.0-19.3:1, secondary 5.1-7.8:1, button text/fill 16.0-19.3:1 across AMOLED/Dark/Light — pass 4.5:1 in all styles. `textFaint` (2.2-3.1:1) is only disabled/placeholder text; raising it would change Classic, so it stays.
+- **Touch targets:** >=48dp in Polished/Minimal/Mono (pill `heightIn` 48, buttons 48/56 via `styleButtonHeight()`, chips 48, steppers 48, gear/back 48, menu rows 56, toggle text 48). Classic unchanged (its pill/timer buttons already >=48 by padding; tiles are icon+label sized).
+- **Font scale 1.3 (code review only, emulator never attaches):** blocker TimeRow label is already on its own line over the steppers; MenuRow labels wrap by word beside values; list rows are one-line ellipsis by design; clock/timer digits can clip at 1.3 (96sp Classic/Minimal, 88sp Mono) — never shrunk, same as Classic today.
+- **Polished tag:** verified clean — the Classic breaks fixed in 38f576d were introduced by the Minimal commits, not at `after-polished` (diff before-styles..after-polished shows only token-width/radius substitutions, identical in Classic). No cherry-pick needed there. (SN polished/minimal tags did get the 48dp pill fix cherry-picked.)
+- **Undo:** `git reset --hard before-mono`
+
 ## 2026-12-11 — FL Mono finished (tag `before-mono` → `after-mono`)
 - **Did:** Mono screens on the Minimal open layout with monospace tokens: timer text bar `[####----------------]`, bracketed preset chips and buttons (`[ start ]`, `[ pause ]`, `[ stop ]` via `buttonLabel()`), `[*]` search gear, `<-` back glyph in shared settings, dotted-leader settings rows, `[ on ]`/`[ off ]` toggles in blocker/limit/hidden-apps (identical enabled rules and callbacks — blocker still cannot turn off mid-block), `[locked]` on the block screen, `>` first-item markers (dock, search results, usage-limit first choice).
 - **Verified:** `./gradlew assembleDebug test` green per commit. No screenshots (E-STYLE-03). 88sp digits may clip at font scale 1.3 (same as Classic clock; never shrunk).
