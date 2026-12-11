@@ -35,6 +35,7 @@ import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.buttonCorner
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -60,32 +61,21 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Block every day", style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
-                Switch(
+                StyleToggle(
                     checked = enabled,
-                    // SPEC: cannot switch off while a block is running.
-                    // FIX B: turning OFF is always allowed (unless a block runs); turning ON
-                    // needs a valid window (<= 12 h, non-blank message), so an invalid
-                    // on-screen start/end/message is never saved by the switch.
-                    // E-122: while ON (`enabled`) the switch may always go OFF; while OFF it may
-                    // go ON only with a valid window. (It was inverted: `!enabled || valid`.)
+                    // SPEC: cannot switch off while a block is running. Turning ON needs a valid
+                    // window (<= 12 h, non-blank message); turning OFF is always allowed then.
                     enabled = !blockActive && (enabled || valid),
-                    onCheckedChange = toggle@{
-                        // Second guard: an invalid window is never saved, even if the switch
-                        // state and `valid` are briefly out of step.
-                        if (it && !valid) return@toggle
-                        enabled = it
-                        // review fix 4: save first, then schedule (no race with DataStore).
-                        // OFF only flips the switch; ON saves the (validated) on-screen window.
-                        if (it) vm.saveBlockerAndSchedule(true, start, end, message)
-                        else vm.disableBlockerAndSchedule()
+                    onCheckedChange = { target ->
+                        if (target && !valid) {
+                            // invalid on-screen window is never saved by the toggle
+                        } else {
+                            enabled = target
+                            // review fix 4: save first, then schedule (no race with DataStore).
+                            if (target) vm.saveBlockerAndSchedule(true, start, end, message)
+                            else vm.disableBlockerAndSchedule()
+                        }
                     },
-                    colors = SwitchDefaults.colors(
-                        checkedTrackColor = colors.buttonFill,
-                        checkedThumbColor = colors.buttonText,
-                        uncheckedTrackColor = colors.panel,
-                        uncheckedThumbColor = colors.textFaint,
-                        uncheckedBorderColor = colors.hairline,
-                    ),
                 )
             }
             if (blockActive) {
@@ -144,7 +134,7 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "Save",
+                    buttonLabel("Save"),
                     style = AppType.body.styledFont(),
                     color = if (valid) colors.buttonText else colors.textFaint,
                 )

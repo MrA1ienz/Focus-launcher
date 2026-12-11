@@ -66,16 +66,9 @@ fun HiddenAppsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                                 .weight(1f)
                                 .padding(start = if (LocalStyle.current.iconMode == IconMode.TEXT) 0.dp else 16.dp),
                         )
-                        Switch(
+                        StyleToggle(
                             checked = hidden,
                             onCheckedChange = { vm.toggleHidden(app.packageName, it) },
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = colors.buttonFill,
-                                checkedThumbColor = colors.buttonText,
-                                uncheckedTrackColor = colors.panel,
-                                uncheckedThumbColor = colors.textFaint,
-                                uncheckedBorderColor = colors.hairline,
-                            ),
                         )
                     }
                 }

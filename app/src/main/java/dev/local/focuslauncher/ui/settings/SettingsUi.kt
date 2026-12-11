@@ -14,9 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -77,8 +81,27 @@ fun MenuRow(label: String, value: String? = null, onClick: () -> Unit) {
             .styleRowLine(colors)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        Text(label, style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
-        if (value != null) {
+        val dotted = LocalStyle.current.bracketed && value != null
+        Text(
+            label, style = AppType.body.styledFont(), color = colors.textMain,
+            modifier = if (dotted) Modifier else Modifier.weight(1f),
+        )
+        if (dotted) {
+            // Mono settings rows: dotted leader between label and value.
+            Box(
+                Modifier.weight(1f)
+                    .height(24.dp)
+                    .padding(horizontal = 8.dp)
+                    .drawBehind {
+                        var x = 2.dp.toPx()
+                        while (x < size.width) {
+                            drawCircle(colors.textFaint, radius = 1.dp.toPx(), center = Offset(x, size.height / 2))
+                            x += 8.dp.toPx()
+                        }
+                    },
+            )
+            Text(value, style = AppType.body.styledFont(), color = colors.textSecondary)
+        } else if (value != null) {
             Text(value, style = AppType.body.styledFont(), color = colors.textSecondary)
         }
     }
@@ -138,5 +161,38 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: Stri
             contentAlignment = Alignment.Center,
         ) { Text("+", style = AppType.body.styledFont(), color = colors.textMain) }
         Text(" $unit", style = AppType.body.styledFont(), color = colors.textSecondary)
+    }
+}
+
+/** On/off control: a Switch in filled/Minimal styles, `[ on ]` / `[ off ]` text in Mono. Same callback. */
+@Composable
+fun StyleToggle(checked: Boolean, enabled: Boolean = true, onCheckedChange: (Boolean) -> Unit) {
+    val colors = launcherColors()
+    if (LocalStyle.current.bracketed) {
+        Box(
+            Modifier.pressable(enabled = enabled) { onCheckedChange(!checked) }
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (checked) "[ on ]" else "[ off ]",
+                style = AppType.body.styledFont(),
+                color = if (enabled) colors.textMain else colors.textFaint,
+            )
+        }
+    } else {
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = colors.buttonFill,
+                checkedThumbColor = colors.buttonText,
+                uncheckedTrackColor = colors.panel,
+                uncheckedThumbColor = colors.textFaint,
+                uncheckedBorderColor = colors.hairline,
+            ),
+        )
     }
 }

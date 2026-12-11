@@ -31,6 +31,7 @@ import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.buttonCorner
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -108,7 +109,7 @@ private fun StepCard(
                 .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Open", style = AppType.body.styledFont(), color = colors.buttonText)
+            Text(buttonLabel("Open"), style = AppType.body.styledFont(), color = colors.buttonText)
         }
     }
 }

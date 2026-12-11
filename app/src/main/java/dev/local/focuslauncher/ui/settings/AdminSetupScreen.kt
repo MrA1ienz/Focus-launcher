@@ -33,6 +33,7 @@ import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.buttonCorner
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 private const val REQUEST_ADMIN = 4001
@@ -81,7 +82,7 @@ fun AdminSetupScreen(onBack: () -> Unit) {
                                 .padding(vertical = pick(14.dp, 16.dp)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("Open activation screen", style = AppType.body.styledFont(), color = colors.buttonText)
+                            Text(buttonLabel("Open activation screen"), style = AppType.body.styledFont(), color = colors.buttonText)
                         }
                     }
                 }

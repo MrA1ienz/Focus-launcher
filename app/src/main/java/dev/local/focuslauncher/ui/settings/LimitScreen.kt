@@ -30,16 +30,9 @@ fun LimitScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Usage limit", style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
-                Switch(
+                StyleToggle(
                     checked = settings.limitEnabled,
                     onCheckedChange = { vm.setLimitEnabled(it) },
-                    colors = SwitchDefaults.colors(
-                        checkedTrackColor = colors.buttonFill,
-                        checkedThumbColor = colors.buttonText,
-                        uncheckedTrackColor = colors.panel,
-                        uncheckedThumbColor = colors.textFaint,
-                        uncheckedBorderColor = colors.hairline,
-                    ),
                 )
             }
             SectionLabel("POP-UP TIME CHOICES")

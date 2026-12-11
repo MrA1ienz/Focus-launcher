@@ -24,6 +24,7 @@ import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.buttonCorner
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -64,7 +65,7 @@ fun PresetsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                         .stylePanel(colors, shape = RoundedCornerShape(buttonCorner(colors)), fill = colors.panel, line = colors.hairline)
                         .padding(16.dp),
                 ) {
-                    Text("Add preset", style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.align(Alignment.Center))
+                    Text(buttonLabel("Add preset"), style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.align(Alignment.Center))
                 }
             }
         }
