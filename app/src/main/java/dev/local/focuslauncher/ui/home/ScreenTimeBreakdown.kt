@@ -36,6 +36,7 @@ import dev.local.focuslauncher.ui.theme.launcherColors
 import dev.local.focuslauncher.ui.theme.buttonCorner
 import dev.local.focuslauncher.ui.theme.styleRowLine
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 
 @Composable
 fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, rise: Modifier = Modifier) {
@@ -77,7 +78,7 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
                         .background(colors.buttonFill, RoundedCornerShape(buttonCorner(colors)))
                         .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
                 ) {
-                    Text("Open Usage access settings", style = AppType.body.styledFont(), color = colors.buttonText)
+                    Text(buttonLabel("Open Usage access settings"), style = AppType.body.styledFont(), color = colors.buttonText)
                 }
             } else {
                 Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {

@@ -43,6 +43,7 @@ import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 import dev.local.focuslauncher.ui.theme.IconMode
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -113,7 +114,7 @@ fun HomeScreen(
                 ) {
                     Text(
                         if (!LocalStyle.current.panelFilled) {
-                            if (stHasPerm == false) "SET UP"
+                            if (stHasPerm == false) buttonLabel("SET UP")
                             else "Screen time " + dev.local.focuslauncher.data.usage.UsageRepository.format(stUsage?.totalMs ?: 0)
                         } else when {
                             stHasPerm == false -> "SET UP"

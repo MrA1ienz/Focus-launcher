@@ -149,12 +149,16 @@ fun SearchScreen(
                     .size(48.dp)
                     ,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_settings_outline),
-                    contentDescription = "Settings",
-                    tint = colors.textSecondary,
-                    modifier = Modifier.size(24.dp),
-                )
+                if (LocalStyle.current.bracketed) {
+                    Text("[*]", style = AppType.body.styledFont(), color = colors.textSecondary)
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_settings_outline),
+                        contentDescription = "Settings",
+                        tint = colors.textSecondary,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
         }
 

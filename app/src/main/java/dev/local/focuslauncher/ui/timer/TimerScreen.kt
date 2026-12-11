@@ -43,6 +43,7 @@ import dev.local.focuslauncher.ui.theme.launcherColors
 import dev.local.focuslauncher.ui.theme.buttonCorner
 import dev.local.focuslauncher.ui.theme.styleButtonHeight
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 
 @Composable
 fun TimerScreen(
@@ -101,6 +102,30 @@ fun TimerScreen(
                     color = colors.textMain,
                 )
             }
+        } else if (LocalStyle.current.bracketed) {
+            // Mono: digits, then a text progress bar [####----------------] (20 cells, elapsed).
+            val cells = 20
+            val elapsed = if (remaining != null && total > 0) {
+                (1f - (remaining!! / total.toFloat())).coerceIn(0f, 1f)
+            } else 0f
+            val filled = kotlin.math.round(elapsed * cells).toInt().coerceIn(0, cells)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = remaining?.let { FocusTimerService.format(it) }
+                        ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
+                    style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
+                    color = colors.textMain,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = "[" + "#".repeat(filled) + "-".repeat(cells - filled) + "]",
+                    style = AppType.body.styledFont(),
+                    color = colors.textMain,
+                    maxLines = 1,
+                )
+            }
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth().height(2.dp).background(colors.hairline)) {
@@ -137,7 +162,7 @@ fun TimerScreen(
                             .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
                     ) {
                         Text(
-                            "$m",
+                            if (LocalStyle.current.bracketed) "[ $m ]" else "$m",
                             style = AppType.body.styledFont(),
                             color = if (selected == m) colors.textMain else colors.textSecondary,
                         )
@@ -195,7 +220,7 @@ private fun PrimaryButton(
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = AppType.body.styledFont(), color = if (enabled) colors.buttonText else colors.textFaint)
+        Text(buttonLabel(label), style = AppType.body.styledFont(), color = if (enabled) colors.buttonText else colors.textFaint)
     }
 }
 
@@ -211,6 +236,6 @@ private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Mod
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = AppType.body.styledFont(), color = colors.textMain)
+        Text(buttonLabel(label), style = AppType.body.styledFont(), color = colors.textMain)
     }
 }

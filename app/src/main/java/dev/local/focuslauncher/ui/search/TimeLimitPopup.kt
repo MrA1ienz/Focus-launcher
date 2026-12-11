@@ -31,6 +31,7 @@ import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.buttonLabel
 
 /** L03: pick one of the three settings times before the app opens. */
 @Composable
@@ -50,7 +51,7 @@ fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, o
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("$m min", style = AppType.body.styledFont(), color = colors.textMain)
+                    Text(if (LocalStyle.current.bracketed && m == choices.first()) "> $m min" else "$m min", style = AppType.body.styledFont(), color = colors.textMain)
                 }
             }
         }
@@ -59,7 +60,7 @@ fun TimeLimitPopup(appName: String, choices: List<Int>, onPick: (Int) -> Unit, o
             Modifier.pressable(onClick = onDismiss).fillMaxWidth().heightIn(min = pick(0.dp, 48.dp)).padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Cancel", style = AppType.body.styledFont(), color = colors.textSecondary)
+            Text(buttonLabel("Cancel"), style = AppType.body.styledFont(), color = colors.textSecondary)
         }
     }
 }
@@ -82,7 +83,7 @@ fun CooldownPopup(appName: String, minutesLeft: Int, onDismiss: () -> Unit, rise
             Modifier.pressable(onClick = onDismiss).fillMaxWidth().heightIn(min = pick(0.dp, 48.dp)).padding(vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("OK", style = AppType.body.styledFont(), color = colors.textMain)
+            Text(buttonLabel("OK"), style = AppType.body.styledFont(), color = colors.textMain)
         }
     }
 }
