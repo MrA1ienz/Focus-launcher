@@ -2,7 +2,7 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
-## 2026-12-11 — FL Minimal finished (tags `before-minimal-finish` → pending `after-minimal` update)
+## 2026-12-11 — FL Minimal finished (tags `before-minimal-finish` → `after-minimal` updated to this commit)
 - **Was missing/wrong:** search results were still icon tiles; dock still icons; timer buttons square (buttonCorner token 0) instead of the single white pill; titles still Classic sizes; settings cards/rows had no Minimal divider lines; Mono tokens still Inter (fixed in the Classic commit).
 - **Now:** dock + search results + app pickers are plain text lists (no icons) in Minimal/Mono; timer primary/secondary use the 100dp pill corner + 56dp height in Minimal; pop-up panels open with hairline row dividers; titles come from the style token (28sp Light Minimal / 22sp Mono); settings rows get 1dp `#1F1F1F` dividers, cards have no fill/border.
 - **Could not match without changing behaviour/content (kept Classic form):** idle timer shows `Ready` (reference mocks `30:00`); usage-limit pop-up opens on tap of a choice (reference shows a separate Open button = new interaction); timer title stays `Focus`. Listed here per the style rules.
