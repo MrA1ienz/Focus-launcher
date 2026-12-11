@@ -1,5 +1,5 @@
 // HomeScreen.kt - Tab 1: large thin clock + date, screen-time pill, widget area
-// (block message during a block / hosted widget / tap-to-add placeholder), bottom dock
+// (block message during a block / hosted widget / nothing when none is placed), bottom dock
 // with 4 apps (docs/ui/L01, docs/UI.md).
 
 package dev.local.focuslauncher.ui.home
@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
-import dev.local.focuslauncher.ui.common.PlaceholderBox
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -129,7 +128,7 @@ fun HomeScreen(
             Spacer(Modifier.height(32.dp))
 
             // Widget area: during a block it becomes the custom message (docs/ui/L07);
-            // otherwise the hosted widget (Phase 12) or a tap-to-add placeholder
+            // otherwise the hosted widget (Phase 12), or empty when none is placed
             val blockMessage = dev.local.focuslauncher.blocker.BlockState.message
                 .collectAsState().value
             Box(Modifier.weight(1f)) {
@@ -180,16 +179,6 @@ fun HomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.Center),
-                        )
-                    } else {
-                        PlaceholderBox(
-                            label = "WIDGET AREA — tap to add a widget",
-                            colors = colors,
-                            modifier = Modifier.pressable{ onPickWidget() }
-                                .fillMaxWidth()
-                                .align(Alignment.Center)
-                                .height(120.dp)
-                                ,
                         )
                     }
                 }

@@ -22,6 +22,7 @@ object WidgetHostManager {
     const val HOST_ID = 1024
     const val REQUEST_PICK = 5001
     const val REQUEST_CONFIGURE = 5002
+    const val REQUEST_BIND = 5003
     private const val TAG = "FocusLauncher"
 
     private var host: AppWidgetHost? = null
@@ -38,7 +39,7 @@ object WidgetHostManager {
         if (appWidgetId == 0) return null
         val manager = AppWidgetManager.getInstance(context)
         val info: AppWidgetProviderInfo = manager.getAppWidgetInfo(appWidgetId) ?: return null
-        return host(context).createView(context, appWidgetId, info)
+        return runCatching { host(context).createView(context, appWidgetId, info) }.getOrNull()
     }
 
     /** The Activity behind a Compose / wrapped context, or null. */
