@@ -212,3 +212,4 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### res/drawable/ic_launcher_{background,foreground}.xml + mipmap-anydpi-v26/*.xml — monochrome adaptive icon.
 ### res/values/{strings,themes}.xml — app name, accessibility description + black launch theme.
 ### docs/TEST-CHECKLIST.md — the combined owner test checklist (escape hatch first, then One UI 5.1 setup, then every phase).
+### StyleParts.kt — shared look pieces: `stylePanel(colors, shape, fill, line, outlined)` (filled styles keep panel fill + token border width; open styles (Minimal, Mono) show no panel fill), `styleButtonHeight()`, `buttonCorner()`.

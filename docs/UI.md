@@ -68,3 +68,17 @@ The look is one of several named styles, chosen in **Settings → Style** (saved
 - **Polished** = the same colours, font and layout with the details tidied: one 16dp radius for cards and buttons, one 1dp border weight, 24dp side padding in buttons, 48dp minimum height on the screen-time pill and pop-up Cancel.
 - Tokens held per style: font family, clock/timer text styles, spacing scale (4/8/12/16/24/32 dp), corner radii (dock/card/button/popup), border width, panel filled/open, list mode (text | tiles | cards), icon mode, button style, divider style, motion on/off, animation duration/easing.
 - Adding a style = one enum entry + one tokens entry in `Style.kt`; layouts that differ get separate composables chosen by the style, never edits to Classic.
+
+## Style registry and tokens
+The style registry lives in `ui/theme/Style.kt` (tokens per style). Settings → Style lists the options (Classic, Polished, Minimal). Token table:
+| Token | Classic/Polished | Minimal | Mono |
+|---|---|---|---|
+| font | Inter | Inter | JetBrains Mono (not bundled; platform Monospace used as stand-in) |
+| corners | dock 24, card 16, button 14, popup 24 | 0 for all (square) | 0 |
+| border width | 1dp | 0 (divider lines only) | 1dp (20% white lines) |
+| panels | filled (panel colour) | no fill | no fill |
+| lists | icon tiles | text lines | text lines |
+| buttons | filled, corners 14/16 | one full-width 56px pill (token pillButtons=true) | text buttons |
+| timer | ring | thin progress line | progress line |
+| clock/timer digits | 96/64sp Light | same numbers per reference | 88/56sp Light |
+Values read from reference pictures `refrence/design/minimal/monochrome_minimal_design_system.md`, `refrence/design/mono/monochrome_minimal_design_system.md`.

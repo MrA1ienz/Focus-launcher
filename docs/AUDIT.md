@@ -2,6 +2,11 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-11 — Handoff record (Phase 3 Minimal, FocusLauncher)
+- **Done (FocusLauncher Minimal):** registry entry `Style.MINIMAL` + tokens (from reference pictures: no cards/fills, 1dp dividers at 12% white, 28sp Light titles, 22sp list text, no icon tiles); `StyleParts.kt` shared panel helper (open styles: no panel fill, hairline border only); HomeScreen pill/dock and timer ring→thin line updated.
+- **Not done (FocusLauncher Minimal):** Home (widget/blocked variants), Search (gear), Screen-time panel, Settings main, App blocker, Usage-limit popup, and any other screens; also Mono for both apps; SimpleNotes Minimal; SimpleNotes Mono.
+- **Not verified:** pixel identity, font scale 1.3, touch targets 48dp (emulator segfaults on this host; see docs/ERRORS.md).
+
 ## 2026-12-11 — Styles Phase 2: Polished (owner request, tag `before-polished`)
 - **Asked:** a refined version of the current look, not a redesign: same colours/font/layout, consistent spacing and radius, one border weight, 48dp targets, font scale 1.3; added as a new Style option; Classic untouched.
 - **Reference:** the gemini and stitch folders are related monochrome mockups but not a polished copy of the current look (gemini uses small 6dp-radius panels with inside dividers; stitch uses plain list rows with few panels), so the rules in the request were applied by judgement.
