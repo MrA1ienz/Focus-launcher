@@ -20,6 +20,7 @@ enum class Style(val label: String) {
     POLISHED("Polished"),
     MINIMAL("Minimal"),
     MONO("Mono"),
+    SUPREME("Supreme"),
 }
 
 /**
@@ -144,6 +145,24 @@ object Styles {
             listMode = ListMode.TEXT, iconMode = IconMode.TEXT,
             buttonStyle = ButtonStyle.FILLED, dividerStyle = DividerStyle.LINE,
             pillButtons = false, timerRing = false, bracketed = true,
+            motionEnabled = true, durationMs = 200, easing = Easing,
+            refined = true,
+        ),
+        // Supreme = weight contrast: hairline-thin (Thin 100) giant numerals against Medium 500
+        // titles and names. Open layout like Minimal, square filled buttons, one grey rule.
+        // See docs/UI.md "Style: Supreme".
+        Style.SUPREME to StyleTokens(
+            font = Inter,
+            clock = inter(FontWeight.Thin, 96, TextStyle(letterSpacing = (-2).sp, lineHeight = 100.sp)),
+            timer = inter(FontWeight.Thin, 96, TextStyle(letterSpacing = (-2).sp, lineHeight = 100.sp)),
+            title = inter(FontWeight.Medium, 28, TextStyle(lineHeight = 34.sp, letterSpacing = (-0.25).sp)),
+            listText = inter(FontWeight.Medium, 20, TextStyle(lineHeight = 26.sp)),
+            spaceXs = 4.dp, spaceSm = 8.dp, spaceMd = 12.dp, spaceLg = 16.dp, spaceXl = 24.dp, spaceXxl = 32.dp,
+            dockCorner = 0.dp, cardCorner = 0.dp, buttonCorner = 0.dp, popupCorner = 0.dp,
+            borderWidth = 0.dp, panelFilled = false, lineColor = Color(0xFF2E2E2E),
+            listMode = ListMode.TEXT, iconMode = IconMode.TEXT,
+            buttonStyle = ButtonStyle.FILLED, dividerStyle = DividerStyle.LINE,
+            pillButtons = false, timerRing = false, bracketed = false,
             motionEnabled = true, durationMs = 200, easing = Easing,
             refined = true,
         ),

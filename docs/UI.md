@@ -86,3 +86,24 @@ Values read from reference pictures `refrence/design/minimal/monochrome_minimal_
 **Style: Minimal (FocusLauncher)** — pure black themed colours, 12% white `#1F1F1F` 1dp dividers, no fills/borders (`panel`/`raised` = background), clock and timer 96sp Light -2sp, titles 28sp Light, dock/search/pickers are plain 22sp text (no icons/tiles), home pill one plain line (`Screen time 1h 9m`), single 56dp white pill per screen, timer ring replaced by a 2dp progress line, pop-ups open with hairline row dividers, settings rows split by dividers with no card box. Kept from Classic (would need behaviour/content changes): idle timer word `Ready` (mock shows `30:00`), usage-limit pop-up opens on tap (mock shows a separate Open button), timer title `Focus`.
 
 **Style: Mono (FocusLauncher)** — platform monospace everywhere (JetBrains Mono not bundled; no new files/deps), 88sp Light digits -2sp, square, `#333333` 1dp lines, `<-` back, `[*]` search gear, `-- results --` header with `>` on the first result, dock `> Phone` first marked, timer text bar `[####----------------]` (20 cells = elapsed), chips `[ 30 ]`, buttons `[ start ]`/`[ pause ]`/`[ stop ]`, settings dotted leaders (`Theme ........ AMOLED`), switches `[ on ]`/`[ off ]` (same callbacks/lock rules), block screen `[locked]`. 88sp digits can clip at font scale 1.3, like the Classic 96sp clock (never shrunk).
+
+## Style: Supreme
+
+**The idea (one):** weight contrast. The numbers (clock, timer) are hairline-thin (Inter Thin 100) and huge; everything you read or tap (titles, app names, buttons) is Inter Medium (500). Thin against heavy is the whole design: no cards, fills, borders, icons.
+
+**Tokens**
+| Token | Value | Why |
+|---|---|---|
+| font | Inter (Thin/Light/Regular/Medium already bundled) | no new files or dependencies |
+| clock, timer | Thin 100, 96sp, -2sp tracking | the light half; 96sp keeps Thin readable on AMOLED |
+| title | Medium 500, 28sp | heavy half; clear hierarchy without colour |
+| list text (search, dock names) | Medium 500, 20sp | names stay legible and tappable against the thin digits |
+| layout | open (panelFilled=false, TEXT list, text dock, LINE dividers, timer thin line) | same layouts and behaviour as the other open styles |
+| rule colour (AMOLED) | #2E2E2E 1dp | one quiet grey rule; Dark/Light keep theme hairline |
+| corners | 0 dp, square filled buttons (48 dp min height) | square block matches the heavy type |
+| colours | theme colours only (black/white/grey); text contrast unchanged (16-19:1) | |
+| motion | same tokens: 200 ms, one easing, none with system animations off | |
+
+**Reasons:** Minimal is Light + pill, Mono is monospace + brackets. Supreme differs only by weight and shape (Thin vs Medium, square). Settings -> Style lists it as a fifth row; applies instantly via DataStore like the others.
+
+**Not verified on screen:** no emulator or phone (E-STYLE-01); verified by build, tests and token review. Thin 96sp digits and Medium 20sp names still need a look on the phone, esp. at font scale 1.3 (digits can clip, same as Classic/Minimal).

@@ -2,6 +2,9 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-11 — Style Supreme (FL)
+- **Did:** `Style.SUPREME` enum entry + one `Styles` tokens entry (Thin numerals, Medium text, open layout, square buttons). Style picker needs no change (iterates entries). Build + tests green, no screen check. Undo: `git reset --hard before-supreme`.
+
 ## 2026-12-11 — Phase A (FL): review only
 - No emulator (segfault) and no phone: no screen checks. Reviewed BlockWindows, Blocker, LimitController, BlockScheduler, FocusTimer(+Service), SettingsRepository, WidgetPickFlow. Confirmed present: Tab 2 gear, timer Stop button, optional widget + system picker. No real bug found, no code changed. Build + tests green. Undo point: tag `before-supreme`.
 
