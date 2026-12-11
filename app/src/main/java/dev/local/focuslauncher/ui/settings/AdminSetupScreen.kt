@@ -31,6 +31,8 @@ import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.receiver.AdminReceiver
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.buttonCorner
+import dev.local.focuslauncher.ui.theme.styledFont
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 private const val REQUEST_ADMIN = 4001
@@ -49,14 +51,14 @@ fun AdminSetupScreen(onBack: () -> Unit) {
                 "Device admin stops FocusLauncher from being uninstalled. Turn it on only when " +
                         "everything else works - and remember: it can always be switched off in " +
                         "Settings → Security → Device admin apps when no block is running.",
-                style = AppType.sectionLabel,
+                style = AppType.sectionLabel.styledFont(),
                 color = colors.textSecondary,
             )
             SettingsCard {
                 Column(Modifier.padding(16.dp)) {
                     Text(
                         "Status: " + if (isAdmin.value) "Active" else "Not active",
-                        style = AppType.body,
+                        style = AppType.body.styledFont(),
                         color = colors.textMain,
                     )
                     Spacer(Modifier.height(12.dp))
@@ -75,11 +77,11 @@ fun AdminSetupScreen(onBack: () -> Unit) {
                                     )
                                 }
                                 .fillMaxWidth()
-                                .background(colors.buttonFill, RoundedCornerShape(colors.buttonCorner))
+                                .background(colors.buttonFill, RoundedCornerShape(buttonCorner(colors)))
                                 .padding(vertical = pick(14.dp, 16.dp)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("Open activation screen", style = AppType.body, color = colors.buttonText)
+                            Text("Open activation screen", style = AppType.body.styledFont(), color = colors.buttonText)
                         }
                     }
                 }
@@ -87,7 +89,7 @@ fun AdminSetupScreen(onBack: () -> Unit) {
             Text(
                 "To remove later (no block running): Settings → Security → More security " +
                         "settings → Device admin apps → FocusLauncher → Off.",
-                style = AppType.sectionLabel,
+                style = AppType.sectionLabel.styledFont(),
                 color = colors.textFaint,
             )
         }

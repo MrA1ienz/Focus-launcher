@@ -22,6 +22,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.styleRowLine
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
@@ -30,7 +35,7 @@ import dev.local.focuslauncher.ui.theme.launcherColors
 /** Back arrow glyph (thin outline, no icon library). */
 @Composable
 fun BackGlyph(colors: LauncherColors) {
-    Text("←", style = AppType.screenTitle, color = colors.textMain)
+    Text(if (LocalStyle.current.bracketed) "<-" else "←", style = LocalStyle.current.title, color = colors.textMain)
 }
 
 /** Settings sub-screen frame: title row with back button. */
@@ -54,7 +59,7 @@ fun SettingsScaffold(
                     .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
                 contentAlignment = Alignment.CenterStart,
             ) { BackGlyph(colors) }
-            Text(title, style = AppType.screenTitle, color = colors.textMain, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = LocalStyle.current.title, color = colors.textMain, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(24.dp))
         content()
@@ -69,11 +74,12 @@ fun MenuRow(label: String, value: String? = null, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.pressable(onClick = onClick)
             .fillMaxWidth()
+            .styleRowLine(colors)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        Text(label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
+        Text(label, style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
         if (value != null) {
-            Text(value, style = AppType.body, color = colors.textSecondary)
+            Text(value, style = AppType.body.styledFont(), color = colors.textSecondary)
         }
     }
 }
@@ -93,7 +99,18 @@ fun SettingsCard(content: @Composable () -> Unit) {
 @Composable
 fun SectionLabel(text: String) {
     val colors = launcherColors()
-    Text(text.uppercase(), style = AppType.sectionLabel, color = colors.textSecondary)
+    val st = LocalStyle.current
+    val label = when {
+        st.bracketed -> "-- " + text.lowercase().replaceFirstChar { it.uppercase() } + " --"
+        !st.panelFilled -> text.lowercase().replaceFirstChar { it.uppercase() }
+        else -> text.uppercase()
+    }
+    val style = when {
+        st.bracketed -> AppType.sectionLabel.styledFont()
+        !st.panelFilled -> AppType.sectionLabel.copy(fontWeight = FontWeight.W400, letterSpacing = 0.sp, fontSize = 13.sp).styledFont()
+        else -> AppType.sectionLabel
+    }
+    Text(label, style = style, color = colors.textSecondary)
     Spacer(Modifier.height(8.dp))
 }
 
@@ -107,10 +124,10 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: Stri
                 .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .padding(12.dp),
             contentAlignment = Alignment.Center,
-        ) { Text("−", style = AppType.body, color = colors.textMain) }
+        ) { Text("−", style = AppType.body.styledFont(), color = colors.textMain) }
         Text(
             "$value",
-            style = AppType.body,
+            style = AppType.body.styledFont(),
             color = colors.textMain,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
@@ -119,7 +136,7 @@ fun StepperValue(value: Int, onMinus: () -> Unit, onPlus: () -> Unit, unit: Stri
                 .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .padding(12.dp),
             contentAlignment = Alignment.Center,
-        ) { Text("+", style = AppType.body, color = colors.textMain) }
-        Text(" $unit", style = AppType.body, color = colors.textSecondary)
+        ) { Text("+", style = AppType.body.styledFont(), color = colors.textMain) }
+        Text(" $unit", style = AppType.body.styledFont(), color = colors.textSecondary)
     }
 }

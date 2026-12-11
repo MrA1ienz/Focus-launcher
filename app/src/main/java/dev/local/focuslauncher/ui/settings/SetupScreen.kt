@@ -29,6 +29,8 @@ import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
+import dev.local.focuslauncher.ui.theme.buttonCorner
+import dev.local.focuslauncher.ui.theme.styledFont
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -47,7 +49,7 @@ fun SetupScreen(onBack: () -> Unit) {
         ) {
             Text(
                 "Do these once, in order. Android 13, One UI 5.1.",
-                style = AppType.sectionLabel,
+                style = AppType.sectionLabel.styledFont(),
                 color = colors.textSecondary,
             )
 
@@ -93,20 +95,20 @@ private fun StepCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, line = colors.hairline)
+            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, line = colors.hairline, outlined = true)
             .padding(16.dp),
     ) {
-        Text("$number. $title", style = AppType.body, color = colors.textMain)
+        Text("$number. $title", style = AppType.body.styledFont(), color = colors.textMain)
         Spacer(Modifier.height(4.dp))
-        Text(body, style = AppType.sectionLabel, color = colors.textSecondary)
+        Text(body, style = AppType.sectionLabel.styledFont(), color = colors.textSecondary)
         Spacer(Modifier.height(12.dp))
         Box(
             Modifier.pressable(onClick = onOpen)
-                .background(colors.buttonFill, RoundedCornerShape(colors.buttonCorner))
+                .background(colors.buttonFill, RoundedCornerShape(buttonCorner(colors)))
                 .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Open", style = AppType.body, color = colors.buttonText)
+            Text("Open", style = AppType.body.styledFont(), color = colors.buttonText)
         }
     }
 }

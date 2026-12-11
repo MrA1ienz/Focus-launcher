@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.styledFont
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @Composable
@@ -28,7 +29,7 @@ fun LimitScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     SettingsScaffold(title = "Usage limit", onBack = onBack) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Usage limit", style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
+                Text("Usage limit", style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
                 Switch(
                     checked = settings.limitEnabled,
                     onCheckedChange = { vm.setLimitEnabled(it) },
@@ -64,7 +65,7 @@ fun LimitScreen(vm: SettingsViewModel, onBack: () -> Unit) {
 private fun MinutesRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
     val colors = launcherColors()
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
+        Text(label, style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
         StepperValue(
             value = minutes,
             onMinus = { if (minutes > 1) onChange(minutes - 1) },

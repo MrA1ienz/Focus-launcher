@@ -22,6 +22,8 @@ import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.stylePanel
+import dev.local.focuslauncher.ui.theme.buttonCorner
+import dev.local.focuslauncher.ui.theme.styledFont
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -35,7 +37,7 @@ fun PresetsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             SettingsCard {
                 for ((i, m) in settings.timerPresets.withIndex()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text("Preset ${i + 1}", style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
+                        Text("Preset ${i + 1}", style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
                         StepperValue(
                             value = m,
                             onMinus = {
@@ -50,7 +52,7 @@ fun PresetsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                                     vm.setTimerPresets(settings.timerPresets - m)
                                 }
                                 .padding(16.dp),
-                        ) { Text("✕", style = AppType.body, color = colors.textMain) }
+                        ) { Text("✕", style = AppType.body.styledFont(), color = colors.textMain) }
                     }
                 }
             }
@@ -59,10 +61,10 @@ fun PresetsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                 Box(
                     Modifier.pressable{ vm.setTimerPresets(settings.timerPresets + 30) }
                         .fillMaxWidth()
-                        .stylePanel(colors, shape = RoundedCornerShape(colors.buttonCorner), fill = colors.panel, line = colors.hairline)
+                        .stylePanel(colors, shape = RoundedCornerShape(buttonCorner(colors)), fill = colors.panel, line = colors.hairline)
                         .padding(16.dp),
                 ) {
-                    Text("Add preset", style = AppType.body, color = colors.textMain, modifier = Modifier.align(Alignment.Center))
+                    Text("Add preset", style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.align(Alignment.Center))
                 }
             }
         }

@@ -35,6 +35,8 @@ import androidx.compose.foundation.layout.heightIn
 import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
+import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.IconMode
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -51,7 +53,7 @@ fun DockAppsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         Column {
             Text(
                 "Pick exactly 4. Selected: ${selected.size} / 4",
-                style = AppType.sectionLabel,
+                style = AppType.sectionLabel.styledFont(),
                 color = colors.textSecondary,
             )
             Spacer(Modifier.height(16.dp))
@@ -89,19 +91,21 @@ private fun AppSelectRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.pressable(onClick = onToggle)
             .fillMaxWidth()
-            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, line = colors.hairline)
+            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, line = colors.hairline, outlined = true)
             .heightIn(min = pick(0.dp, 48.dp))
             .padding(horizontal = 16.dp, vertical = pick(10.dp, 12.dp)),
     ) {
-        GreyscaleIcon(app.icon, 48.dp)
+        if (LocalStyle.current.iconMode != IconMode.TEXT) {
+            GreyscaleIcon(app.icon, 48.dp)
+        }
         Text(
             app.label,
-            style = AppType.body,
+            style = AppType.body.styledFont(),
             color = colors.textMain,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 16.dp),
+                .padding(start = if (LocalStyle.current.iconMode == IconMode.TEXT) 0.dp else 16.dp),
         )
-        if (checked) Text("✓", style = AppType.body, color = colors.textMain)
+        if (checked) Text("✓", style = AppType.body.styledFont(), color = colors.textMain)
     }
 }

@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.styleRowLine
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 /** 4.3 Theme picker: AMOLED (default) / Dark / Light. */
@@ -29,11 +31,12 @@ fun ThemeScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.pressable{ vm.setTheme(i) }
                         .fillMaxWidth()
+                        .styleRowLine(colors)
                         .padding(16.dp),
                 ) {
-                    Text(name, style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
+                    Text(name, style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
                     if (settings.themeIndex == i) {
-                        Text("✓", style = AppType.body, color = colors.textMain)
+                        Text("✓", style = AppType.body.styledFont(), color = colors.textMain)
                     }
                 }
             }

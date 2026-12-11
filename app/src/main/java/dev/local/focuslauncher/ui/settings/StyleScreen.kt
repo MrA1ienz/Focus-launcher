@@ -17,6 +17,8 @@ import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.Style
 import dev.local.focuslauncher.ui.theme.launcherColors
+import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.styleRowLine
 import dev.local.focuslauncher.ui.theme.styleOf
 
 /** The style picker: one row per [Style] entry, tick on the current one. */
@@ -32,11 +34,12 @@ fun StyleScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.pressable { vm.setStyle(style.ordinal) }
                         .fillMaxWidth()
+                        .styleRowLine(colors)
                         .padding(16.dp),
                 ) {
-                    Text(style.label, style = pick(AppType.body, AppType.screenTitle), color = colors.textMain, modifier = Modifier.weight(1f))
+                    Text(style.label, style = pick(AppType.body, AppType.screenTitle).styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
                     if (current == style) {
-                        Text("✓", style = AppType.body, color = colors.textMain)
+                        Text("✓", style = AppType.body.styledFont(), color = colors.textMain)
                     }
                 }
             }

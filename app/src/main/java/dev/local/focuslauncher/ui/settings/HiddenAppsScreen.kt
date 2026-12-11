@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.data.apps.AppRepository
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.LocalStyle
+import dev.local.focuslauncher.ui.theme.IconMode
+import dev.local.focuslauncher.ui.theme.styledFont
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @Composable
@@ -39,7 +42,7 @@ fun HiddenAppsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         Column {
             Text(
                 "Hidden apps never appear in search.",
-                style = AppType.sectionLabel,
+                style = AppType.sectionLabel.styledFont(),
                 color = colors.textSecondary,
             )
             Spacer(Modifier.height(16.dp))
@@ -52,14 +55,16 @@ fun HiddenAppsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     ) {
-                        GreyscaleIcon(app.icon, 48.dp)
+                        if (LocalStyle.current.iconMode != IconMode.TEXT) {
+                            GreyscaleIcon(app.icon, 48.dp)
+                        }
                         Text(
                             app.label,
-                            style = AppType.body,
+                            style = AppType.body.styledFont(),
                             color = colors.textMain,
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(start = 16.dp),
+                                .padding(start = if (LocalStyle.current.iconMode == IconMode.TEXT) 0.dp else 16.dp),
                         )
                         Switch(
                             checked = hidden,

@@ -33,6 +33,8 @@ import dev.local.focuslauncher.blocker.BlockState
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.stylePanel
+import dev.local.focuslauncher.ui.theme.buttonCorner
+import dev.local.focuslauncher.ui.theme.styledFont
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
 
@@ -57,7 +59,7 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             modifier = Modifier.fillMaxSize(),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Block every day", style = AppType.body, color = colors.textMain, modifier = Modifier.weight(1f))
+                Text("Block every day", style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f))
                 Switch(
                     checked = enabled,
                     // SPEC: cannot switch off while a block is running.
@@ -89,7 +91,7 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             if (blockActive) {
                 Text(
                     "Locked while a block is running.",
-                    style = AppType.sectionLabel,
+                    style = AppType.sectionLabel.styledFont(),
                     color = colors.textSecondary,
                 )
             }
@@ -97,7 +99,7 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             if (!valid && !blockActive) {
                 Text(
                     "Fix the window first",
-                    style = AppType.sectionLabel,
+                    style = AppType.sectionLabel.styledFont(),
                     color = colors.textFaint,
                 )
             }
@@ -110,21 +112,21 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             }
             Text(
                 "Window: ${duration / 60} h ${duration % 60} min (max 12 h)",
-                style = AppType.sectionLabel,
+                style = AppType.sectionLabel.styledFont(),
                 color = if (duration <= 12 * 60) colors.textSecondary else colors.textMain,
             )
 
             SettingsCard {
                 Column(Modifier.padding(16.dp)) {
-                    Text("BLOCK MESSAGE", style = AppType.sectionLabel, color = colors.textSecondary)
+                    Text("BLOCK MESSAGE", style = AppType.sectionLabel.styledFont(), color = colors.textSecondary)
                     Spacer(Modifier.height(8.dp))
                     BasicTextField(
                         value = message,
                         onValueChange = { message = it },
-                        textStyle = AppType.body.copy(color = colors.textMain),
+                        textStyle = AppType.body.styledFont().copy(color = colors.textMain),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .stylePanel(colors, shape = RoundedCornerShape(8.dp), fill = colors.background, line = colors.hairline)
+                            .stylePanel(colors, shape = RoundedCornerShape(if (LocalStyle.current.panelFilled) 8.dp else 0.dp), fill = colors.background, line = colors.hairline, outlined = true)
                             .padding(12.dp),
                     )
                 }
@@ -137,13 +139,13 @@ fun BlockerScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                         vm.saveBlockerAndSchedule(enabled, start, end, message)
                     }
                     .fillMaxWidth()
-                    .stylePanel(colors, shape = RoundedCornerShape(colors.buttonCorner), fill = if (valid) colors.buttonFill else colors.panel, line = colors.hairline)
+                    .stylePanel(colors, shape = RoundedCornerShape(buttonCorner(colors)), fill = if (valid) colors.buttonFill else colors.panel, line = colors.hairline)
                     .padding(16.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     "Save",
-                    style = AppType.body,
+                    style = AppType.body.styledFont(),
                     color = if (valid) colors.buttonText else colors.textFaint,
                 )
             }
@@ -158,7 +160,7 @@ private fun TimeRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
     val h = minutes / 60
     val m = minutes % 60
     Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = AppType.body, color = colors.textMain)
+        Text(label, style = AppType.body.styledFont(), color = colors.textMain)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             StepperValue(

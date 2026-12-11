@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.styledFont
 import dev.local.focuslauncher.ui.theme.launcherColors
 import dev.local.focuslauncher.ui.theme.styleOf
 
@@ -101,7 +102,7 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.height(32.dp))
-            Text("FocusLauncher", style = AppType.sectionLabel, color = colors.textFaint, modifier = Modifier.padding(bottom = 32.dp))
+            Text("FocusLauncher", style = AppType.sectionLabel.styledFont(), color = colors.textFaint, modifier = Modifier.padding(bottom = 32.dp))
         }
     }
 }
