@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 /** Saved order matches the stored style index. CLASSIC is index 0 = the default. */
 enum class Style(val label: String) {
     CLASSIC("Classic"),
+    POLISHED("Polished"),
 }
 
 /**
