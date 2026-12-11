@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLauncher — Screen-Time Panel</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#000000',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E2E2E2',
+        'light-on-primary-container': '#1B1B1B',
+        'light-secondary': '#474747',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEEEEE',
+        'light-on-secondary-container': '#1B1B1B',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1B1B1B',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E8E8E8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F5F5',
+        'light-surface-container': '#EEEEEE',
+        'light-surface-container-high': '#E2E2E2',
+        'light-surface-container-highest': '#D4D4D4',
+        'light-on-surface': '#1B1B1B',
+        'light-on-surface-variant': '#5E5E5E',
+        'light-outline': '#777777',
+        'light-outline-variant': '#D4D4D4',
+        'light-inverse-surface': '#1B1B1B',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-scrim': '#000000',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#1B1B1B',
+        'dark-primary-container': '#303030',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#C6C6C6',
+        'dark-on-secondary': '#1B1B1B',
+        'dark-secondary-container': '#2A2A2A',
+        'dark-on-secondary-container': '#E2E2E2',
+        'dark-background': '#131313',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#131313',
+        'dark-surface-dim': '#0E0E0E',
+        'dark-surface-bright': '#2A2A2A',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1B1B1B',
+        'dark-surface-container': '#1F1F1F',
+        'dark-surface-container-high': '#2A2A2A',
+        'dark-surface-container-highest': '#353535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-on-surface-variant': '#ABABAB',
+        'dark-outline': '#919191',
+        'dark-outline-variant': '#303030',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#1B1B1B',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-clock': ['72px', { lineHeight: '76px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-clock-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="relative min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between px-gutter-lg py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Dimmed Home background -->
+    <div class="flex flex-col justify-between flex-1 opacity-40 pointer-events-none" aria-hidden="true">
+      <div class="flex items-center justify-end">
+        <div class="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface tabular-nums whitespace-nowrap">Screen time 1h 9m</span>
+        </div>
+      </div>
+      <div class="pt-gutter-xl flex flex-col gap-gutter-xs">
+        <p class="font-display text-display-clock text-light-on-surface tabular-nums whitespace-nowrap">17:08</p>
+        <p class="font-body text-body-lg text-light-on-surface-variant whitespace-nowrap">Thu, Dec 10</p>
+      </div>
+      <div class="flex-1"></div>
+      <div class="pt-gutter-md border-t border-light-outline-variant grid grid-cols-4 gap-gutter-sm">
+        <div class="flex flex-col items-center gap-gutter-xs py-gutter-sm">
+          <span class="material-symbols-outlined text-headline-lg text-light-on-surface">call</span>
+          <span class="font-label text-label-md text-light-on-surface">Phone</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs py-gutter-sm">
+          <span class="material-symbols-outlined text-headline-lg text-light-on-surface">chat_bubble_outline</span>
+          <span class="font-label text-label-md text-light-on-surface">Messages</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs py-gutter-sm">
+          <span class="material-symbols-outlined text-headline-lg text-light-on-surface">photo_camera</span>
+          <span class="font-label text-label-md text-light-on-surface">Camera</span>
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs py-gutter-sm">
+          <span class="material-symbols-outlined text-headline-lg text-light-on-surface">description</span>
+          <span class="font-label text-label-md text-light-on-surface">Notes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrim + Screen-time panel -->
+    <div class="fixed inset-0 bg-light-scrim/40 flex items-center justify-center px-gutter-lg z-10">
+      <section role="dialog" aria-modal="true" aria-labelledby="screen-time-title" class="w-full max-w-sm rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-md">
+        <header class="flex items-baseline justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
+          <h1 id="screen-time-title" data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface whitespace-nowrap">Screen time today</h1>
+          <span data-design-text-token="title-lg" class="font-body text-title-lg text-light-on-surface tabular-nums whitespace-nowrap">1h 9m</span>
+        </header>
+
+        <ul class="flex flex-col divide-y divide-light-outline-variant">
+          <li class="flex items-center justify-between py-gutter-sm">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface whitespace-nowrap">Phone</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">6m</span>
+          </li>
+          <li class="flex items-center justify-between py-gutter-sm">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface whitespace-nowrap">Messages</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">1m</span>
+          </li>
+          <li class="flex items-center justify-between py-gutter-sm">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface whitespace-nowrap">Camera</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">&lt;1m</span>
+          </li>
+          <li class="flex items-center justify-between py-gutter-sm">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface whitespace-nowrap">Settings</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">&lt;1m</span>
+          </li>
+          <li class="flex items-center justify-between py-gutter-sm">
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface whitespace-nowrap">YouTube</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums whitespace-nowrap">&lt;1m</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+
+</body></html>

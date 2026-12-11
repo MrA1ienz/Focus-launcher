@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusLauncher — App Blocker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0A0A0A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8E8E8',
+        'light-on-primary-container': '#0A0A0A',
+        'light-secondary': '#5E5E5E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBEBEB',
+        'light-on-secondary-container': '#0A0A0A',
+        'light-background': '#F4F4F4',
+        'light-on-background': '#0A0A0A',
+        'light-surface': '#F4F4F4',
+        'light-surface-dim': '#E8E8E8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFFFFF',
+        'light-surface-container': '#EAEAEA',
+        'light-surface-container-high': '#E2E2E2',
+        'light-surface-container-highest': '#D8D8D8',
+        'light-on-surface': '#0A0A0A',
+        'light-on-surface-variant': '#5E5E5E',
+        'light-outline': '#8A8A8A',
+        'light-outline-variant': '#D4D4D4',
+        'light-inverse-surface': '#0A0A0A',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-scrim': '#0A0A0A',
+        'dark-primary': '#FFFFFF',
+        'dark-on-primary': '#0A0A0A',
+        'dark-primary-container': '#1F1F1F',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#9E9E9E',
+        'dark-on-secondary': '#0A0A0A',
+        'dark-secondary-container': '#242424',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-background': '#0A0A0A',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#0A0A0A',
+        'dark-surface-dim': '#0A0A0A',
+        'dark-surface-bright': '#1A1A1A',
+        'dark-surface-container-lowest': '#0A0A0A',
+        'dark-surface-container-low': '#121212',
+        'dark-surface-container': '#181818',
+        'dark-surface-container-high': '#222222',
+        'dark-surface-container-highest': '#2C2C2C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-variant': '#9E9E9E',
+        'dark-outline': '#757575',
+        'dark-outline-variant': '#2E2E2E',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#0A0A0A',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"IBM Plex Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-clock': ['88px', { lineHeight: '92px', letterSpacing: '-3px', fontWeight: '300' }],
+        'display-clock-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '300' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <main class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between gap-gutter-lg px-gutter-lg py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <header class="flex items-center gap-gutter-md">
+        <button type="button" aria-label="Back" class="w-10 h-10 inline-flex items-center justify-center bg-light-surface-container-low border border-light-outline-variant rounded-md text-light-on-surface shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface whitespace-nowrap">App blocker</h1>
+      </header>
+
+      <!-- Toggle -->
+      <div class="flex items-center justify-between bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-md py-gutter-md">
+        <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface whitespace-nowrap">Block every day</span>
+        <button type="button" role="switch" aria-checked="true" aria-label="Block every day" class="w-11 h-6 bg-light-primary rounded-full p-0.5 flex items-center justify-end shrink-0">
+          <span class="w-5 h-5 bg-light-on-primary rounded-full"></span>
+        </button>
+      </div>
+
+      <!-- Start -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="start-heading">
+        <h2 id="start-heading" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wider whitespace-nowrap">Start</h2>
+        <div class="flex items-center gap-gutter-md">
+          <div role="group" aria-label="Start hour" class="inline-flex items-center gap-gutter-xs">
+            <div class="inline-flex items-center bg-light-surface-container-low border border-light-outline-variant rounded-md">
+              <button type="button" aria-label="Decrease start hour" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">-</button>
+              <span data-design-text-token="title-md" class="px-gutter-sm font-body text-title-md text-light-on-surface tabular-nums">22</span>
+              <button type="button" aria-label="Increase start hour" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">+</button>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap">h</span>
+          </div>
+
+          <div role="group" aria-label="Start minute" class="inline-flex items-center gap-gutter-xs">
+            <div class="inline-flex items-center bg-light-surface-container-low border border-light-outline-variant rounded-md">
+              <button type="button" aria-label="Decrease start minute" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">-</button>
+              <span data-design-text-token="title-md" class="px-gutter-sm font-body text-title-md text-light-on-surface tabular-nums">00</span>
+              <button type="button" aria-label="Increase start minute" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">+</button>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap">min</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- End -->
+      <section class="flex flex-col gap-gutter-sm" aria-labelledby="end-heading">
+        <h2 id="end-heading" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wider whitespace-nowrap">End</h2>
+        <div class="flex items-center gap-gutter-md">
+          <div role="group" aria-label="End hour" class="inline-flex items-center gap-gutter-xs">
+            <div class="inline-flex items-center bg-light-surface-container-low border border-light-outline-variant rounded-md">
+              <button type="button" aria-label="Decrease end hour" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">-</button>
+              <span data-design-text-token="title-md" class="px-gutter-sm font-body text-title-md text-light-on-surface tabular-nums">23</span>
+              <button type="button" aria-label="Increase end hour" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">+</button>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap">h</span>
+          </div>
+
+          <div role="group" aria-label="End minute" class="inline-flex items-center gap-gutter-xs">
+            <div class="inline-flex items-center bg-light-surface-container-low border border-light-outline-variant rounded-md">
+              <button type="button" aria-label="Decrease end minute" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">-</button>
+              <span data-design-text-token="title-md" class="px-gutter-sm font-body text-title-md text-light-on-surface tabular-nums">00</span>
+              <button type="button" aria-label="Increase end minute" class="px-gutter-sm py-gutter-xs font-label text-label-lg text-light-on-surface">+</button>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap">min</span>
+          </div>
+        </div>
+      </section>
+
+      <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">Window: 1 h 0 min (max 12 h)</p>
+
+      <!-- Block message -->
+      <label class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wider">Block message</span>
+        <input type="text" value="Time to focus." class="w-full bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm min-h-[48px] font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-0">
+      </label>
+    </div>
+
+    <footer>
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-light-primary text-light-on-primary rounded-md px-gutter-lg min-h-[52px] font-body text-title-md whitespace-nowrap">
+        <span data-design-text-token="title-md">Save</span>
+      </button>
+    </footer>
+  </main>
+
+
+</body></html>
