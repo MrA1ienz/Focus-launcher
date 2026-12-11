@@ -17,6 +17,7 @@ private val Context.dataStore by preferencesDataStore(name = "focus_settings")
 
 data class Settings(
     val themeIndex: Int = 0,                       // 0 AMOLED / 1 Dark / 2 Light
+    val styleIndex: Int = 0,                       // 0 = Old (only style for now)
     val dockApps: List<String> = emptyList(),      // exactly 4 package names
     val hiddenApps: Set<String> = emptySet(),      // hidden from search
     val limitEnabled: Boolean = true,              // usage-limit feature on/off
@@ -33,6 +34,7 @@ class SettingsRepository(private val context: Context) {
 
     private object K {
         val theme = intPreferencesKey("theme_index")
+        val style = intPreferencesKey("style_index")
         val dock = stringSetPreferencesKey("dock_apps")
         val hidden = stringSetPreferencesKey("hidden_apps")
         val limitEnabled = intPreferencesKey("limit_enabled")
@@ -50,6 +52,7 @@ class SettingsRepository(private val context: Context) {
     val settings: Flow<Settings> = context.dataStore.data.map { p ->
         Settings(
             themeIndex = p[K.theme] ?: 0,
+            styleIndex = p[K.style] ?: 0,
             dockApps = (p[K.dock] ?: emptySet()).toList(),
             hiddenApps = p[K.hidden] ?: emptySet(),
             limitEnabled = (p[K.limitEnabled] ?: 1) == 1,
@@ -65,6 +68,8 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setTheme(index: Int) = context.dataStore.edit { it[K.theme] = index }
+
+    suspend fun setStyle(index: Int) = context.dataStore.edit { it[K.style] = index }
 
     suspend fun setDockApps(pkgs: List<String>) =
         context.dataStore.edit { it[K.dock] = pkgs.toSet() }

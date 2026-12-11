@@ -19,6 +19,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
 
     fun setTheme(i: Int) = viewModelScope.launch { repo.setTheme(i) }
+    fun setStyle(i: Int) = viewModelScope.launch { repo.setStyle(i) }
     fun setDockApps(pkgs: List<String>) = viewModelScope.launch { repo.setDockApps(pkgs) }
     fun toggleHidden(pkg: String, hidden: Boolean) = viewModelScope.launch {
         val cur = settings.value.hiddenApps.toMutableSet()

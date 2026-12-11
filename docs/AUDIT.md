@@ -4,6 +4,24 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-11 — Blocker times layout (owner request, tag `before-fixes`)
+- **Asked:** Settings → App blocker start/end rows were too wide and labels wrapped one letter per line; fix the layout only, values and behaviour unchanged; must fit a 360 dp phone at font scale 1.3.
+- **Did:** `BlockerSettingsScreen.kt` `TimeRow` — label on its own line (Column > Text), then ONE row below holding both steppers (`[-] 22 [+] h  [-] 0 [+] min`); dropped the label `weight(1f)`.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass. Not seen on a device (no phone connected); commands for the owner are in the reply.
+- **Undo:** `git reset --hard before-fixes`
+
+## 2026-12-11 — Home widget empty by default + system bind flow (owner request)
+- **Asked:** when no widget is set the widget area shows NOTHING (no text, no box, no hint) and the clock/dock keep their places; adding is done from Settings → Widget using the Android system picker (allocate id, pick, bind if needed, then the widget's setup screen); cancel changes nothing; Change deletes the old widget only after the new one is saved; Remove clears it; a dead saved widget is cleared; block behaviour unchanged.
+- **Did:** `HomeScreen.kt` — removed the "tap to add a widget" `PlaceholderBox` branch (area is empty), comments updated; `UiCommon.kt` — deleted the now-unused `PlaceholderBox`; `WidgetPickFlow.kt` — picker → `bindAppWidgetIdIfAllowed` → `ACTION_APPWIDGET_BIND` (request 5003) when the system still needs permission → configure → save; cancel at any step frees the id; `WidgetHostManager.kt` — `REQUEST_BIND`, `createView` guarded against a throwing host.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass. Not seen on a device (no phone connected).
+- **Undo:** `git reset --hard before-fixes`
+
+## 2026-12-11 — Style setting (owner request)
+- **Asked:** Settings gets a "Style" row; the current look is named "Old", default and only option; build a small registry (enum/sealed + one tokens object) so a new style can be added in one place without rewriting screens; do not invent new looks.
+- **Did:** new `ui/theme/Style.kt` (`Style` enum = Old, `StyleTokens` font, `Styles.of`, `styleOf(index)`), new `ui/settings/StyleScreen.kt` (one row per enum entry, tick on current), Style row in the APPEARANCE card, `styleIndex`/`setStyle` in SettingsRepository + SettingsViewModel, route in MainActivity. No visual change; "Old" is the unchanged current look.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass. Not seen on a device (no phone connected).
+- **Undo:** `git reset --hard before-fixes`
+
 ## 2026-12-10 — UI polish (owner request, tag `before-ui-polish`)
 - **Asked:** small polish only; the look stays. Shared motion tokens, tab transition, pop-up fade/rise, one press effect, spacing fixes, nothing animated that must react at once, no motion when "Remove animations" is on.
 - **Audit (read from the code; no emulator was running, so no screenshots):**

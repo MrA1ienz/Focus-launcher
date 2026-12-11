@@ -45,6 +45,7 @@ import dev.local.focuslauncher.ui.settings.PresetsScreen
 import dev.local.focuslauncher.ui.settings.SetupScreen
 import dev.local.focuslauncher.ui.settings.SettingsScreen
 import dev.local.focuslauncher.ui.settings.SettingsViewModel
+import dev.local.focuslauncher.ui.settings.StyleScreen
 import dev.local.focuslauncher.ui.settings.ThemeScreen
 import dev.local.focuslauncher.ui.common.tabTransition
 import dev.local.focuslauncher.ui.theme.FocusLauncherTheme
@@ -205,6 +206,7 @@ class MainActivity : ComponentActivity() {
             val settingsViewModel: SettingsViewModel = viewModel()
             when (route) {
                 "theme" -> ThemeScreen(settingsViewModel) { settingsRoute = null }
+                "style" -> StyleScreen(settingsViewModel) { settingsRoute = null }
                 "dock" -> DockAppsScreen(settingsViewModel) { settingsRoute = null }
                 "hidden" -> HiddenAppsScreen(settingsViewModel) { settingsRoute = null }
                 "limit" -> LimitScreen(settingsViewModel) { settingsRoute = null }

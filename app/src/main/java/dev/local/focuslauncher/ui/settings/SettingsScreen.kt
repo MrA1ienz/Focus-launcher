@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
+import dev.local.focuslauncher.ui.theme.styleOf
 
 @Composable
 fun SettingsScreen(
@@ -43,6 +44,9 @@ fun SettingsScreen(
             SettingsCard {
                 MenuRow("Theme", value = listOf("AMOLED", "Dark", "Light")[settings.themeIndex]) {
                     onOpen("theme")
+                }
+                MenuRow("Style", value = styleOf(settings.styleIndex).label) {
+                    onOpen("style")
                 }
             }
 

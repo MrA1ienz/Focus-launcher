@@ -2,7 +2,7 @@
 
 **Current phase:** 13 (built; awaiting owner phone test)
 **Next step:** owner test of every phase (see docs/TEST-CHECKLIST.md), then the 2026-12-09 review-fix re-test list
-**Last updated:** 2026-12-10 (Changes 1-4: Tab 2 gear, widget change/remove, timer Stop — built, NOT compiled in the sandbox, not phone-tested; phone list = TEST-CHECKLIST §15)
+**Last updated:** 2026-12-11 (owner fixes: blocker time-row layout, widget area empty by default + system bind flow, Style setting "Old" — built and tested in the sandbox, not phone-tested)
 
 Rules: do one step at a time, tick it `[x]` only when its "Done when" passes on the real phone, and commit after every tick.
 
@@ -108,3 +108,9 @@ Rules: do one step at a time, tick it `[x]` only when its "Done when" passes on 
 
 ## Review fixes (2026-12-09)
 - Code review found 8 bugs; each fixed, built green and committed separately: 1 timer-service crash, 2 dead swipes, 3 dock/blocker allowlist mismatch, 4 save-then-schedule race, 5 steppers bypassing save, 6 midnight-crossing blocks lost on restart, 7 keyboard/shade cancelling limits, 8 shared limit PendingIntent. Each fix added an E-0xx entry to docs/ERRORS.md. Phone re-test list is in the owner's reply (fixes 1-8).
+
+## Owner fixes (2026-12-11, tag `before-fixes`)
+- Blocker start/end rows: label on its own line, both steppers in one row; must fit 360 dp at font scale 1.3.
+- Widget: no placeholder when none is placed (area empty); add/change/remove from Settings → Widget using the system picker with the bind step; Change keeps the old widget until the new one is saved; dead ids cleared.
+- Style setting: "Old" (the current look) is the default and only option; registry in `ui/theme/Style.kt` for adding a look later.
+- All three built and JVM-tested (`assembleDebug`, `test`); phone test list is in the owner's reply.

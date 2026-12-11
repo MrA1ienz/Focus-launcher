@@ -34,7 +34,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## Kotlin source — root
 
 ### MainActivity.kt
-**Change 2:** `startWidgetPicker()` / `removeWidget()` (both refuse during a block) are passed to HomeScreen and SettingsScreen; picker results go to `WidgetPickFlow` (its pending ids are saved across recreation); `onStart` calls `WidgetHostManager.dropIfDead` (widget whose app was uninstalled is cleared); `expectSystemReturn` is set before the picker so Settings stays open on return and cleared in `onActivityResult`.
+**Change 2:** `startWidgetPicker()` / `removeWidget()` (both refuse during a block) are passed to HomeScreen and SettingsScreen; picker results go to `WidgetPickFlow` (its pending ids are saved across recreation); `onStart` calls `WidgetHostManager.dropIfDead` (widget whose app was uninstalled is cleared); `expectSystemReturn` is set before the picker so Settings stays open on return and cleared in `onActivityResult`. **Style:** the "style" route opens `StyleScreen`.
 **Change 1:** Tab 2 gets `onOpenSettings = { if (!BlockState.isActive.value) settingsRoute = "root" }` — the same Settings as the Tab 1 long-press, refused during a block (and the tab/route are also reset when a block starts, so it cannot stay open).
 **Round 4:** `onNewIntent(Intent)` non-null; `onStop()` returns to Tab 1 when leaving the launcher (not on rotation, and not for system screens flagged by `expectSystemReturn`). **Round 3:** HOME press handled in onNewIntent (not onResume); tab and settings page saved across rotation; block start resets tab and settings page. **Re-review 2:** tabs forced to Tab 1 during a block; long-press settings ignored during a block; limit armed only for launchable apps; dock allowlist computed off the main thread; widget picker → configure step (5002) when the widget needs it.
 - **UI polish:** tab switch is an `AnimatedContent` using `tabTransition` (was a Crossfade).
@@ -53,9 +53,9 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/home/
 
 ### HomeScreen.kt
-- **Does:** Tab 1: live clock + date, screen-time pill (tap = breakdown), widget area (block message during a block / hosted widget / tap-to-add placeholder), 4-icon dock panel. **Change 2:** a saved widget id whose widget can't be loaded shows the placeholder and the dead id is cleared (`WidgetHostManager.removeDead`); long-press on the hosted widget opens `WidgetMenu` (best effort — widget views swallow touches); the placeholder tap and the menu call `onPickWidget` / `onRemoveWidget`.
+- **Does:** Tab 1: live clock + date, screen-time pill (tap = breakdown), widget area (block message during a block / hosted widget / empty when none is placed), 4-icon dock panel. **Change 2:** a saved widget id whose widget can't be loaded leaves the area empty and the dead id is cleared (`WidgetHostManager.removeDead`); long-press on the hosted widget opens `WidgetMenu` (best effort — widget views swallow touches); the menu calls `onPickWidget` / `onRemoveWidget`. **Widget fix:** the old "tap to add a widget" placeholder is gone — no text or box when no widget is placed; adding lives in Settings → Widget.
 - **Watch out:** long-press anywhere else opens Settings; dock icons open via `onOpenApp` without limits; the widget menu is never drawn during a block.
-- **Last changed:** Change 2 (widget change / remove)
+- **Last changed:** widget area empty + Style setting
 
 ### WidgetMenu.kt
 - **Does:** Change 2: dim + raised pop-up with "Change widget" / "Remove widget" / "Cancel" (same look as the other pop-ups).
@@ -99,16 +99,18 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## ui/settings/
 
-### SettingsScreen.kt — settings home (theme, dock, hidden, **widget**, limit, presets, blocker, setup, admin). Change 2: a WIDGET card with "Change widget" + "Remove widget" when a widget is placed, only "Add widget" when none is (`onPickWidget` / `onRemoveWidget`).
+### SettingsScreen.kt — settings home (theme, **style**, dock, hidden, **widget**, limit, presets, blocker, setup, admin). Change 2: a WIDGET card with "Change widget" + "Remove widget" when a widget is placed, only "Add widget" when none is (`onPickWidget` / `onRemoveWidget`). Style row shows the current style ("Old").
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel shared scaffolding.
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel / StepperValue shared scaffolding (StepperValue moved here when SubScreens.kt was split). `StepperValue(unit = "min")` parameter (blocker hour stepper shows "h").
 ### ThemeScreen.kt — Theme picker (4.3): AMOLED / Dark / Light.
+### StyleScreen.kt — Style picker: one row per `Style` entry (only "Old" today), tick on the current one; saves `styleIndex`. Adding a style needs no screen change.
+### Style.kt — style registry: `Style` enum ("Old"), `StyleTokens` (font) and `Styles.of(...)`; `styleOf(index)` maps the saved index to a style (unknown = Old). New look = one enum + one token entry.
 ### DockAppsScreen.kt — Dock picker (4.4): pick exactly 4 Tab 1 apps (AppSelectRow rows).
 ### HiddenAppsScreen.kt — Hidden apps (4.5): per-app toggle.
 ### LimitScreen.kt — Usage limit (8.6): on/off + 3 pop-up time choices (MinutesRow).
 ### PresetsScreen.kt — Timer presets (5.4): add / edit (StepperValue) / remove.
-### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule). Switch is disabled while a block runs; while OFF it can turn ON only with a valid window, while ON it can always turn OFF (`enabled || valid`, E-122; "Fix the window first" note). Switch OFF calls `disableBlockerAndSchedule()` (does not save unvalidated fields); hour stepper unit "h".
-### SettingsViewModel.kt — DataStore-backed StateFlow + setters; `saveBlockerAndSchedule(...)` writes blocker settings and only then calls BlockScheduler.schedule (review fix 4). `disableBlockerAndSchedule()` flips only the enabled flag, then schedules.
+### BlockerSettingsScreen.kt — on/off + start/end + message; switch disabled while a block runs; steppers only change on-screen values (review fix 5); saving goes ONLY through the Save button (disabled while the window is over 12 h or 0 min) via `saveBlockerAndSchedule` (review fix 4: save, then schedule). Switch is disabled while a block runs; while OFF it can turn ON only with a valid window, while ON it can always turn OFF (`enabled || valid`, E-122; "Fix the window first" note). Switch OFF calls `disableBlockerAndSchedule()` (does not save unvalidated fields); hour stepper unit "h". **Layout fix:** each start/end row puts the label on its own line and BOTH steppers in one row below ([-] 22 [+] h  [-] 0 [+] min); fits 360 dp at font scale 1.3 with no one-letter wrapping.
+### SettingsViewModel.kt — DataStore-backed StateFlow + setters (`setTheme`, `setStyle`, …); `saveBlockerAndSchedule(...)` writes blocker settings and only then calls BlockScheduler.schedule (review fix 4). `disableBlockerAndSchedule()` flips only the enabled flag, then schedules.
 ### SetupScreen.kt — Phase 7.3 one-time permission guide with system-screen links.
 ### AdminSetupScreen.kt — Phase 11 activation screen; opens the system admin dialog only when the owner taps.
 - **Last changed (all):** review fixes 4-5
@@ -116,7 +118,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/common/
 
 ### AppLauncher.kt — `open(packageName)` (NEW_TASK|RESET_TASK) and `openCamera` (STILL_IMAGE_CAMERA intent). `isLaunchable()`; open/openCamera catch launch failures.
-### UiCommon.kt — `GreyscaleIcon` (saturation-0 ColorMatrix), `ThinIcon`, `PlaceholderBox`; UI polish: `Modifier.pressable(enabled, onClick)` (the one press effect: scale 0.97, no ripple; put FIRST in the modifier chain) and `Modifier.plainClickable` (no feedback, used for dim backdrops).
+### UiCommon.kt — `GreyscaleIcon` (saturation-0 ColorMatrix), `ThinIcon`; UI polish: `Modifier.pressable(enabled, onClick)` (the one press effect: scale 0.97, no ripple; put FIRST in the modifier chain) and `Modifier.plainClickable` (no feedback, used for dim backdrops). `PlaceholderBox` removed with the widget placeholder.
 ### TabTransition.kt — `tabTransition(from, to, reduceMotion)`: short slide (1/8 of the screen) + fade for tab changes; used by MainActivity's `AnimatedContent`.
 ### AnimatedPopup.kt — `AnimatedPopup(visible) { rise -> ... }`: dim + panel fade, panel rises 8 dp; swallows touches while leaving; used by ScreenTimeBreakdown, WidgetMenu, TimeLimitPopup, CooldownPopup.
 - **Last changed:** Phase 3
@@ -124,8 +126,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## data/settings/
 
 ### SettingsRepository.kt
-- **Does:** all persisted settings (theme, dock, hidden, limit on/off + 3 times, presets, blocker + window + message, widgetId) via DataStore Preferences. Change 2 added `replaceWidgetId(new)` (returns the previous id), `clearWidgetId()`, `clearWidgetIdIfDead(deadId)` (clears only if the saved id is still that one) and `currentWidgetId()`.
-- **Last changed:** Change 2
+- **Does:** all persisted settings (theme, **style**, dock, hidden, limit on/off + 3 times, presets, blocker + window + message, widgetId) via DataStore Preferences. Change 2 added `replaceWidgetId(new)` (returns the previous id), `clearWidgetId()`, `clearWidgetIdIfDead(deadId)` (clears only if the saved id is still that one) and `currentWidgetId()`.
+- **Last changed:** Style setting (styleIndex / setStyle)
 
 ## data/apps/
 
@@ -172,8 +174,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## widget/
 
-### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView, `launchPicker(activity)`, `saveChosen(new)` (saves the new id, THEN deletes the old widget), `discardId()` (frees an unused id), `removeCurrent()` (clear saved id + `deleteAppWidgetId`), `removeDead(id)` / `dropIfDead()` (clear a widget whose app is gone).
-### WidgetPickFlow.kt — Change 2: picker (5001) → optional setup screen (5002) → save; cancel keeps the old widget; pending ids saved across recreation; ignores results during a block.
+### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView (guarded, null if the host throws), `launchPicker(activity)`, `saveChosen(new)` (saves the new id, THEN deletes the old widget), `discardId()` (frees an unused id), `removeCurrent()` (clear saved id + `deleteAppWidgetId`), `removeDead(id)` / `dropIfDead()` (clear a widget whose app is gone). Request codes: pick 5001, configure 5002, bind 5003.
+### WidgetPickFlow.kt — picker (5001) → bind permission when the system still has to allow it (5003, `bindAppWidgetIdIfAllowed` then `ACTION_APPWIDGET_BIND`) → optional setup screen (5002) → save; cancel at any step frees the new id and keeps the old widget; pending ids saved across recreation; ignores results during a block.
 ### WidgetIds.kt — pure rules (no Android; unit-testable): `idToDeleteAfterReplace`, `shouldClearDead`, `isDead`.
 ### WidgetHostState.kt — `rememberWidgetId()` Compose state from DataStore.
 - **Last changed:** Change 2

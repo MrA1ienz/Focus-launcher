@@ -5,6 +5,28 @@ Never delete entries. Before fixing any new error, **search this file first**: i
 ## Entry format
 
 ```
+## E-xxx — YYYY-MM-DD — short title
+- **Symptom:** what went wrong, seen from outside
+- **Where:** file(s)
+- **Cause:** the real reason
+- **Fix:** what changed
+- **Avoid next time:** the rule that would have caught it
+```
+
+## E-126 — 2026-12-11 — Style setting — MainActivity did not know StyleScreen
+- **Symptom:** `./gradlew assembleDebug` failed: `Unresolved reference 'StyleScreen'` in MainActivity.kt:208.
+- **Where:** MainActivity.kt imports.
+- **Cause:** the new screen was added but its import was forgotten (this codebase imports each settings screen explicitly).
+- **Fix:** added `import dev.local.focuslauncher.ui.settings.StyleScreen`; build green.
+- **Avoid next time:** when adding a screen file that a route switch calls, add the import in the same edit.
+
+## E-125 — 2026-12-11 — Blocker layout — `Modifier.width` does not exist here
+- **Symptom:** the first attempt at the start/end layout used `Modifier.width(...)` and the Kotlin build failed (`Unresolved reference 'width'`).
+- **Where:** BlockerSettingsScreen.kt.
+- **Cause:** this Compose setup has no `width` import available in that file's imports; only `fillMaxWidth`/`height` were imported.
+- **Fix:** the spacer was unnecessary; the label now sits above the one stepper row, so the width modifier was dropped. Build green.
+- **Avoid next time:** prefer the layout (label on its own line) over fixed widths; if a size modifier is needed, import it and build before moving on.
+
 ## E-124 — 2026-12-10 — Change 3 — no way to stop a timer's end alert; Close could be squeezed out; Stop must cover every state
 - **Symptom:** (a) when a timer finished, the screen jumped back to the presets, so there was no button to silence the alert (it played to the end of the ringtone); (b) the running screen put a full-width Pause button and the Close button in one Row, so Close was probably pushed out of the row (found by reading, not by running); (c) Close did not stop the alert/vibration or remove the "done" notification explicitly.
 - **Where:** ui/timer/TimerScreen.kt, service/FocusTimerService.kt, service/FocusTimer.kt.
