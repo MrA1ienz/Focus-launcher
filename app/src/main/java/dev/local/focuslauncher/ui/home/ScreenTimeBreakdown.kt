@@ -33,6 +33,9 @@ import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
+import dev.local.focuslauncher.ui.theme.buttonCorner
+import dev.local.focuslauncher.ui.theme.styleRowLine
+import dev.local.focuslauncher.ui.theme.styledFont
 
 @Composable
 fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, rise: Modifier = Modifier) {
@@ -56,40 +59,40 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
                 .stylePanel(colors, shape = RoundedCornerShape(LocalStyle.current.popupCorner), fill = colors.raised, outlined = true)
                 .padding(24.dp),
         ) {
-            Text("Screen time today", style = AppType.screenTitle, color = colors.textMain)
+            Text("Screen time today", style = LocalStyle.current.title, color = colors.textMain)
             Spacer(Modifier.height(8.dp))
             Text(
                 UsageRepository.format(total.totalMs),
                 // was Thin + grey and nearly invisible on the raised panel
-                style = AppType.thinTotal.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Light, fontSize = 28.sp),
+                style = AppType.thinTotal.styledFont().copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Light, fontSize = 28.sp),
                 color = colors.textMain,
             )
             Spacer(Modifier.height(16.dp))
 
             if (!hasPerm) {
-                Text("Usage access is not granted yet.", style = AppType.body, color = colors.textMain)
+                Text("Usage access is not granted yet.", style = AppType.body.styledFont(), color = colors.textMain)
                 Spacer(Modifier.height(16.dp))
                 Box(
                     Modifier.pressable{ viewModel.openUsageAccessSettings() }
-                        .background(colors.buttonFill, RoundedCornerShape(colors.buttonCorner))
+                        .background(colors.buttonFill, RoundedCornerShape(buttonCorner(colors)))
                         .padding(horizontal = pick(20.dp, 24.dp), vertical = 12.dp),
                 ) {
-                    Text("Open Usage access settings", style = AppType.body, color = colors.buttonText)
+                    Text("Open Usage access settings", style = AppType.body.styledFont(), color = colors.buttonText)
                 }
             } else {
                 Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {
                     for ((pkg, ms) in viewModel.breakdown()) {
-                        Row(Modifier.fillMaxWidth().padding(vertical = pick(6.dp, 8.dp))) {
+                        Row(Modifier.fillMaxWidth().styleRowLine(colors).padding(vertical = pick(6.dp, 8.dp))) {
                             Text(
                                 labels[pkg] ?: pkg.substringAfterLast('.'),
-                                style = AppType.body,
+                                style = AppType.body.styledFont(),
                                 color = colors.textMain,
                                 maxLines = 1,
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
                                 UsageRepository.format(ms),
-                                style = AppType.body,
+                                style = AppType.body.styledFont(),
                                 color = colors.textSecondary,
                             )
                         }
@@ -99,7 +102,7 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
             Spacer(Modifier.height(16.dp))
             Text(
                 "Tap anywhere to close",
-                style = AppType.sectionLabel,
+                style = AppType.sectionLabel.styledFont(),
                 color = colors.textFaint,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )

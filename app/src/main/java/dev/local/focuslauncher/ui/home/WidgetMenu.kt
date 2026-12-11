@@ -24,6 +24,7 @@ import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.launcherColors
+import dev.local.focuslauncher.ui.theme.styledFont
 
 @Composable
 fun WidgetMenu(onChange: () -> Unit, onRemove: () -> Unit, onCancel: () -> Unit, rise: Modifier = Modifier) {
@@ -57,6 +58,6 @@ private fun MenuItem(label: String, color: androidx.compose.ui.graphics.Color, o
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
-        Text(label, style = AppType.body, color = color)
+        Text(label, style = AppType.body.styledFont(), color = color)
     }
 }

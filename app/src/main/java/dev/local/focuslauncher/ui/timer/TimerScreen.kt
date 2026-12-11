@@ -40,6 +40,9 @@ import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.launcherColors
+import dev.local.focuslauncher.ui.theme.buttonCorner
+import dev.local.focuslauncher.ui.theme.styleButtonHeight
+import dev.local.focuslauncher.ui.theme.styledFont
 
 @Composable
 fun TimerScreen(
@@ -65,7 +68,7 @@ fun TimerScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(96.dp))
-        Text("Focus", style = AppType.screenTitle, color = colors.textMain)
+        Text("Focus", style = LocalStyle.current.title, color = colors.textMain)
         Spacer(Modifier.height(48.dp))
 
         // Ring (Classic/Polished) or thin progress line (Minimal/Mono)
@@ -135,7 +138,7 @@ fun TimerScreen(
                     ) {
                         Text(
                             "$m",
-                            style = AppType.body,
+                            style = AppType.body.styledFont(),
                             color = if (selected == m) colors.textMain else colors.textSecondary,
                         )
                     }
@@ -186,12 +189,13 @@ private fun PrimaryButton(
     Box(
         modifier
             .pressable(enabled = enabled, onClick = onClick)
-            .background(if (enabled) colors.buttonFill else colors.panel, RoundedCornerShape(colors.buttonCorner))
-            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(colors.buttonCorner))
+            .background(if (enabled) colors.buttonFill else colors.panel, RoundedCornerShape(buttonCorner(colors)))
+            .border(colors.borderWidth, colors.hairline, RoundedCornerShape(buttonCorner(colors)))
+            .styleButtonHeight()
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = AppType.body, color = if (enabled) colors.buttonText else colors.textFaint)
+        Text(label, style = AppType.body.styledFont(), color = if (enabled) colors.buttonText else colors.textFaint)
     }
 }
 
@@ -201,11 +205,12 @@ private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Mod
     Box(
         modifier
             .pressable(onClick = onClick)
-            .background(colors.panel, RoundedCornerShape(colors.buttonCorner))
-            .border(colors.borderWidth, colors.textSecondary, RoundedCornerShape(colors.buttonCorner))
+            .background(colors.panel, RoundedCornerShape(buttonCorner(colors)))
+            .border(colors.borderWidth, colors.textSecondary, RoundedCornerShape(buttonCorner(colors)))
+            .styleButtonHeight()
             .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = AppType.body, color = colors.textMain)
+        Text(label, style = AppType.body.styledFont(), color = colors.textMain)
     }
 }

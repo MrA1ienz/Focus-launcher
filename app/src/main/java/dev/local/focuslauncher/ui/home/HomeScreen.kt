@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
@@ -41,6 +42,8 @@ import dev.local.focuslauncher.ui.theme.pick
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
+import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.IconMode
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -109,11 +112,16 @@ fun HomeScreen(
                         .padding(horizontal = 16.dp, vertical = pick(10.dp, 12.dp)),
                 ) {
                     Text(
-                        when {
+                        if (!LocalStyle.current.panelFilled) {
+                            if (stHasPerm == false) "SET UP"
+                            else "Screen time " + dev.local.focuslauncher.data.usage.UsageRepository.format(stUsage?.totalMs ?: 0)
+                        } else when {
                             stHasPerm == false -> "SET UP"
                             else -> "SCREEN TIME\n" + dev.local.focuslauncher.data.usage.UsageRepository.format(stUsage?.totalMs ?: 0)
                         },
-                        style = AppType.sectionLabel,
+                        style = if (!LocalStyle.current.panelFilled) {
+                            AppType.sectionLabel.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.W400, letterSpacing = 0.sp, fontSize = 13.sp).styledFont()
+                        } else AppType.sectionLabel.styledFont(),
                         color = if (stHasPerm == false) colors.textSecondary else colors.textMain,
                         textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     )
@@ -133,7 +141,7 @@ fun HomeScreen(
             Spacer(Modifier.height(4.dp))
             Text(
                 dateText,
-                style = AppType.date,
+                style = AppType.date.styledFont(),
                 color = colors.textSecondary,
                 maxLines = 1,
                 softWrap = false,
@@ -152,15 +160,19 @@ fun HomeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.align(Alignment.Center),
                     ) {
-                        Image(
-                            painter = androidx.compose.ui.res.painterResource(dev.local.focuslauncher.R.drawable.ic_lock_outline),
-                            contentDescription = null,
-                            modifier = Modifier.height(24.dp),
-                        )
+                        if (LocalStyle.current.bracketed) {
+                            Text("[locked]", style = AppType.body.styledFont(), color = colors.textSecondary)
+                        } else {
+                            Image(
+                                painter = androidx.compose.ui.res.painterResource(dev.local.focuslauncher.R.drawable.ic_lock_outline),
+                                contentDescription = null,
+                                modifier = Modifier.height(24.dp),
+                            )
+                        }
                         Spacer(Modifier.height(16.dp))
                         Text(
                             blockMessage,
-                            style = AppType.blockMessage,
+                            style = AppType.blockMessage.styledFont(),
                             color = colors.textMain,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
@@ -214,12 +226,30 @@ fun HomeScreen(
                     .padding(vertical = 16.dp, horizontal = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                for (app in dockApps) {
-                    Box(
-                        modifier = Modifier.pressable{ onOpenApp(app.packageName) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        GreyscaleIcon(drawable = app.icon, size = 48.dp)
+                if (LocalStyle.current.iconMode == IconMode.TEXT) {
+                    dockApps.forEachIndexed { index, app ->
+                        Box(
+                            modifier = Modifier.pressable{ onOpenApp(app.packageName) }
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 4.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                (if (LocalStyle.current.bracketed && index == 0) "> " else "") + app.label,
+                                style = LocalStyle.current.listText,
+                                color = colors.textMain,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                } else {
+                    for (app in dockApps) {
+                        Box(
+                            modifier = Modifier.pressable{ onOpenApp(app.packageName) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            GreyscaleIcon(drawable = app.icon, size = 48.dp)
+                        }
                     }
                 }
             }

@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items as lazyItems
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -52,6 +55,8 @@ import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.stylePanel
 import dev.local.focuslauncher.ui.theme.styleRowLine
+import dev.local.focuslauncher.ui.theme.styledFont
+import dev.local.focuslauncher.ui.theme.ListMode
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
 import dev.local.focuslauncher.ui.theme.launcherColors
@@ -101,7 +106,7 @@ fun SearchScreen(
             .padding(horizontal = 24.dp),
     ) {
         Spacer(Modifier.height(64.dp))
-        Text("Search", style = AppType.screenTitle, color = colors.textMain)
+        Text("Search", style = LocalStyle.current.title, color = colors.textMain)
         Spacer(Modifier.height(24.dp))
 
         // Search row: the search box (16dp corners, panel fill, hairline border) fills the row;
@@ -114,7 +119,7 @@ fun SearchScreen(
                 value = query,
                 onValueChange = viewModel::setQuery,
                 singleLine = true,
-                textStyle = AppType.body.copy(color = colors.textMain),
+                textStyle = AppType.body.styledFont().copy(color = colors.textMain),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(
                     onSearch = {
@@ -130,7 +135,7 @@ fun SearchScreen(
                     .padding(horizontal = 16.dp, vertical = 16.dp),
                 decorationBox = { inner ->
                     if (query.isEmpty()) {
-                        Text("Search apps", style = AppType.body, color = colors.textFaint)
+                        Text("Search apps", style = AppType.body.styledFont(), color = colors.textFaint)
                     }
                     inner()
                 },
@@ -155,6 +160,35 @@ fun SearchScreen(
 
         Spacer(Modifier.height(24.dp))
 
+        if (LocalStyle.current.listMode == ListMode.TEXT) {
+            Text(
+                if (LocalStyle.current.bracketed) "-- results --" else "Results",
+                style = AppType.sectionLabel.styledFont(),
+                color = colors.textSecondary,
+            )
+            Spacer(Modifier.height(8.dp))
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                lazyItems(results, key = { it.packageName }) { app ->
+                    val first = app == results.firstOrNull()
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.pressable{ openApp(app) }
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .styleRowLine(colors)
+                            .padding(vertical = 12.dp),
+                    ) {
+                        Text(
+                            (if (LocalStyle.current.bracketed && first) "> " else if (LocalStyle.current.bracketed) "  " else "") + app.label,
+                            style = LocalStyle.current.listText,
+                            color = colors.textMain,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        } else {
         // Results grid: 4 tiles per row
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
@@ -170,6 +204,7 @@ fun SearchScreen(
                     onClick = { openApp(app) },
                 )
             }
+        }
         }
     }
 
