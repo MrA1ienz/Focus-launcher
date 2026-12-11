@@ -5,6 +5,7 @@
 package dev.local.focuslauncher.ui.theme
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
