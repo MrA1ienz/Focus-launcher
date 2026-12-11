@@ -65,5 +65,6 @@ Save each approved screen as a PNG with these names, so the AI can find them:
 ## 8. Style registry
 The look is one of several named styles, chosen in **Settings → Style** (saved in DataStore, applies instantly, works with AMOLED/Dark/Light). Tokens live in `ui/theme/Style.kt`; screens read tokens, never a style name.
 - **Classic** (default) = exactly the look described in sections 1–6 above. No motion changes.
+- **Polished** = the same colours, font and layout with the details tidied: one 16dp radius for cards and buttons, one 1dp border weight, 24dp side padding in buttons, 48dp minimum height on the screen-time pill and pop-up Cancel.
 - Tokens held per style: font family, clock/timer text styles, spacing scale (4/8/12/16/24/32 dp), corner radii (dock/card/button/popup), border width, panel filled/open, list mode (text | tiles | cards), icon mode, button style, divider style, motion on/off, animation duration/easing.
 - Adding a style = one enum entry + one tokens entry in `Style.kt`; layouts that differ get separate composables chosen by the style, never edits to Classic.

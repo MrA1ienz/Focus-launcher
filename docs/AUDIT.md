@@ -2,6 +2,14 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-11 — Styles Phase 2: Polished (owner request, tag `before-polished`)
+- **Asked:** a refined version of the current look, not a redesign: same colours/font/layout, consistent spacing and radius, one border weight, 48dp targets, font scale 1.3; added as a new Style option; Classic untouched.
+- **Reference:** the gemini and stitch folders are related monochrome mockups but not a polished copy of the current look (gemini uses small 6dp-radius panels with inside dividers; stitch uses plain list rows with few panels), so the rules in the request were applied by judgement.
+- **Did:** `Style.kt` — `Style.POLISHED` entry (card/button radius 16dp, `refined = true`) and a `pick(classic, other)` helper that returns the old literal in Classic. `Theme.kt` — border width flows from tokens. All screens — borders use the token width. Polished only: side padding inside pop-up/timer buttons 24dp (was 20), 10dp/14dp paddings become 12/16, a 6dp row gap becomes 8, screen-time pill and pop-up Cancel get a 48dp minimum height, Style rows use the title style. Literals 14/16dp radii replaced by the token radius (same value in Classic).
+- **Motion:** unchanged; Classic already had the 200ms slide/fade/press motion and Polished uses the same tokens, so no motion was added or removed.
+- **Not done / not verified:** no emulator (E-STYLE-01): nothing was seen on a screen, no contrast measurement or 1.3 font-scale run was made. No per-screen review of alignment was done beyond the items above.
+- **Undo:** `git reset --hard before-polished`
+
 ## Log
 
 ## 2026-12-11 — Styles Phase 1: registry + Classic (owner request, tag `before-styles`)

@@ -104,7 +104,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ### SettingsUi.kt — SettingsScaffold / MenuRow / SettingsCard / SectionLabel / StepperValue shared scaffolding (StepperValue moved here when SubScreens.kt was split). `StepperValue(unit = "min")` parameter (blocker hour stepper shows "h").
 ### ThemeScreen.kt — Theme picker (4.3): AMOLED / Dark / Light.
 ### StyleScreen.kt — Style picker: one row per `Style` entry (only "Old" today), tick on the current one; saves `styleIndex`. Adding a style needs no screen change.
-### Style.kt — style registry: `Style` enum ("Classic", the current look; was "Old"), `StyleTokens` (font, clock/timer TextStyles, spacing scale, corners, border width, panel filled/open, list/icon/button/divider modes, motion on/off + duration/easing) and `Styles.of(...)`; `styleOf(index)` maps the saved index to a style (unknown = Classic). New look = one enum + one token entry. `Theme.kt` exposes tokens via `LocalStyle` and takes corners/motion from them.
+### Style.kt — style registry: `Style` enum (Classic = the current look, was "Old"; Polished), `pick(classic, other)` value switch, `StyleTokens` (font, clock/timer TextStyles, spacing scale, corners, border width, panel filled/open, list/icon/button/divider modes, motion on/off + duration/easing) and `Styles.of(...)`; `styleOf(index)` maps the saved index to a style (unknown = Classic). New look = one enum + one token entry. `Theme.kt` exposes tokens via `LocalStyle` and takes corners/motion from them.
 ### DockAppsScreen.kt — Dock picker (4.4): pick exactly 4 Tab 1 apps (AppSelectRow rows).
 ### HiddenAppsScreen.kt — Hidden apps (4.5): per-app toggle.
 ### LimitScreen.kt — Usage limit (8.6): on/off + 3 pop-up time choices (MinutesRow).
