@@ -2,6 +2,11 @@
 
 Never delete entries. Before fixing any new error, **search this file first**: it may have happened before.
 
+## E-STYLE-02 (2026-12-11): `Unresolved reference 'Dp'` in Theme.kt
+- **Error:** `:app:compileDebugKotlin` failed after making `LauncherColors` corner radii constructor parameters typed `Dp`.
+- **Cause:** Theme.kt imported `dp` but not `androidx.compose.ui.unit.Dp`.
+- **Fix:** added the import.
+
 ## E-STYLE-01 (2026-12-11): Emulator segfaults — no on-screen verification
 - **Error:** `emulator -avd Pixel_8` exits with SIGSEGV (code 139) on this host in every tried configuration (default GPU, `-gpu swiftshader_indirect`, `-gpu off`, `-feature -Vulkan`, headless). Log: crash after "full startup", crashdata in /tmp/android-pc/emu-crash-37.3.10.db.
 - **Cause:** host emulator/graphics-stack bug (AMD Radeon Vega 8 / RADV, emulator 37.3.10), not app code.
