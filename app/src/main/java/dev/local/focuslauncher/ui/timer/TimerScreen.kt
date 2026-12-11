@@ -37,6 +37,7 @@ import dev.local.focuslauncher.service.TimerMode
 import dev.local.focuslauncher.service.timerModeOf
 import dev.local.focuslauncher.ui.theme.AppType
 import dev.local.focuslauncher.ui.theme.LauncherColors
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @Composable
@@ -91,7 +92,7 @@ fun TimerScreen(
             Text(
                 text = remaining?.let { FocusTimerService.format(it) }
                     ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
-                style = AppType.timer.copy(fontFeatureSettings = "tnum"),
+                style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
                 color = colors.textMain,
             )
         }

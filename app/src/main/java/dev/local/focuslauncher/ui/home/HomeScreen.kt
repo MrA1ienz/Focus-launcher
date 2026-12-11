@@ -36,6 +36,7 @@ import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.ui.common.AnimatedPopup
 import dev.local.focuslauncher.ui.common.GreyscaleIcon
 import dev.local.focuslauncher.ui.theme.AppType
+import dev.local.focuslauncher.ui.theme.LocalStyle
 import dev.local.focuslauncher.ui.theme.launcherColors
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -111,7 +112,7 @@ fun HomeScreen(
             // Clock + date: full width, always ONE line each (never wraps)
             Text(
                 timeText,
-                style = AppType.clock.copy(fontFeatureSettings = "tnum"),
+                style = LocalStyle.current.clock.copy(fontFeatureSettings = "tnum"),
                 color = colors.textMain,
                 maxLines = 1,
                 softWrap = false,

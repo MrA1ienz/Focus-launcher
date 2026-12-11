@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
     private var settingsRoute by mutableStateOf<String?>(null)
 
     private val themeIndex = MutableStateFlow(0)
+    private val styleIndex = MutableStateFlow(0)
     private val widgetFlow = dev.local.focuslauncher.widget.WidgetPickFlow()
 
     companion object {
@@ -91,6 +92,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             SettingsRepository(applicationContext).settings.collect {
                 themeIndex.value = it.themeIndex
+                styleIndex.value = it.styleIndex
                 // icon loading for the app list is heavy: keep it off the main thread
                 dev.local.focuslauncher.blocker.Blocker.allowedDockApps =
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -103,7 +105,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { BlockScheduler.schedule(applicationContext) }
         setContent {
             val theme by themeIndex.collectAsState()
-            FocusLauncherTheme(themeIndex = theme) {
+            val style by styleIndex.collectAsState()
+            FocusLauncherTheme(themeIndex = theme, styleIndex = style) {
                 RootScreen()
             }
         }

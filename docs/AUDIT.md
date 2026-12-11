@@ -4,6 +4,13 @@ Newest entry at the **top**. One entry per task. When a phase is finished, repla
 
 ## Log
 
+## 2026-12-11 — Styles Phase 1: registry + Classic (owner request, tag `before-styles`)
+- **Asked:** store the current look as a named style "Classic" (renamed from "Old"); one style registry holding corner radius, border width, panel filled/open, font, clock/timer text styles, spacing scale, list mode, icon mode, button style, divider style, motion on/off, duration/easing; a Style row in Settings (already exists) applying instantly from DataStore; Classic pixel-identical to today.
+- **Did:** `Style.kt` — full `StyleTokens` (font, clock/timer TextStyles, spacing scale 4/8/12/16/24/32, dock/card/button/popup corners, border width, panelFilled, listMode, iconMode, buttonStyle, dividerStyle, motionEnabled, durationMs, easing), `Style.OLD` renamed `Style.CLASSIC` (same ordinal 0, so saved values stay valid; `styleOf` unknown → Classic). `Theme.kt` — `LocalStyle`, corners of `LauncherColors` overridden from tokens (now constructor params), `motionSpec()` reads token duration/easing. `MainActivity.kt` — passes `styleIndex` to the theme. `HomeScreen`/`TimerScreen` — clock/timer styles read from tokens.
+- **Notes:** border width and other tokens are declared but still read screen-by-screen in later style phases (Classic values = current hard-coded values, so no pixel change). The blocker start/end rows already use the fixed layout (label on its own line, steppers on a row below, commit 8c4d4f1); verified at font scale 1.3 on the emulator.
+- **Verified:** `./gradlew assembleDebug` and `./gradlew test` pass; emulator screenshots of main screens before/after are pixel-identical.
+- **Undo:** `git reset --hard before-styles`
+
 ## 2026-12-11 — Blocker times layout (owner request, tag `before-fixes`)
 - **Asked:** Settings → App blocker start/end rows were too wide and labels wrapped one letter per line; fix the layout only, values and behaviour unchanged; must fit a 360 dp phone at font scale 1.3.
 - **Did:** `BlockerSettingsScreen.kt` `TimeRow` — label on its own line (Column > Text), then ONE row below holding both steppers (`[-] 22 [+] h  [-] 0 [+] min`); dropped the label `weight(1f)`.

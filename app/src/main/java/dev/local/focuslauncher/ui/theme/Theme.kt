@@ -30,6 +30,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.local.focuslauncher.R
@@ -66,12 +67,11 @@ data class LauncherColors(
     val textFaint: Color,
     val buttonFill: Color,
     val buttonText: Color,
-) {
-    // Corner radii per docs/UI.md section 4 (8dp grid)
-    val dockCorner = 24.dp
-    val cardCorner = 16.dp
-    val buttonCorner = 14.dp
-}
+    // Corner radii per docs/UI.md section 4 (8dp grid); overridden by the style registry
+    val dockCorner: Dp = 24.dp,
+    val cardCorner: Dp = 16.dp,
+    val buttonCorner: Dp = 14.dp,
+)
 
 val AmoledColors = LauncherColors(
     background = Color(0xFF000000), panel = Color(0xFF121212), raised = Color(0xFF1C1C1C),
@@ -96,6 +96,9 @@ fun themeColors(index: Int): LauncherColors =
     when (index) { 1 -> DarkColors; 2 -> LightColors; else -> AmoledColors }
 
 val LocalLauncherColors = staticCompositionLocalOf { AmoledColors }
+
+/** The current style's tokens (registry in Style.kt). */
+val LocalStyle = staticCompositionLocalOf { Styles.of(Style.CLASSIC) }
 
 private val m3Dark = darkColorScheme(
     background = AmoledColors.background, surface = AmoledColors.background,
@@ -132,8 +135,11 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** The shared tween, or an instant jump when animations are removed. */
 @Composable
-fun <T> motionSpec(): FiniteAnimationSpec<T> =
-    if (LocalReduceMotion.current) snap() else tween(Motion.DurationMs, easing = Motion.Easing)
+fun <T> motionSpec(): FiniteAnimationSpec<T> {
+    if (LocalReduceMotion.current) return snap()
+    val st = LocalStyle.current
+    return tween(st.durationMs, easing = st.easing)
+}
 
 @Composable
 private fun rememberReduceMotion(): Boolean {
@@ -156,10 +162,20 @@ private fun rememberReduceMotion(): Boolean {
 }
 
 @Composable
-fun FocusLauncherTheme(themeIndex: Int, content: @Composable () -> Unit) {
-    val colors = themeColors(themeIndex)
+fun FocusLauncherTheme(themeIndex: Int, styleIndex: Int = 0, content: @Composable () -> Unit) {
+    val style = Styles.of(styleOf(styleIndex))
+    // Corners come from the style registry; colour values stay per theme (docs/UI.md §2).
+    val colors = themeColors(themeIndex).copy(
+        dockCorner = style.dockCorner,
+        cardCorner = style.cardCorner,
+        buttonCorner = style.buttonCorner,
+    )
     val reduceMotion = rememberReduceMotion()
-    CompositionLocalProvider(LocalLauncherColors provides colors, LocalReduceMotion provides reduceMotion) {
+    CompositionLocalProvider(
+        LocalLauncherColors provides colors,
+        LocalReduceMotion provides reduceMotion,
+        LocalStyle provides style,
+    ) {
         MaterialTheme(
             colorScheme = if (themeIndex == 2) m3Light else m3Dark,
             typography = Typography(), // fonts applied per-text via AppType

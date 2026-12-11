@@ -61,3 +61,9 @@ Save each approved screen as a PNG with these names, so the AI can find them:
 - Launcher: `L01-home.png` `L02-search.png` `L03-time-popup.png` `L04-cooldown.png` `L05-timer-idle.png` `L06-timer-running.png` `L07-home-blocked.png` `L08-screentime.png` `L09-settings.png` `L10-blocker-settings.png` `L11-app-picker.png`
 - Notes: `N01-write.png` `N02-write-list.png` `N03-browse.png` `N04-browse-menu.png` `N05-read.png` `N06-settings.png`
 - Optional: Stitch's `DESIGN.md` export, saved as `docs/ui/stitch-DESIGN.md` (reference only. This file, UI.md, wins any disagreement).
+
+## 8. Style registry
+The look is one of several named styles, chosen in **Settings → Style** (saved in DataStore, applies instantly, works with AMOLED/Dark/Light). Tokens live in `ui/theme/Style.kt`; screens read tokens, never a style name.
+- **Classic** (default) = exactly the look described in sections 1–6 above. No motion changes.
+- Tokens held per style: font family, clock/timer text styles, spacing scale (4/8/12/16/24/32 dp), corner radii (dock/card/button/popup), border width, panel filled/open, list mode (text | tiles | cards), icon mode, button style, divider style, motion on/off, animation duration/easing.
+- Adding a style = one enum entry + one tokens entry in `Style.kt`; layouts that differ get separate composables chosen by the style, never edits to Classic.
