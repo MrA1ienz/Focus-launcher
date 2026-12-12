@@ -2,7 +2,7 @@
 
 **Current phase:** 13 (built; awaiting owner phone test)
 **Next step:** owner test of every phase (see docs/TEST-CHECKLIST.md), then the 2026-12-09 review-fix re-test list
-**Last updated:** 2026-12-11 (owner fixes: blocker time-row layout, widget area empty by default + system bind flow, Style setting "Old" — built and tested in the sandbox, not phone-tested)
+**Last updated:** 2026-12-12 (session: fixes 1-6 committed, builds green, signed release APK produced — still not phone-tested)
 
 Rules: do one step at a time, tick it `[x]` only when its "Done when" passes on the real phone, and commit after every tick.
 

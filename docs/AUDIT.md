@@ -2,6 +2,10 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-12 — Session summary: fixes 1-6, builds green, signed release (FL)
+- **Did:** Step 0 — tagged `before-next` (both repos), baseline `assembleDebug test` green. Fixes 1-6 committed one per commit (see E-127…E-132 and the entries above; Fix 1 was already in git and got its docs + build verification). Step 2 — Supreme was already implemented and tagged `after-supreme` from the previous run; verified the registry, docs/UI.md "Style: Supreme" and the style picker; no redesign, other styles untouched. Step 3 — keystore.properties (gitignored) now points at `/home/z/keys/personal-release.jks` (new key: the `/home/pc` key from the notes does not exist on this machine); `./gradlew assembleRelease` built; apksigner shows CN=Personal, SHA-256 adedb06a…4e79; aapt2 shows dev.local.focuslauncher versionCode 1 versionName 1.0; the debug-only DEBUG_UNLOCK receiver is absent from the release APK. APK copied to `~/Downloads/FocusLauncher-release.apk`.
+- **Unverified on device:** everything visual (no phone attached in the sandbox; adb absent). Phone checklist in docs/TEST-CHECKLIST.md.
+
 ## 2026-12-12 — Fix 6 verified: system widget picker only; Stop / gear / locks present (FL)
 - **Checked in code (no device):** the only picker intent in the app is `AppWidgetManager.ACTION_APPWIDGET_PICK` (WidgetHostManager.launchPicker); every entry point (Settings → Widget Add, Change) and the home long-press menu go through `WidgetPickFlow.start` → that system picker → bind (ACTION_APPWIDGET_BIND) → optional configure. No app-internal picker exists. The home widget area is empty when none is placed (no placeholder text). Stop button present in all timer modes (running / paused / alerting), settings gear present on Tab 2, settings and tabs 2/3 locked during a block (E-110/E-119 logic). Stale "tap to add placeholder" comments in WidgetHostManager removed. Build + tests green.
 - **Unverified on device:** actual picker render on the S20 FE.
