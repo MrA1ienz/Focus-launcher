@@ -2,6 +2,9 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-12 — Fix 3: dock names fit (FL)
+- **Did:** text dock (Minimal/Mono/Supreme) now uses four equal-weight slots with auto-fit names (`TextAutoSize.StepBased`); a long fourth name shrinks instead of being clipped. Classic icon dock untouched. Build + tests green; phone check pending.
+
 ## 2026-12-12 — Fix 2: timer digits fit the width (FL)
 - **Did:** shared `TimerDigits` composable (maxLines 1 + `TextAutoSize.StepBased`) used by the ring, Mono text-bar and Minimal line branches; digits never clip or wrap at any style / font scale. Build + tests green. No phone check (no device attached). Undo: `git reset --hard before-next` then replay, or `git revert` this commit.
 

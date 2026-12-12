@@ -53,9 +53,9 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/home/
 
 ### HomeScreen.kt
-- **Does:** Tab 1: live clock + date, screen-time pill (tap = breakdown), widget area (block message during a block / hosted widget / empty when none is placed), 4-icon dock panel. **Change 2:** a saved widget id whose widget can't be loaded leaves the area empty and the dead id is cleared (`WidgetHostManager.removeDead`); long-press on the hosted widget opens `WidgetMenu` (best effort — widget views swallow touches); the menu calls `onPickWidget` / `onRemoveWidget`. **Widget fix:** the old "tap to add a widget" placeholder is gone — no text or box when no widget is placed; adding lives in Settings → Widget.
+- **Does:** Tab 1: live clock + date, screen-time pill (tap = breakdown), widget area (block message during a block / hosted widget / empty when none is placed), 4-icon dock panel. **Change 2:** a saved widget id whose widget can't be loaded leaves the area empty and the dead id is cleared (`WidgetHostManager.removeDead`); long-press on the hosted widget opens `WidgetMenu` (best effort — widget views swallow touches); the menu calls `onPickWidget` / `onRemoveWidget`. **Widget fix:** the old "tap to add a widget" placeholder is gone — no text or box when no widget is placed; adding lives in Settings → Widget. **Fix 3:** in the text dock (Minimal/Mono/Supreme) each of the 4 apps gets an equal-width slot (`weight(1f)`) and the name auto-shrinks to fit (`TextAutoSize.StepBased`) — the fourth name is no longer clipped.
 - **Watch out:** long-press anywhere else opens Settings; dock icons open via `onOpenApp` without limits; the widget menu is never drawn during a block.
-- **Last changed:** widget area empty + Style setting
+- **Last changed:** Fix 3 (dock slots + auto-fit names)
 
 ### WidgetMenu.kt
 - **Does:** Change 2: dim + raised pop-up with "Change widget" / "Remove widget" / "Cancel" (same look as the other pop-ups).

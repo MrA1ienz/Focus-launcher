@@ -2,6 +2,13 @@
 
 Never delete entries. Before fixing any new error, **search this file first**: it may have happened before.
 
+## E-128 — 2026-12-12 — Fix 3 — dock's fourth app name cut off ("Aegis A")
+- **Symptom:** in the text dock (Minimal/Mono/Supreme) the fourth app's name was truncated ("Aegis AR" read "Aegis A").
+- **Where:** ui/home/HomeScreen.kt (TEXT dock branch).
+- **Cause:** four unweighted `Box`es in an `Arrangement.SpaceBetween` row: with four long names the row overflowed and the last name was clipped; the `Text` had `maxLines = 1` but no ellipsis or shrink.
+- **Fix:** each dock app gets an equal-width slot (`Modifier.weight(1f)` on the Row scope) and the name auto-shrinks to fit the slot (`TextAutoSize.StepBased`, min 9 sp, max = the style's list-text size). Classic's icon dock has no labels and is untouched.
+- **Avoid next time:** "evenly spaced" rows with content of unknown width need weighted slots or measuring, not `SpaceBetween` alone.
+
 ## E-127 — 2026-12-12 — Fix 2 — running timer's seconds clipped at the right edge
 - **Symptom:** in the running timer the last digit was cut off ("0:44:5" with a clipped 5); worse at font scale 1.3 and in Mono/Minimal where the style digits are 88/96 sp.
 - **Where:** ui/timer/TimerScreen.kt.

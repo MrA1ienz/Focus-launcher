@@ -9,6 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -228,18 +229,30 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 if (LocalStyle.current.iconMode == IconMode.TEXT) {
+                    // Equal-width slots (weight 1f each): the fourth name can no longer be
+                    // squeezed off the panel; each name auto-shrinks to fit its slot instead
+                    // of being clipped (bug fix: "Aegis AR" read "Aegis A").
                     dockApps.forEachIndexed { index, app ->
+                        val slotStyle = LocalStyle.current.listText
                         Box(
-                            modifier = Modifier.pressable{ onOpenApp(app.packageName) }
+                            modifier = Modifier
+                                .weight(1f)
+                                .pressable{ onOpenApp(app.packageName) }
                                 .heightIn(min = 48.dp)
-                                .padding(horizontal = 4.dp),
+                                .padding(horizontal = 2.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
                                 (if (LocalStyle.current.bracketed && index == 0) "> " else "") + app.label,
-                                style = LocalStyle.current.listText,
+                                style = slotStyle,
                                 color = colors.textMain,
                                 maxLines = 1,
+                                softWrap = false,
+                                autoSize = TextAutoSize.StepBased(
+                                    minFontSize = 9.sp,
+                                    maxFontSize = slotStyle.fontSize,
+                                    stepSize = 1.sp,
+                                ),
                             )
                         }
                     }
