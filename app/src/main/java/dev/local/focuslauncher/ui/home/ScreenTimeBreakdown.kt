@@ -22,6 +22,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.local.focuslauncher.ui.common.pressable
@@ -45,18 +47,20 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
     val total by viewModel.usage.collectAsState()
     val hasPerm by viewModel.hasPermission.collectAsState()
 
-    // 60% black dim behind the raised panel (docs/UI.md recurring parts)
+    // 88% black dim (hides the clock and date behind) behind the raised panel (docs/UI.md recurring parts)
     Box(
         Modifier
             .fillMaxSize()
             .plainClickable(onClick = onDismiss)
-            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)),
+            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.88f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = rise
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
+                // opaque in every style (open styles have no panel fill of their own)
+                .background(colors.raised, RoundedCornerShape(LocalStyle.current.popupCorner))
                 .stylePanel(colors, shape = RoundedCornerShape(LocalStyle.current.popupCorner), fill = colors.raised, outlined = true)
                 .padding(24.dp),
         ) {
@@ -83,9 +87,9 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
             } else {
                 Column(Modifier.height(320.dp).verticalScroll(rememberScrollState())) {
                     for ((pkg, ms) in viewModel.breakdown()) {
-                        Row(Modifier.fillMaxWidth().styleRowLine(colors).padding(vertical = pick(6.dp, 8.dp))) {
+                        Row(Modifier.fillMaxWidth().rowDivider(colors.hairline).padding(vertical = pick(10.dp, 12.dp))) {
                             Text(
-                                labels[pkg] ?: pkg.substringAfterLast('.'),
+                                labels[pkg] ?: pkg,
                                 style = AppType.body.styledFont(),
                                 color = colors.textMain,
                                 maxLines = 1,
@@ -109,4 +113,10 @@ fun ScreenTimeBreakdown(viewModel: ScreenTimeViewModel, onDismiss: () -> Unit, r
             )
         }
     }
+}
+
+/** A 1dp line under a row, the same in every style (the breakdown always needs row dividers). */
+private fun Modifier.rowDivider(color: androidx.compose.ui.graphics.Color): Modifier = drawBehind {
+    val stroke = 1.dp.toPx()
+    drawLine(color, Offset(0f, size.height - stroke / 2), Offset(size.width, size.height - stroke / 2), strokeWidth = stroke)
 }

@@ -48,7 +48,11 @@ class ScreenTimeViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Top apps sorted by use, descending. */
     fun breakdown(): List<Pair<String, Long>> =
-        usage.value.perAppMs.entries.sortedByDescending { it.value }.map { it.key to it.value }
+        usage.value.perAppMs.entries
+            // only apps with a launcher entry (and a real name) are shown: this hides
+            // permissioncontroller, intelligence, gms, android... that the user never opens
+            .filter { labels.value.containsKey(it.key) }
+            .sortedByDescending { it.value }.map { it.key to it.value }
 
     /** Guide the owner to the system Usage access screen. */
     fun openUsageAccessSettings() {
