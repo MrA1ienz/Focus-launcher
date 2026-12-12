@@ -2,6 +2,13 @@
 
 Never delete entries. Before fixing any new error, **search this file first**: it may have happened before.
 
+## E-130 — 2026-12-12 — Fix 5 — blocker Start/End labels against the card's top border
+- **Symptom:** in the app blocker settings (Classic and every style) the "Start" and "End" labels sat right against the card's top border and were centred, not aligned with the steppers below.
+- **Where:** ui/settings/BlockerSettingsScreen.kt (TimeRow).
+- **Cause:** the rows' `Column` had no padding and centred its children; the card added none either.
+- **Fix:** TimeRow's Column now has 16 dp padding all round and the label is left-aligned above the steppers. Values, steppers and all behaviour (12 h validation, save button) unchanged.
+- **Avoid next time:** card content needs its own inset contract; a label above a control should be left-aligned with it unless designed otherwise.
+
 ## E-129 — 2026-12-12 — Fix 4 — Mono settings mixed boxed rows and dotted rows; long pairs overflow; "min" clipped
 - **Symptom:** (a) in Mono settings some rows sat in boxes (the SettingsCard panel border) while others were dotted-leader lines; (b) "Uninstall protection" + "Device admin" wrapped onto a second line and ran into the box edge; (c) the usage-limit choice rows clipped "min" at the right edge.
 - **Where:** ui/settings/SettingsUi.kt (MenuRow, SettingsCard), ui/settings/LimitScreen.kt (MinutesRow).

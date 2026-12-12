@@ -2,6 +2,9 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-12 — Fix 5: blocker Start/End rows (FL)
+- **Did:** TimeRow gets 16 dp padding (label no longer against the card's top border) and left-aligns the label with the steppers. Values and behaviour unchanged. Build + tests green; phone check pending.
+
 ## 2026-12-12 — Fix 4: one Mono settings row style (FL)
 - **Did:** Mono settings = dotted-leader rows only (SettingsCard draws no box in Mono, MenuRow leaders in every row), stacked layout for long label+value pairs (fits 360 dp at font scale 1.3), 8 dp gap between rows, usage-limit steppers inset so "min" fits. Non-bracketed styles unchanged. Build + tests green; phone check pending.
 

@@ -149,9 +149,15 @@ private fun TimeRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
     val colors = launcherColors()
     val h = minutes / 60
     val m = minutes % 60
-    Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    // 16 dp all round so the label does not sit against the card's top border, and the
+    // label is left-aligned with the steppers below it (bug fix, layout only — the values
+    // and the wrap-around behaviour are unchanged).
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.Start,
+    ) {
         Text(label, style = AppType.body.styledFont(), color = colors.textMain)
-        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             StepperValue(
                 value = h,
