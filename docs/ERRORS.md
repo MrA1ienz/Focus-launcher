@@ -2,6 +2,13 @@
 
 Never delete entries. Before fixing any new error, **search this file first**: it may have happened before.
 
+## E-129 — 2026-12-12 — Fix 4 — Mono settings mixed boxed rows and dotted rows; long pairs overflow; "min" clipped
+- **Symptom:** (a) in Mono settings some rows sat in boxes (the SettingsCard panel border) while others were dotted-leader lines; (b) "Uninstall protection" + "Device admin" wrapped onto a second line and ran into the box edge; (c) the usage-limit choice rows clipped "min" at the right edge.
+- **Where:** ui/settings/SettingsUi.kt (MenuRow, SettingsCard), ui/settings/LimitScreen.kt (MinutesRow).
+- **Cause:** (a) SettingsCard always drew `stylePanel` and Mono's 1 dp border width turned it into a box; MenuRow only drew the dotted leader when a value existed, so value-less rows looked different. (b) label and value were two unweighted texts in one row, so a long pair had nowhere to go. (c) MinutesRow gave the label a 16 dp padding but left the stepper flush against the card edge with no trailing inset.
+- **Fix:** in Mono (`bracketed`) SettingsCard draws nothing (dotted rows only, no box); every Mono MenuRow has the dotted leader (to the row end when there is no value); a label+value pair longer than 24 characters switches to its own stacked layout (value on a second line) so it fits 360 dp at font scale 1.3; 8 dp gap added after every Mono row; MinutesRow now has 16 dp insets on both sides and the label ellipsises instead of pushing. Non-bracketed styles are unchanged.
+- **Avoid next time:** a "row style" must be decided in one shared place per style; two unweighted texts side by side need a length guard at font scale 1.3.
+
 ## E-128 — 2026-12-12 — Fix 3 — dock's fourth app name cut off ("Aegis A")
 - **Symptom:** in the text dock (Minimal/Mono/Supreme) the fourth app's name was truncated ("Aegis AR" read "Aegis A").
 - **Where:** ui/home/HomeScreen.kt (TEXT dock branch).

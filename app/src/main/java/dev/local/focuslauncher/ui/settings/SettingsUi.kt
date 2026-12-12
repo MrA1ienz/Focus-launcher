@@ -74,6 +74,25 @@ fun SettingsScaffold(
 @Composable
 fun MenuRow(label: String, value: String? = null, onClick: () -> Unit) {
     val colors = launcherColors()
+    val dotted = LocalStyle.current.bracketed
+    // Mono: one row style for all settings — dotted leader, no box. A long label + value
+    // pair gets its own layout (value on a second line) so it fits 360 dp even at font
+    // scale 1.3 instead of wrapping mid-word into the row edge.
+    val stacked = dotted && value != null && label.length + value.length > 24
+    if (stacked) {
+        Column(
+            modifier = Modifier.pressable(onClick = onClick)
+                .fillMaxWidth()
+                .styleRowLine(colors)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+        ) {
+            Text(label, style = AppType.body.styledFont(), color = colors.textMain)
+            Spacer(Modifier.height(4.dp))
+            Text(value, style = AppType.body.styledFont(), color = colors.textSecondary)
+        }
+        Spacer(Modifier.height(8.dp)) // gap between Mono rows
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.pressable(onClick = onClick)
@@ -81,13 +100,13 @@ fun MenuRow(label: String, value: String? = null, onClick: () -> Unit) {
             .styleRowLine(colors)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        val dotted = LocalStyle.current.bracketed && value != null
         Text(
             label, style = AppType.body.styledFont(), color = colors.textMain,
             modifier = if (dotted) Modifier else Modifier.weight(1f),
         )
         if (dotted) {
-            // Mono settings rows: dotted leader between label and value.
+            // Mono settings rows: dotted leader between label and value (or to the row end
+            // when there is no value, so every Mono row looks the same).
             Box(
                 Modifier.weight(1f)
                     .height(24.dp)
@@ -100,21 +119,27 @@ fun MenuRow(label: String, value: String? = null, onClick: () -> Unit) {
                         }
                     },
             )
-            Text(value, style = AppType.body.styledFont(), color = colors.textSecondary)
+            if (value != null) {
+                Text(value, style = AppType.body.styledFont(), color = colors.textSecondary)
+            }
         } else if (value != null) {
             Text(value, style = AppType.body.styledFont(), color = colors.textSecondary)
         }
     }
+    if (dotted) Spacer(Modifier.height(8.dp)) // gap between Mono rows
 }
 
-/** Panel card holding grouped rows, separated by hairlines. */
+/** Panel card holding grouped rows, separated by hairlines. Mono: no box — its rows are dotted-leader lines, so the card draws nothing. */
 @Composable
 fun SettingsCard(content: @Composable () -> Unit) {
     val colors = launcherColors()
     Column(
         Modifier
             .fillMaxWidth()
-            .stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, outlined = true),
+            .then(
+                if (LocalStyle.current.bracketed) Modifier
+                else Modifier.stylePanel(colors, shape = RoundedCornerShape(colors.cardCorner), fill = colors.panel, outlined = true),
+            ),
     ) { content() }
 }
 

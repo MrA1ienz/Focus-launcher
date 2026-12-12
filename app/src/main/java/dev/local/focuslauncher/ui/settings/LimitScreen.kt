@@ -57,8 +57,17 @@ fun LimitScreen(vm: SettingsViewModel, onBack: () -> Unit) {
 @Composable
 private fun MinutesRow(label: String, minutes: Int, onChange: (Int) -> Unit) {
     val colors = launcherColors()
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, style = AppType.body.styledFont(), color = colors.textMain, modifier = Modifier.weight(1f).padding(16.dp))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        // The stepper sat flush against the card edge, so "min" was clipped at the right
+        // (worse at font scale 1.3): the row now has the same 16 dp inset as the label.
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    ) {
+        Text(
+            label, style = AppType.body.styledFont(), color = colors.textMain,
+            modifier = Modifier.weight(1f),
+            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
         StepperValue(
             value = minutes,
             onMinus = { if (minutes > 1) onChange(minutes - 1) },
