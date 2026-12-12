@@ -88,8 +88,8 @@ object WidgetHostManager {
     }
 
     /**
-     * Remove the placed widget: clear the saved id (the home screen shows the "tap to add"
-     * placeholder again), then delete that id from the AppWidgetHost. Safe when none is placed.
+     * Remove the placed widget: clear the saved id (the home widget area is then empty —
+     * there is no placeholder text), then delete that id from the AppWidgetHost. Safe when none is placed.
      */
     fun removeCurrent(context: Context) {
         val app = context.applicationContext
@@ -101,7 +101,7 @@ object WidgetHostManager {
 
     /**
      * The widget [deadId] can no longer be loaded (its app was uninstalled): clear it so the
-     * placeholder shows again. Does nothing if a different widget has been saved since.
+     * widget area is empty again. Does nothing if a different widget has been saved since.
      */
     fun removeDead(context: Context, deadId: Int) {
         val app = context.applicationContext

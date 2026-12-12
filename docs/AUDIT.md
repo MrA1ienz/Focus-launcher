@@ -2,6 +2,10 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-12 — Fix 6 verified: system widget picker only; Stop / gear / locks present (FL)
+- **Checked in code (no device):** the only picker intent in the app is `AppWidgetManager.ACTION_APPWIDGET_PICK` (WidgetHostManager.launchPicker); every entry point (Settings → Widget Add, Change) and the home long-press menu go through `WidgetPickFlow.start` → that system picker → bind (ACTION_APPWIDGET_BIND) → optional configure. No app-internal picker exists. The home widget area is empty when none is placed (no placeholder text). Stop button present in all timer modes (running / paused / alerting), settings gear present on Tab 2, settings and tabs 2/3 locked during a block (E-110/E-119 logic). Stale "tap to add placeholder" comments in WidgetHostManager removed. Build + tests green.
+- **Unverified on device:** actual picker render on the S20 FE.
+
 ## 2026-12-12 — Fix 5: blocker Start/End rows (FL)
 - **Did:** TimeRow gets 16 dp padding (label no longer against the card's top border) and left-aligns the label with the steppers. Values and behaviour unchanged. Build + tests green; phone check pending.
 

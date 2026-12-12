@@ -174,7 +174,7 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 
 ## widget/
 
-### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView (guarded, null if the host throws), `launchPicker(activity)`, `saveChosen(new)` (saves the new id, THEN deletes the old widget), `discardId()` (frees an unused id), `removeCurrent()` (clear saved id + `deleteAppWidgetId`), `removeDead(id)` / `dropIfDead()` (clear a widget whose app is gone). Request codes: pick 5001, configure 5002, bind 5003.
+### WidgetHostManager.kt — AppWidgetHost (id 1024): start/stop listening, createView (guarded, null if the host throws), `launchPicker(activity)`, `saveChosen(new)` (saves the new id, THEN deletes the old widget), `discardId()` (frees an unused id), `removeCurrent()` (clear saved id + `deleteAppWidgetId`; area empty afterwards, no placeholder), `removeDead(id)` / `dropIfDead()` (clear a widget whose app is gone). Request codes: pick 5001, configure 5002, bind 5003.
 ### WidgetPickFlow.kt — picker (5001) → bind permission when the system still has to allow it (5003, `bindAppWidgetIdIfAllowed` then `ACTION_APPWIDGET_BIND`) → optional setup screen (5002) → save; cancel at any step frees the new id and keeps the old widget; pending ids saved across recreation; ignores results during a block.
 ### WidgetIds.kt — pure rules (no Android; unit-testable): `idToDeleteAfterReplace`, `shouldClearDead`, `isDead`.
 ### WidgetHostState.kt — `rememberWidgetId()` Compose state from DataStore.
