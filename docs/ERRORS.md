@@ -2,6 +2,18 @@
 
 Never delete entries. Before fixing any new error, **search this file first**: it may have happened before.
 
+## E-131 — 2026-12-12 — Fix 1 — screen-time pop-up: clock showed through the panel; package names instead of app names
+- **Symptom:** the screen-time breakdown pop-up had no opaque background of its own, so the big clock and date showed through its text; rows showed raw package names ("permissioncontroller", "intelligence", "unifiedtp", "gms"); no divider lines between app rows (open styles drew none).
+- **Where:** ui/home/ScreenTimeBreakdown.kt, ui/home/ScreenTimeViewModel.kt. (Code committed earlier the same day as "Fix 1 … (unverified: no build tools)"; verified and documented now.)
+- **Cause:** in the open styles (Minimal/Mono/Supreme) `stylePanel` draws no fill, so the pop-up panel was transparent over the dim; the row text fell back to the package name; row dividers used `styleRowLine`, which open styles turn into nothing.
+- **Fix:** the pop-up panel now always paints `colors.raised` under `stylePanel` (opaque in every style); the dim behind it is 88% black so the clock and date do not show through; `breakdown()` keeps only packages that have a launcher label (system-only packages disappear); unknown labels no longer fall back to the package name (they are filtered instead); rows get a real 1 dp divider via a local `rowDivider` in every style. Build + tests green now (`assembleDebug test`); still unverified on a phone (no device attached).
+- **Avoid next time:** a pop-up that must be readable needs its own opaque background, not one inherited from `stylePanel`; an "unverified" commit still owes its docs entries the moment a build is possible.
+
+
+
+
+
+
 ## E-STYLE-03 (2026-12-11): Handoff audit — Classic regressions + Mono tokens in Inter
 - **Error:** at HEAD, Classic (default) differed from `before-styles`: whole-screen rounded borders on Tab 2/Settings, square borderless search field and settings cards, square borderless pop-up panels. FL Mono clock/timer/title/listText still used Inter (`inter()` helper hard-codes Inter).
 - **Cause:** Polished/Minimal commits replaced `.background(...)+.border(...)` with `stylePanel(...)` calls whose Classic branch added borders where none belonged (screen roots) and dropped shape/border where they belonged (field, cards, pop-ups).

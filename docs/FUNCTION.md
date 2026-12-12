@@ -66,12 +66,12 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 - **Last changed:** review fix 3
 
 ### ScreenTimeViewModel.kt `refresh()` runs on Dispatchers.Default.
-- **Does:** today's total + per-app use, refreshed every minute; opens system Usage access settings.
-- **Last changed:** Phase 6.2
+- **Does:** today's total + per-app use, refreshed every minute; opens system Usage access settings. `labels` holds launcher labels by package (plus FocusLauncher itself); `breakdown()` keeps only packages that have one, so system-only packages never appear.
+- **Last changed:** Fix 1 (breakdown filter)
 
 ### ScreenTimeBreakdown.kt
-- **Does:** raised pop-up with per-app list, descending (docs/ui/L08); "Open Usage access settings" button when not granted.
-- **Last changed:** Phase 6.3
+- **Does:** raised pop-up with per-app list, descending (docs/ui/L08); "Open Usage access settings" button when not granted. **Fix 1:** the panel always paints `colors.raised` under `stylePanel` (opaque in every style); the dim behind it is 88% black (the clock/date no longer show through); rows have a real 1 dp divider in every style (local `rowDivider`, not `styleRowLine`); labels come from the ViewModel's label map — no package-name fallback.
+- **Last changed:** Fix 1
 
 ## ui/search/
 

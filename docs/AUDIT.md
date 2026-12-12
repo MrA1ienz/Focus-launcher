@@ -2,6 +2,9 @@
 
 Newest entry at the **top**. One entry per task. When a phase is finished, replace its entries with a 3-6 line summary under "Completed phases" (keeps this file short for the AI).
 
+## 2026-12-12 — Fix 1 docs + build verification (FL)
+- **Did:** the earlier "Fix 1 … (unverified: no build tools)" commit (opaque breakdown panel, 88% dim, launcher-label filtering, row dividers) verified by `./gradlew assembleDebug test` (green) and given its docs entries (E-131, FUNCTION, this file). No code change in this commit. Still unverified on a phone — no device is attached in this sandbox (adb absent).
+
 ## 2026-12-11 — Style Supreme (FL)
 - **Did:** `Style.SUPREME` enum entry + one `Styles` tokens entry (Thin numerals, Medium text, open layout, square buttons). Style picker needs no change (iterates entries). Build + tests green, no screen check. Undo: `git reset --hard before-supreme`.
 
