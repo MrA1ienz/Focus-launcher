@@ -7,6 +7,7 @@ package dev.local.focuslauncher.ui.timer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +30,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.local.focuslauncher.ui.common.pressable
 import dev.local.focuslauncher.service.FocusTimer
 import dev.local.focuslauncher.service.FocusTimerService
@@ -95,11 +98,10 @@ fun TimerScreen(
                         )
                     }
                 }
-                Text(
+                TimerDigits(
                     text = remaining?.let { FocusTimerService.format(it) }
                         ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
-                    style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
-                    color = colors.textMain,
+                    colors = colors,
                 )
             }
         } else if (LocalStyle.current.bracketed) {
@@ -110,13 +112,10 @@ fun TimerScreen(
             } else 0f
             val filled = kotlin.math.round(elapsed * cells).toInt().coerceIn(0, cells)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
+                TimerDigits(
                     text = remaining?.let { FocusTimerService.format(it) }
                         ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
-                    style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
-                    color = colors.textMain,
-                    maxLines = 1,
-                    softWrap = false,
+                    colors = colors,
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -138,13 +137,10 @@ fun TimerScreen(
                     }
                 }
                 Spacer(Modifier.height(pick(20.dp, 24.dp)))
-                Text(
+                TimerDigits(
                     text = remaining?.let { FocusTimerService.format(it) }
                         ?: if (mode == TimerMode.ALERTING) "Done" else "Ready",
-                    style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum"),
-                    color = colors.textMain,
-                    maxLines = 1,
-                    softWrap = false,
+                    colors = colors,
                 )
             }
         }
@@ -224,10 +220,33 @@ private fun PrimaryButton(
     }
 }
 
+/**
+ * Timer digits: the style's timer size when it fits, shrunk step by step when needed so the
+ * digits always fit the available width — never clipped, never wrapped, in every style and
+ * font scale (bug fix: the seconds used to be cut off at the right edge).
+ */
+@Composable
+private fun TimerDigits(text: String, colors: LauncherColors, modifier: Modifier = Modifier) {
+    val style = LocalStyle.current.timer.copy(fontFeatureSettings = "tnum")
+    Text(
+        text = text,
+        style = style,
+        color = colors.textMain,
+        modifier = modifier,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = 24.sp,
+            maxFontSize = style.fontSize,
+            stepSize = 2.sp,
+        ),
+    )
+}
+
 /** Panel-coloured button with a hairline border and main-colour text (Stop). Same height as PrimaryButton. */
 @Composable
-private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(
+private fun SecondaryButton(label: String, colors: LauncherColors, modifier: Modifier = Modifier, onClick: () -> Unit) {    Box(
         modifier
             .pressable(onClick = onClick)
             .background(colors.panel, RoundedCornerShape(buttonCorner(colors)))

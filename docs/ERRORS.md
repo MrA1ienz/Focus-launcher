@@ -2,6 +2,13 @@
 
 Never delete entries. Before fixing any new error, **search this file first**: it may have happened before.
 
+## E-127 — 2026-12-12 — Fix 2 — running timer's seconds clipped at the right edge
+- **Symptom:** in the running timer the last digit was cut off ("0:44:5" with a clipped 5); worse at font scale 1.3 and in Mono/Minimal where the style digits are 88/96 sp.
+- **Where:** ui/timer/TimerScreen.kt.
+- **Cause:** the digit `Text` had no width constraint (`softWrap = false` only), so at large sizes the text simply ran past the screen edge; the ring branch had no `maxLines` at all.
+- **Fix:** one shared `TimerDigits` composable for all three timer modes: `maxLines = 1` plus `TextAutoSize.StepBased` (foundation) — the digits keep the style's size when they fit and shrink step by step when they do not; never clipped, never wrapped, in every style and font scale. The clock keeps its size (UI.md: never shrunk).
+- **Avoid next time:** any text that must stay on one line needs a width constraint or an auto-size policy, not just `softWrap = false`. Build error met on the way: `TextAutoSize` lives in `androidx.compose.foundation.text`, not `androidx.compose.ui.text` (E-127b).
+
 ## E-131 — 2026-12-12 — Fix 1 — screen-time pop-up: clock showed through the panel; package names instead of app names
 - **Symptom:** the screen-time breakdown pop-up had no opaque background of its own, so the big clock and date showed through its text; rows showed raw package names ("permissioncontroller", "intelligence", "unifiedtp", "gms"); no divider lines between app rows (open styles drew none).
 - **Where:** ui/home/ScreenTimeBreakdown.kt, ui/home/ScreenTimeViewModel.kt. (Code committed earlier the same day as "Fix 1 … (unverified: no build tools)"; verified and documented now.)

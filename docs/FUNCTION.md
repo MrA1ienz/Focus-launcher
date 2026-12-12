@@ -90,8 +90,8 @@ Update it in every task, for every file created, changed, renamed or deleted (AG
 ## ui/timer/
 
 ### TimerScreen.kt Ring uses `FocusTimer.totalSec`; Start only for a preset that still exists.
-- **Does:** Tab 3: 3dp ring (track hairline, progress textMain), 64sp tnum digits, presets → Start; running → Pause/Resume + **Stop** (equal-width buttons, Stop = bordered secondary); while the end alert plays (`FocusTimer.isAlerting`) the ring says "Done" and only Stop is shown. Mode comes from `timerModeOf(running, alerting)`.
-- **Last changed:** Change 3 (Stop button)
+- **Does:** Tab 3: 3dp ring (track hairline, progress textMain), 64sp tnum digits, presets → Start; running → Pause/Resume + **Stop** (equal-width buttons, Stop = bordered secondary); while the end alert plays (`FocusTimer.isAlerting`) the ring says "Done" and only Stop is shown. Mode comes from `timerModeOf(running, alerting)`. **Fix 2:** all three digit texts (ring / Mono bar / Minimal line) go through the shared `TimerDigits` composable — `maxLines = 1` + `TextAutoSize.StepBased`, so the digits fit the width at every style and font scale instead of clipping.
+- **Last changed:** Fix 2 (timer digits fit-to-width)
 
 ### TimerViewModel.kt
 - **Does:** presets from settings, selected preset, `startSelected` → FocusTimerService.
