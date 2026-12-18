@@ -35,11 +35,12 @@ It has three screens ("tabs"), no full app list, a per-app time limit, a focus t
 ## 6. App usage limit (apps opened from Tab 2 search)
 - Opening an app from search first shows the pop-up **"How much time do you want to use this?"** with 3 buttons.
   - Defaults are **5, 15 and 30 minutes**, editable in settings.
-- When the chosen time runs out, the app is **closed automatically** (sent back to Tab 1).
-- After that, **the same app is blocked for a time equal to the limit chosen** (choose 30 → blocked 30).
+- The session timer starts **when the limited app comes to the foreground**.
+- When the session reaches the chosen time, the app is **closed automatically** (sent back to Tab 1) and a pop-up says which app was used for how long, how long to wait and when it unlocks ("You've used \<App\> for 15 min." / "Wait 5 min, until 14:32." / "You can turn usage limits off in Settings > Usage limit."). It has **OK** and **Turn off usage limit** — the turn-off asks once ("Turn off usage limits?", Cancel / Turn off), then ends every cooldown and saves the feature as off. While an App blocker window runs, the Turn-off button is hidden (settings are blocked then).
+- After that, **the same app is blocked for the separate wait time** (Settings > Usage limit > "Wait after limit": 2, 5 or 10 minutes, plus custom times 1-120 min added with a "+" number input and removed with a long-press; default 5 min).
   - The cooldown applies to **that app only**.
-  - It starts **when the user leaves the app**, even if before the limit ran out.
-  - It lasts the **full chosen time**, not just the minutes actually used.
+  - Leaving the app early (a real app switch — permission dialogs, phone calls and other system windows do not count) also starts the wait.
+  - It lasts the **full chosen wait time**.
 - Trying to open a cooling-down app shows a message with the time remaining and doesn't open it.
 - Tab 1 apps never get the pop-up or a cooldown.
 - The whole feature can be **switched off in settings**.
@@ -56,16 +57,16 @@ It has three screens ("tabs"), no full app list, a per-app time limit, a focus t
   - The window is at most **12 hours**.
   - It **repeats every day**.
   - It can be switched on/off, **except while a block is running.**
-- While a block runs:
+- While a block runs (and **only while the screen is on and unlocked** — nothing may act while the screen is off or the keyguard is locked, so the screen never blinks or wakes itself):
   - **Only the 4 Tab 1 apps work.**
   - Tab 2 and Tab 3 are locked.
-  - Any other open app is closed immediately.
-  - The **notification pull-down / quick settings** closes the moment it opens, **including on the lock screen** where possible.
+  - Any other open app is closed immediately (the same app at most once per second; the launcher, system UI/keyguard, Samsung AOD, the keyboard, phone/dialer screens and the lock-screen emergency dialer are always allowed).
+  - The **notification pull-down / quick settings** closes the moment it opens **while the screen is on and unlocked** (the former lock-screen shade-closing is gone — nothing acts while locked).
   - **Phone Settings** can't be opened. Opening it sends the user back to Tab 1.
   - **Deleting/uninstalling apps** is blocked.
   - **Launcher settings** are locked.
   - The widget area shows the user's **custom message**.
-  - **No exceptions, including the Phone app.** It only works if it's one of the 4 Tab 1 apps. Lock-screen emergency calls always remain possible.
+  - The Phone app works if it's one of the 4 Tab 1 apps; the dialer/in-call screens are always allowed, lock-screen emergency calls always remain possible.
 - Must survive a phone restart (the block resumes).
 - **Known gap (accepted):** a restart into Samsung "safe mode" can get around the block.
 
@@ -76,7 +77,7 @@ It has three screens ("tabs"), no full app list, a per-app time limit, a focus t
   - Panels (Tab 1 app row, Tab 2 search box, Tab 3 preset buttons, etc.) are slightly darker than the background, or otherwise visibly separated.
 - **Choose the 4 Tab 1 apps.**
 - **Hide apps from search.**
-- **Usage limit:** on/off, and the 3 time choices.
+- **Usage limit:** on/off, the 3 time choices, and the separate **wait after limit** (2/5/10 + custom 1-120, long-press to remove a custom one; default 5 min).
 - **Focus timer presets:** add / edit / remove.
 - **App blocker:** on/off, start time, end time (12 h max), custom message. All locked while a block runs.
 

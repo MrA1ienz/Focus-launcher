@@ -34,6 +34,7 @@ import dev.local.focuslauncher.data.settings.SettingsRepository
 import dev.local.focuslauncher.ui.common.AppLauncher
 import dev.local.focuslauncher.ui.home.HomeScreen
 import dev.local.focuslauncher.ui.home.HomeViewModel
+import dev.local.focuslauncher.ui.home.LimitReachedPopup
 import dev.local.focuslauncher.ui.search.SearchScreen
 import dev.local.focuslauncher.ui.search.SearchViewModel
 import dev.local.focuslauncher.ui.settings.AdminSetupScreen
@@ -317,5 +318,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+
+        // FEATURE 1A: the "limit reached" pop-up, drawn over every tab; OK closes it,
+        // "Turn off usage limit" (hidden during a block) clears all cooldowns and saves off
+        val limitInfo by LimitController.limitReached.collectAsStateWithLifecycle()
+        LimitReachedPopup(
+            info = limitInfo,
+            onDismiss = { LimitController.limitReached.value = null },
+            onTurnOff = { LimitController.turnOff(applicationContext) },
+        )
     }
 }

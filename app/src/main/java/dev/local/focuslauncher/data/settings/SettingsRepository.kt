@@ -22,6 +22,8 @@ data class Settings(
     val hiddenApps: Set<String> = emptySet(),      // hidden from search
     val limitEnabled: Boolean = true,              // usage-limit feature on/off
     val limitMinutes: List<Int> = listOf(5, 15, 30), // the 3 pop-up choices
+    val waitMinutes: Int = 5,                      // FEATURE 1B: cooldown minutes after the limit
+    val waitCustom: List<Int> = emptyList(),       // FEATURE 1B: custom wait choices (long-press to remove)
     val timerPresets: List<Int> = listOf(30, 45),  // focus timer preset minutes
     val blockerEnabled: Boolean = false,
     val blockerStartMin: Int = 22 * 60,            // minutes since midnight
@@ -41,6 +43,8 @@ class SettingsRepository(private val context: Context) {
         val limit1 = intPreferencesKey("limit_minutes_1")
         val limit2 = intPreferencesKey("limit_minutes_2")
         val limit3 = intPreferencesKey("limit_minutes_3")
+        val waitMinutes = intPreferencesKey("wait_minutes")   // FEATURE 1B: cooldown after the limit
+        val waitCustom = stringPreferencesKey("wait_custom")  // comma-separated custom choices
         val presets = stringPreferencesKey("timer_presets")   // comma-separated minutes
         val blockerEnabled = intPreferencesKey("blocker_enabled")
         val blockerStart = intPreferencesKey("blocker_start_min")
@@ -57,6 +61,10 @@ class SettingsRepository(private val context: Context) {
             hiddenApps = p[K.hidden] ?: emptySet(),
             limitEnabled = (p[K.limitEnabled] ?: 1) == 1,
             limitMinutes = listOf(p[K.limit1] ?: 5, p[K.limit2] ?: 15, p[K.limit3] ?: 30),
+            // Migration: a user who updates with no saved wait time keeps working with 5 min
+            waitMinutes = p[K.waitMinutes] ?: 5,
+            waitCustom = p[K.waitCustom]?.split(',')?.mapNotNull { it.trim().toIntOrNull() }
+                ?.filter { it in 1..120 } ?: emptyList(),
             timerPresets = p[K.presets]?.split(',')?.mapNotNull { it.trim().toIntOrNull() }
                 ?: listOf(30, 45),
             blockerEnabled = (p[K.blockerEnabled] ?: 0) == 1,
@@ -83,6 +91,24 @@ class SettingsRepository(private val context: Context) {
         it[K.limit1] = minutes.getOrElse(0) { 5 }
         it[K.limit2] = minutes.getOrElse(1) { 15 }
         it[K.limit3] = minutes.getOrElse(2) { 30 }
+    }
+
+    // FEATURE 1B: the cooldown ("wait after limit") is its own setting
+    suspend fun setWaitMinutes(minutes: Int) =
+        context.dataStore.edit { it[K.waitMinutes] = minutes.coerceIn(1, 120) }
+
+    /** Adds a custom wait choice (whole minutes, 1-120) if it is not there yet. */
+    suspend fun addWaitCustom(minutes: Int) = context.dataStore.edit {
+        if (minutes in 1..120) {
+            val cur = it[K.waitCustom]?.split(',')?.mapNotNull { s -> s.trim().toIntOrNull() } ?: emptyList()
+            it[K.waitCustom] = (cur + minutes).distinct().sorted().joinToString(",")
+        }
+    }
+
+    /** Removes a custom wait choice (long-press). The fixed 2/5/10 choices are not removable. */
+    suspend fun removeWaitCustom(minutes: Int) = context.dataStore.edit {
+        val cur = it[K.waitCustom]?.split(',')?.mapNotNull { s -> s.trim().toIntOrNull() } ?: emptyList()
+        it[K.waitCustom] = (cur - minutes).joinToString(",")
     }
 
     suspend fun setTimerPresets(minutes: List<Int>) =

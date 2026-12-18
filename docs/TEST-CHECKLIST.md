@@ -78,13 +78,20 @@ Run it any time you are stuck. It exists in debug builds only.
 7. Open a dock app → **no pop-up, no cooldown** (dock apps are never limited).
 8. Settings → Usage limit → Off → pop-ups stop. Run the **escape hatch** command → any running cooldown disappears.
 
+## 9b. Usage-limit re-test after the 2026-12-18 fix (owner request)
+1. Settings → Usage limit → Choice 1 = **2 min**; "Wait after limit" = **2 min**. Open a non-dock app → pick 2 min. **See:** the app stays open for the FULL 2 minutes (an app that shows a permission dialog on first open must NOT be closed at once — that was the bug). Then the pop-up: "You've used \<App\> for 2 min." / "Wait 2 min, until \<time\>." / settings hint, with **OK** and **Turn off usage limit**. OK closes it; the app cannot be reopened until the 2-minute wait ends.
+2. "Wait after limit": the 2/5/10 rows + "Add custom time" (+) → type e.g. **7** → Save → "7 min" appears, tap it → ✓. Long-press it → removed. Typing 0, 121 or letters → Save greyed out ("Whole minutes from 1 to 120.").
+3. Turn off from the pop-up: reach the limit again → "Turn off usage limit" → confirm "Turn off usage limits?" → **Turn off** → all cooldowns end immediately and Settings shows the limit as off.
+4. Same pop-up while a block runs → the "Turn off usage limit" button must be **hidden** (only OK).
+5. Blocker blink test: start a short block, press the power button, wait **2 minutes** — the screen must **stay off** (no wake/blink loop). Unlock during the block: non-dock apps still go home, the shade still closes, **no blinking**, AOD/lock screen behave normally.
+
 ## 10. Phase 9 — Blocker (5-minute test)
 1. Settings → App blocker → set Start = ~5 minutes from now, End = 12 hours later (max), message e.g. "Focus!", On, Save.
 2. When the window starts: **See:** widget area replaced by the outline lock + "Focus!".
 3. Swipe up / left → **tabs 2 and 3 do not open.**
 4. Long-press home → **settings does not open.**
 5. Open any app outside the dock → immediately closed (back to Tab 1). Dock apps still work. The phone app also closes unless it's one of the 4 (lock-screen emergency calls still work — try from the lock screen).
-6. Pull down the notification shade (also try on the lock screen) → **it closes by itself instantly.**
+6. Pull down the notification shade **while the screen is on and unlocked** → **it closes by itself instantly.** (Since the 2026-12-18 fix nothing acts while the screen is off or on the lock screen — that was the blink/wake bug.)
 7. Open phone Settings or an uninstall screen (long-press app icon → Uninstall) → sent back to Tab 1.
 8. Wait for the end time (or shorten it) → block lifts on time; blocker switch is usable again.
 9. Run the **escape hatch** command mid-block → block ends instantly.

@@ -28,6 +28,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun setLimitEnabled(on: Boolean) = viewModelScope.launch { repo.setLimitEnabled(on) }
     fun setLimitMinutes(m: List<Int>) = viewModelScope.launch { repo.setLimitMinutes(m) }
+    // FEATURE 1B: separate wait time (cooldown) after the limit
+    fun setWaitMinutes(m: Int) = viewModelScope.launch { repo.setWaitMinutes(m) }
+    fun addWaitCustom(m: Int) = viewModelScope.launch { repo.addWaitCustom(m) }
+    fun removeWaitCustom(m: Int) = viewModelScope.launch { repo.removeWaitCustom(m) }
     fun setTimerPresets(m: List<Int>) = viewModelScope.launch { repo.setTimerPresets(m) }
     fun setBlocker(enabled: Boolean, startMin: Int, endMin: Int, message: String) =
         viewModelScope.launch { repo.setBlocker(enabled, startMin, endMin, message) }

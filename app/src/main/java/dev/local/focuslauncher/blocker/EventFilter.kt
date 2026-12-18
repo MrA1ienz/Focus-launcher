@@ -13,6 +13,25 @@ object EventFilter {
 
     const val SYSTEM_UI = "com.android.systemui"
 
+    // E-133: transient system windows are NOT real app switches. They must not count as
+    // "left the app" in the usage limit (a permission dialog at app open used to start
+    // the cooldown immediately). Also the always-allowed screens of BUG 2: keyguard,
+    // Samsung AOD, phone/dialer/telecom/in-call and emergency screens.
+    val TRANSIENT_PACKAGES = setOf(
+        "com.android.permissioncontroller",          // runtime permission dialogs (AOSP)
+        "com.google.android.permissioncontroller",   // runtime permission dialogs (Google)
+        "com.android.keyguard",                      // legacy keyguard package name
+        "com.samsung.android.app.aodservice",        // Samsung Always On Display
+        "com.samsung.android.aodservice",
+        "com.android.phone",                         // dialer / telecom / in-call
+        "com.android.server.telecom",
+        "com.android.incallui",
+        "com.samsung.android.incallui",
+        "com.android.dialer",
+        "com.samsung.android.dialer",
+        "com.android.emergency",                     // lock-screen emergency calls
+    )
+
     // enabledInputMethodList / Secure settings are not cheap; cache both briefly
     // (accessibility events are frequent, trap T8)
     @Volatile private var cachedImePkgs: Set<String> = emptySet()
@@ -42,9 +61,10 @@ object EventFilter {
 
     /**
      * True if LimitController must ignore this window change entirely (no "left the app"):
-     * the keyboard / any enabled IME, and system UI (notification shade, lock screen).
-     * Our own launcher is deliberately NOT ignored.
+     * the keyboard / any enabled IME, system UI (notification shade, lock screen) and the
+     * transient system windows of E-133 (permission dialogs, AOD, phone calls). Our own
+     * launcher is deliberately NOT ignored.
      */
     fun isIgnored(context: Context, pkg: String): Boolean =
-        pkg == SYSTEM_UI || isKeyboard(context, pkg)
+        pkg == SYSTEM_UI || pkg in TRANSIENT_PACKAGES || isKeyboard(context, pkg)
 }

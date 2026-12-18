@@ -2,7 +2,7 @@
 
 **Current phase:** 13 (built; awaiting owner phone test)
 **Next step:** owner test of every phase (see docs/TEST-CHECKLIST.md), then the 2026-12-09 review-fix re-test list
-**Last updated:** 2026-12-12 (session: fixes 1-6 committed, builds green, signed release APK produced — still not phone-tested)
+**Last updated:** 2026-12-18 (session: Bug 1 + Bug 2 fixed, Features 1A + 1B added per owner request — builds/tests green, tagged `before-limit-fix` … `after-limit-fix`, still not phone-tested)
 
 Rules: do one step at a time, tick it `[x]` only when its "Done when" passes on the real phone, and commit after every tick.
 
