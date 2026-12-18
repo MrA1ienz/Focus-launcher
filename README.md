@@ -4,11 +4,28 @@
 
 A minimal Android home screen that shows the time, the date and four apps.
 
-[Android](https://img.shields.io/badge/Android-13%2B-black?logo=android&logoColor=white) [Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-black?logo=kotlin&logoColor=white) [No Internet](https://img.shields.io/badge/Internet%20permission-none-black) [License: MIT](https://img.shields.io/badge/License-MIT-black)
+[![Android](https://img.shields.io/badge/Android-13%2B-black?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-black?logo=kotlin&logoColor=white)
+![No Internet](https://img.shields.io/badge/Internet%20permission-none-black)
+![License: MIT](https://img.shields.io/badge/License-MIT-black)
 
 <img src="docs/ui/screenshots/Screenshot%201.jpg" width="23%" alt="Home screen" /> <img src="docs/ui/screenshots/Screenshot%203.jpg" width="23%" alt="FocusLauncher screenshot" /> <img src="docs/ui/screenshots/Screenshot%204.jpg" width="23%" alt="FocusLauncher screenshot" /> <img src="docs/ui/screenshots/Screenshot%205.jpg" width="23%" alt="FocusLauncher screenshot" />
 
 </div>
+
+## Contents
+
+- [About](#about)
+- [Features](#features)
+- [Styles and themes](#styles-and-themes)
+- [Getting started](#getting-started)
+- [Privacy and storage](#privacy-and-storage)
+- [Building from source](#building-from-source)
+- [Project layout](#project-layout)
+- [Tech stack](#tech-stack)
+- [Known limitations](#known-limitations)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## About
 
@@ -76,7 +93,7 @@ Android 13 (API 33) or newer. Tested on a Samsung Galaxy S20 FE running One UI 5
 
 ### Install
 
-1. Download `FocusLauncher-release.apk` from the [Releases](https://github.com/MrA1ienz/Focus-launcher/releases/) page.
+1. Download `FocusLauncher.apk` from the [Releases](../../releases) page.
 2. Open it on your phone and allow installs from your browser or file manager if Android asks.
 3. Press Home, choose FocusLauncher and tap Always.
 
@@ -229,4 +246,4 @@ The app stays offline, so pull requests that add the internet permission won't b
 
 ## License
 
-[MIT](https://github.com/MrA1ienz/Focus-launcher/blob/main/LICENSE)
+[MIT](LICENSE)
