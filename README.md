@@ -140,7 +140,7 @@ FocusLauncher has no internet permission, so it has no analytics, tracking, ads 
 You need JDK 17 and the Android SDK with API 33 or newer. Android Studio installs the SDK for you.
 
 ```bash
-git clone https://github.com/<your-username>/Focus-launcher.git
+git clone https://github.com/MrA1ienz/Focus-launcher.git
 cd Focus-launcher
 ./gradlew assembleDebug
 ```
