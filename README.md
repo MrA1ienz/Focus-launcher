@@ -10,23 +10,6 @@ A minimal Android home screen that shows the time, the date and four apps.
 
 </div>
 
-## Contents
-
-- [About](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#about)
-- [Features](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#features)
-- [Styles](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#styles)
-- [Getting started](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#getting-started)
-- [Everyday use](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#everyday-use)
-- [Permissions](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#permissions)
-- [Privacy](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#privacy)
-- [Building from source](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#building-from-source)
-- [Project layout](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#project-layout)
-- [Tech stack](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#tech-stack)
-- [Known limitations](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#known-limitations)
-- [Uninstalling](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#uninstalling)
-- [Contributing](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#contributing)
-- [License](https://claude.ai/chat/c89e120f-0d83-4f60-b99a-e6f6095e347f#license)
-
 ## About
 
 FocusLauncher replaces your home screen with a clock, the date, today's screen time and a dock of four apps you choose. To open anything else you search for it by name, which adds a small pause before every app you didn't plan to use.
