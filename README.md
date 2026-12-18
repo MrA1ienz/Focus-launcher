@@ -93,7 +93,7 @@ Android 13 (API 33) or newer. Tested on a Samsung Galaxy S20 FE running One UI 5
 
 ### Install
 
-1. Download `FocusLauncher-release.apk` from the [Releases](https://claude.ai/releases) page.
+1. Download `FocusLauncher-release.apk` from the [Releases](https://github.com/MrA1ienz/Focus-launcher/releases/) page.
 2. Open it on your phone and allow installs from your browser or file manager if Android asks.
 3. Press Home, choose FocusLauncher and tap Always.
 
@@ -246,4 +246,4 @@ The app stays offline, so pull requests that add the internet permission won't b
 
 ## License
 
-[MIT](https://claude.ai/chat/LICENSE)
+[MIT](https://github.com/MrA1ienz/Focus-launcher/blob/main/LICENSE)
